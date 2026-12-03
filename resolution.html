@@ -1,0 +1,291 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Upplösningslabbet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: three stacked experiments, each = stage left, controls right; one column on phones */
+:root{--bg:#edf0f3;--panel:#fff;--fg:#16202b;--mute:#566575;--line:#cfd7df;--acc:#c2186a;--soft:#f8e4ee;
+--disp:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--panel:#19212a;--fg:#e8eef4;--mute:#9badbd;--line:#303c49;--acc:#ff5fa8;--soft:#3a1d2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151b;--panel:#19212a;--fg:#e8eef4;--mute:#9badbd;--line:#303c49;--acc:#ff5fa8;--soft:#3a1d2c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+main{max-width:1060px;margin:auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font:700 clamp(30px,6vw,52px)/1.05 var(--disp);margin:0 0 8px;letter-spacing:-.02em}
+h2{font:700 22px/1.2 var(--disp);margin:0 0 4px}
+p{margin:0;max-width:65ch}.mute{color:var(--mute)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:grid;gap:16px;min-width:0}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}section{padding:14px}}
+.stack{display:grid;gap:14px;min-width:0}
+canvas{display:block;width:100%;border-radius:3px}
+label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+output,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 0}
+button{font:600 13px var(--body);background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:7px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.big{font:700 clamp(22px,3.4vw,30px)/1.2 var(--mono);color:var(--acc);overflow-wrap:anywhere}
+.formula{font-family:var(--mono);background:var(--soft);padding:10px 12px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+#card{border:2px dashed var(--acc);border-radius:12px;display:grid;place-content:center;text-align:center;max-width:100%;background:var(--soft)}
+#real{cursor:grab;touch-action:none;border:1px solid var(--line);margin:auto}
+</style>
+<main>
+<header><h1>Upplösningslabbet</h1>
+<p>En bild är ett rutnät av färgade fyrkanter. <b>Pixelmåtten</b> anger hur många rutor det finns. <b>Pixlar per tum</b> anger hur tätt du packar dem när du visar eller skriver ut bilden.</p></header>
+
+<section>
+<div><h2>1. Bredd × höjd: hur många detaljer som finns</h2><p class="mute">Dra i reglaget. Peka på eller rör vid bilden för att förstora pixlarna.</p></div>
+<div class="split">
+<div class="stack"><canvas id="a" width="960" height="640" aria-label="Testbild i vald upplösning" style="touch-action:pan-y"></canvas></div>
+<div class="stack">
+<div><div class="big" id="dim"></div><div class="mono mute" id="tot"></div></div>
+<div><label for="res">Upplösning</label><input type="range" id="res" min="0" max="1000" value="450"></div>
+<div class="row" id="presets"></div>
+<canvas id="loupe" width="320" height="320" style="max-width:260px;border:1px solid var(--line)" aria-label="Förstorade pixlar"></canvas>
+<div class="mono mute" id="px">Förstoring: 12 × 12 pixlar</div>
+<p class="mute">Dubbel bredd och dubbel höjd ger <b>4×</b> så många pixlar.</p>
+</div></div></section>
+
+<section>
+<div><h2>2. Pixlar per tum: hur stor varje pixel blir</h2><p class="mute">Behåll antalet pixlar och sträck ut dem över en större eller mindre utskrift.</p></div>
+<div class="split">
+<div class="stack"><canvas id="b" aria-label="Utskrift skalenligt ritad mot ett A4-ark"></canvas>
+<div class="mute">Skalenligt ritat. Den streckade ramen är ett liggande A4-ark. Linjalen visar tum.</div></div>
+<div class="stack">
+<div><label for="pw">Bildens bredd <output id="pwo"></output></label><input type="range" id="pw" min="60" max="6000" step="60" value="600"></div>
+<div><label for="in">Utskriftens bredd <output id="ino"></output></label><input type="range" id="in" min="1" max="20" step="0.5" value="4"></div>
+<div><div class="big" id="ppi"></div><div id="verdict"></div></div>
+<div class="formula" id="f"></div>
+<div><b>En utskriven tum (2,54 cm), förstorad</b><canvas id="inch" width="320" height="320" style="max-width:220px;margin-top:6px"></canvas><div class="mono mute" id="inchc"></div></div>
+</div></div></section>
+
+<section>
+<div><h2>Verklig storlek: så här ser utskriften ut</h2><p class="mute">Följer reglagen i del 2. Kalibrera skärmen en gång, så visas ett utsnitt av utskriften i naturlig storlek.</p></div>
+<div class="stack"><b>1. Kalibrera</b>
+<p>Håll ett bankkort <b>stående</b> mot skärmen, på ramen. Dra i reglaget tills ramen är exakt lika bred som kortet. Har du zoomat i webbläsaren måste du kalibrera om.</p>
+<input type="range" id="cal" min="150" max="450" step="1" value="204" aria-label="Kalibrera ramens bredd">
+<div id="card">Bankkort<br><span class="mono">54 × 85,6 mm</span></div></div>
+<div class="stack"><b>2. Titta (dra i bilden för att flytta utsnittet)</b>
+<canvas id="real" tabindex="0" aria-label="Utsnitt av utskriften i verklig storlek. Flytta med piltangenterna."></canvas>
+<div class="mono" id="realc"></div><p class="mute" id="realw"></p></div>
+</section>
+
+<section>
+<div><h2>3. Betraktningsavstånd: hur många PPI du behöver</h2><p class="mute">Ett öga med normal skärpa kan skilja på detaljer med ungefär 1/60 grads mellanrum. På längre avstånd ser större pixlar lika jämna ut.</p></div>
+<div><label for="d">Betraktningsavstånd <output id="do"></output></label><input type="range" id="d" min="20" max="1000" step="5" value="30"></div>
+<div class="row" id="dist"></div>
+<div><label for="bw">Bildens bredd (formatet 3:2) <output id="bwo"></output></label><input type="range" id="bw" min="0" max="1000" value="203"></div>
+<div class="big" id="need"></div>
+<p id="needt"></p>
+<p class="formula" id="angle"></p>
+<p class="mute">Avståndet avgör hur många <b>PPI</b> du behöver. Avståndet och bildens storlek tillsammans avgör hur många <b>pixlar</b> du behöver.</p>
+<div class="stack" style="border-top:1px solid var(--line);padding-top:16px"><div><h2>På gatan: ur dina ögon</h2><p class="mute">Tre skärmytor med samma motiv, ritade i perspektiv. Klicka på en av dem.</p></div>
+<canvas id="street" width="1800" height="1120" style="cursor:pointer" aria-label="Gata sedd i förstaperson: mobil i handen, affisch vid en busshållplats och reklamtavla längst bort"></canvas>
+<div class="row" id="objs"></div>
+<div class="mono" id="oinfo"></div>
+<div class="row" id="quals"></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<figure style="margin:0;flex:2 1 280px;min-width:0"><canvas id="zoom" style="max-height:420px;width:auto;max-width:100%"></canvas><figcaption class="mute">Hela ytan, kraftigt förstorad (som i en kikare)</figcaption></figure>
+<figure style="margin:0;flex:1 1 180px;max-width:260px"><canvas id="patch" width="400" height="400"></canvas><figcaption class="mute">5 × 5 cm av ytan, om du går ända fram</figcaption></figure></div>
+<p id="osum"></p></div>
+</section>
+
+<section>
+<div><h2>Hos tryckaren: vad hen behöver veta</h2><p class="mute">En affisch som syns på långt håll kan också betraktas på nära håll. Välj upplösning efter det <b>närmaste avstånd där den ska se bra ut</b>.</p></div>
+<div class="split"><div class="stack"><svg viewBox="0 0 600 380" role="img" aria-label="Illustration: en tryckare i sitt tryckeri vid en storformatsskrivare" style="width:100%;display:block;border-radius:4px">
+<rect width="600" height="380" fill="#dfe6ea"/><rect y="310" width="600" height="70" fill="#8b8f93"/><rect x="40" y="42" width="22" height="22" fill="#00a6d6"/><rect x="66" y="42" width="22" height="22" fill="#d6337f"/><rect x="92" y="42" width="22" height="22" fill="#f2cd00"/><rect x="118" y="42" width="22" height="22" fill="#222"/>
+<g fill="#b9c4cc"><rect x="425" y="40" width="145" height="8"/><rect x="425" y="105" width="145" height="8"/></g>
+<g fill="#59708a"><rect x="437" y="14" width="26" height="26"/><rect x="474" y="14" width="26" height="26"/><rect x="450" y="75" width="90" height="30" rx="15"/></g>
+<rect x="40" y="170" width="250" height="75" rx="10" fill="#38424f"/><rect x="55" y="184" width="75" height="14" fill="#7ee0b0"/>
+<path d="M75 245h180l15 105H60z" fill="#fff"/><path d="M85 270h160l5 38H81z" fill="#f6b27a"/><path d="M81 308h169l4 30H76z" fill="#1d6d83"/><path d="M185 270h22l6 60h-34z" fill="#d33b43"/>
+<circle cx="85" cy="228" r="17" fill="#8d99a6"/><circle cx="85" cy="228" r="5" fill="#333b45"/><circle cx="135" cy="228" r="17" fill="#8d99a6"/><circle cx="135" cy="228" r="5" fill="#333b45"/><circle cx="185" cy="228" r="17" fill="#8d99a6"/><circle cx="185" cy="228" r="5" fill="#333b45"/>
+<rect x="58" y="245" width="14" height="100" fill="#38424f"/><rect x="262" y="245" width="14" height="100" fill="#38424f"/>
+<g><path d="M345 365l8-110h60l10 110h-28l-12-75-10 75z" fill="#2b3340"/><path d="M335 175q48-30 96 0l-8 92h-80z" fill="#3d6f8e"/>
+<path d="M357 183h52l8 105h-68z" fill="#4a4038"/><path d="M340 180l-35 45 18 8" fill="none" stroke="#3d6f8e" stroke-width="22" stroke-linecap="round"/>
+<path d="M425 180l30 42-35 20" fill="none" stroke="#3d6f8e" stroke-width="22" stroke-linecap="round"/><circle cx="416" cy="243" r="11" fill="#c98e6b"/><circle cx="323" cy="234" r="11" fill="#c98e6b"/>
+<rect x="372" y="138" width="22" height="26" fill="#c98e6b"/><circle cx="383" cy="118" r="34" fill="#c98e6b"/><path d="M348 118q0-48 40-45 34 2 31 40-35 2-50-22-4 22-21 27z" fill="#5a3825"/>
+<g fill="none" stroke="#222" stroke-width="3"><circle cx="370" cy="119" r="9"/><circle cx="398" cy="119" r="9"/><path d="M379 119h10"/></g><path d="M373 137q11 8 22 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M440 135h140v62H465l-30 18 10-18h-5z" fill="#fff"/><g fill="#16202b" font-family="sans-serif" font-size="17" font-weight="bold"><text x="454" y="161">Hur nära</text><text x="454" y="183">kommer folk?</text></g></svg></div>
+<div class="stack"><b>Berätta detta för tryckaren</b>
+<ul style="margin:0;padding-left:20px;display:grid;gap:8px">
+<li><b>Färdig storlek.</b> Till exempel 119 × 175 cm.</li>
+<li><b>Var den ska sitta.</b> I en busskur eller högt upp på en fasad? Ute eller inne?</li>
+<li><b>Hur nära folk kommer.</b> Det styr vilken PPI som behövs.</li>
+<li><b>Vad som måste gå att läsa.</b> Finstilt text kräver mer än en stor rubrik.</li></ul>
+<b>Fråga tryckaren</b>
+<ul style="margin:0;padding-left:20px;display:grid;gap:8px">
+<li>Vilken PPI och vilken skala ska filen ha?</li>
+<li>Vilket filformat och vilken färgprofil?</li>
+<li>Hur mycket utfall (extra marginal som skärs bort) behövs?</li></ul></div></div>
+<div class="formula">Tumregel i färdig storlek: affisch i ögonhöjd cirka 100 PPI · stor tavla utom räckhåll några tiotal PPI. Tryckeriets anvisningar går före.</div>
+<p><b>Se upp med skalan:</b> En fil i skala 1:4 med 300 PPI blir 75 PPI i färdig storlek. Och en liten bild får inga nya detaljer av att förstoras i efterhand.</p>
+</section>
+
+<section>
+<div><h2>4. Fällan med ”72 eller 300 DPI”</h2><p class="mute">En fil kan ha en PPI-märkning. Ändrar du bara märkningen ändras den föreslagna utskriftsstorleken. Pixlarna är exakt desamma.</p></div>
+<div class="row" id="tags"></div>
+<div class="split"><canvas id="c" width="600" height="400"></canvas>
+<div class="stack"><div class="mono">Pixlar: 600 × 400 (oförändrat)</div><div class="big" id="tagsize"></div><p class="mute">Riktiga nya detaljer kräver att fler pixlar fångas från början. Uppskalning gissar bara fram dem.</p>
+<p class="mute"><b>PPI</b> (pixels per inch) räknar bildens eller skärmens pixlar. <b>DPI</b> (dots per inch) räknar skrivarens bläckpunkter, och skrivaren använder flera punkter för att blanda en pixels färg. Begreppen används ofta slarvigt som synonymer.</p></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// master test picture, 1536 x 1024
+const M=document.createElement('canvas');M.width=1536;M.height=1024;
+function scene(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const P=(c,p)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill()};
+const C=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+let s=g.createLinearGradient(0,0,0,660);s.addColorStop(0,'#24427a');s.addColorStop(1,'#f6b27a');R(s,0,0,1536,660);
+C('#ffe9a8',360,430,120);R('#1d6d83',0,640,1536,384);
+for(let i=0;i<150;i++)R('#8fd0cf',(i*397)%1500,660+(i*83)%350,20+(i*13)%70,3);
+P('#3b3342',[[760,1024],[900,760],[1040,700],[1260,690],[1536,780],[1536,1024]]);
+P('#f4f1ec',[[1050,720],[1085,260],[1195,260],[1230,720]]);
+P('#d33b43',[[1074,400],[1206,400],[1214,500],[1066,500]]);P('#d33b43',[[1059,600],[1221,600],[1228,690],[1052,690]]);
+R('#222b38',1065,240,150,24);R('#ffd54a',1095,170,90,70);for(let x=1095;x<=1185;x+=30)R('#222b38',x-3,170,6,70);P('#222b38',[[1075,172],[1140,105],[1205,172]]);
+g.strokeStyle='#222b38';g.lineWidth=3;for(let x=1070;x<=1215;x+=14){g.beginPath();g.moveTo(x,215);g.lineTo(x,240);g.stroke()}
+P('#fff',[[520,720],[520,430],[680,690]]);P('#ffd9d0',[[500,710],[500,490],[390,695]]);P('#8c2f39',[[360,720],[720,720],[660,775],[410,775]]);
+R('#fff',50,50,520,190);g.fillStyle='#111';g.font='bold 100px sans-serif';g.fillText('DETALJ',90,150);g.font='30px sans-serif';g.fillText('kan du läsa den här lilla raden?',90,208);
+for(let i=0;i<26;i++)R(i%2?'#fff':'#111',90+i*9,860,9,110);R('#fff',60,970,300,6);
+}
+scene(M.getContext('2d'));
+function sample(w){const h=Math.max(1,Math.round(w*2/3));let src=M;
+while(src.width/2>w){const t=document.createElement('canvas');t.width=Math.round(src.width/2);t.height=Math.round(src.height/2);t.getContext('2d').drawImage(src,0,0,t.width,t.height);src=t}
+const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);return o}
+const sharp=c=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g};
+const fmt=n=>n.toLocaleString('sv-SE');
+const nf=(n,d)=>n.toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function buttons(host,list,fn){list.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>fn(v);$(host).append(b)})}
+function press(host,v){[...$(host).children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==v))}
+// 1
+let img,pos={x:.74,y:.2};
+const wOf=t=>Math.round(12*Math.pow(128,t/1000)/3)*3, tOf=w=>Math.round(1000*Math.log(w/12)/Math.log(128));
+function one(w){w=w||wOf(+$('res').value);img=sample(w);
+$('dim').textContent=`${w} × ${img.height} px`;const n=w*img.height;
+$('tot').textContent=`${fmt(n)} pixlar = ${nf(n/1e6,n<1e5?4:2)} megapixlar`;press('presets',w);mag()}
+function mag(){const a=$('a'),g=sharp(a);g.drawImage(img,0,0,a.width,a.height);
+const n=12,x=Math.max(0,Math.min(img.width-n,Math.floor(pos.x*img.width)-6)),y=Math.max(0,Math.min(img.height-n,Math.floor(pos.y*img.height)-6)),k=a.width/img.width;
+g.lineWidth=7;g.strokeStyle='#000';const bx=x*k,by=y*k,s=n*k;g.strokeRect(bx,by,s,s);g.lineWidth=3;g.strokeStyle='#fff';g.strokeRect(bx,by,s,s);
+const l=sharp($('loupe'));l.clearRect(0,0,320,320);l.drawImage(img,x,y,n,n,0,0,320,320);l.strokeStyle='rgba(127,127,127,.6)';
+for(let i=0;i<=n;i++){const p=i*320/n;l.beginPath();l.moveTo(p,0);l.lineTo(p,320);l.moveTo(0,p);l.lineTo(320,p);l.stroke()}}
+function point(e){const r=$('a').getBoundingClientRect();pos={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};mag()}
+$('a').onpointermove=$('a').onpointerdown=point;
+$('res').oninput=()=>one();
+buttons('presets',[['24 px',24],['96 px',96],['384 px',384],['1536 px',1536]],v=>{$('res').value=tOf(v);one(v)});
+// 2
+function two(){const w=+$('pw').value,inch=+$('in').value,h=Math.round(w*2/3),ppi=w/inch;
+$('pwo').textContent=`${w} × ${h} px`;$('ino').textContent=`${fmt(inch)} tum (${nf(inch*2.54,1)} cm)`;
+$('ppi').textContent=`${ppi<10?nf(ppi,1):Math.round(ppi)} PPI`;
+$('verdict').textContent=ppi>=250?'Skarp, även när du håller den i handen.':ppi>=150?'Bra. Lite mjuk på nära håll.':ppi>=72?'Tydligt oskarp på nära håll. Fungerar några steg bort.':'Hackig om den inte betraktas på långt håll.';
+$('f').textContent=`${w} px ÷ ${fmt(inch)} tum = ${nf(ppi,1)} PPI · utskrift ${fmt(inch)} × ${nf(inch*2/3,2)} tum`;
+const c=$('b'),cw=c.clientWidth||600,ch=cw*.7,d=devicePixelRatio||1;c.width=cw*d;c.height=ch*d;const g=sharp(c);g.scale(d,d);
+const k=(cw-30)/21,pwid=inch*k,phei=pwid*2/3;
+const src=sample(Math.min(w,1536));g.imageSmoothingEnabled=false;
+if(src.width>pwid*d)g.imageSmoothingEnabled=true;
+g.drawImage(src,24,24,pwid,phei);
+const css=getComputedStyle(document.body);g.strokeStyle=g.fillStyle=css.color;g.font='10px monospace';g.lineWidth=1;
+g.setLineDash([5,4]);g.strokeRect(24,24,11.69*k,8.27*k);g.setLineDash([]);
+for(let i=0;i<=20;i++){const x=24+i*k;g.fillRect(x,14,1,9);if(i%2==0)g.fillText(i+'',x-2,11)}
+for(let i=0;i<=13;i++){const y=24+i*k;if(y>ch)break;g.fillRect(14,y,9,1);if(i%2==0&&i)g.fillText(i,1,y+3)}
+// one inch crop
+const n=ppi,full=sample(Math.min(w,1536)),f=full.width/w,cp=n*f;
+const q=sharp($('inch'));q.clearRect(0,0,320,320);
+const sx=Math.max(0,Math.min(full.width-cp,full.width*.74-cp/2)),sy=Math.max(0,Math.min(full.height-cp,full.height*.27-cp/2));
+const side=Math.min(cp,full.height);q.imageSmoothingEnabled=side>320;q.drawImage(full,sx,sy,side,side,0,0,320*side/cp,320*side/cp);
+if(n<=40){q.strokeStyle='rgba(127,127,127,.7)';for(let i=0;i<=n;i++){const p=i*320/n;q.beginPath();q.moveTo(p,0);q.lineTo(p,320);q.moveTo(0,p);q.lineTo(320,p);q.stroke()}}
+$('inchc').textContent=`${Math.round(n)} × ${Math.round(n)} = ${fmt(Math.round(n*n))} pixlar per kvadrattum`+(w>1536?' (förhandsvisningens detaljnivå är begränsad)':'')}
+$('pw').oninput=$('in').oninput=()=>{two();real()};
+// real size
+let view={x:.74,y:.27},drag,eff;
+try{const v=+localStorage.getItem('cardpx');if(v)$('cal').value=v}catch(e){}
+function real(){const cardW=+$('cal').value,mm=cardW/53.98,card=$('card');card.style.width=cardW+'px';card.style.height=85.6*mm+'px';
+const w=+$('pw').value,inch=+$('in').value,h=Math.round(w*2/3),ppi=w/inch,pit=25.4/ppi,pw=inch*25.4,ph=pw*h/w;
+const c=$('real'),max=c.parentElement.clientWidth-2,cw=Math.floor(Math.min(max,pw*mm)),ch=Math.floor(Math.min(80*mm,ph*mm)),d=devicePixelRatio||1;
+c.style.width=cw+'px';c.style.height=ch+'px';c.width=Math.round(cw*d);c.height=Math.round(ch*d);
+const k=pit*mm,vw=cw/k,vh=ch/k;
+const x=Math.max(0,Math.min(w-vw,view.x*w-vw/2)),y=Math.max(0,Math.min(h-vh,view.y*h-vh/2));eff={x:(x+vw/2)/w,y:(y+vh/2)/h};
+const x0=Math.floor(x),y0=Math.floor(y),t=document.createElement('canvas');t.width=Math.ceil(vw)+2;t.height=Math.ceil(vh)+2;
+const tg=t.getContext('2d');tg.translate(-x0,-y0);tg.scale(w/1536,h/1024);scene(tg);
+const g=c.getContext('2d');g.imageSmoothingEnabled=k*d<1;g.scale(d,d);g.drawImage(t,(x0-x)*k,(y0-y)*k,t.width*k,t.height*k);
+$('realc').textContent=`Hela utskriften: ${nf(pw/10,1)} × ${nf(ph/10,1)} cm · en pixel = ${nf(pit,2)} mm · utsnittet: ${nf(cw/mm/10,1)} × ${nf(ch/mm/10,1)} cm`;
+const sp=mm*25.4*d;
+$('realw').textContent=ppi>sp?`Din skärm klarar ungefär ${Math.round(sp)} PPI. Utskriften har ${Math.round(ppi)} PPI, så den skulle vara skarpare på papper än här.`:'Håll skärmen på samma avstånd som du skulle hålla pappret.'}
+function pan(dx,dy){const mm=+$('cal').value/53.98,pw=+$('in').value*25.4*mm;view={x:eff.x-dx/pw,y:eff.y-dy/(pw*2/3)};real()}
+$('cal').oninput=()=>{try{localStorage.setItem('cardpx',$('cal').value)}catch(e){}real()};
+$('real').onpointerdown=e=>{drag=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)};
+$('real').onpointermove=e=>{if(!drag)return;pan(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY]};
+$('real').onpointerup=$('real').onpointercancel=()=>drag=null;
+$('real').onkeydown=e=>{const m={ArrowLeft:[30,0],ArrowRight:[-30,0],ArrowUp:[0,30],ArrowDown:[0,-30]}[e.key];if(m){e.preventDefault();pan(...m)}};
+// 3
+function three(){const cm=+$('d').value,ppi=3438/(cm/2.54);
+$('do').textContent=cm<100?`${cm} cm`:`${nf(cm/100,2)} m`;
+$('need').textContent=`cirka ${Math.round(ppi)} PPI`;
+const bw=.1*Math.pow(200,+$('bw').value/1000),m=+bw.toPrecision(2),inch=m/.0254,w=Math.round(inch*ppi),h=Math.round(w*2/3),mp=w*h/1e6;
+$('bwo').textContent=m<1?`${fmt(+(m*100).toPrecision(2))} cm`:`${fmt(m)} m`;
+$('needt').textContent=`Hela bilden behöver ungefär ${fmt(w)} × ${fmt(h)} pixlar (${nf(mp,mp<1?2:1)} MP). Fler än så är svårt att uppfatta från det här avståndet.`;
+const deg=2*Math.atan(m/2/(cm/100))*180/Math.PI;
+$('angle').textContent=`Bilden fyller ${Math.round(deg)}° av synfältet i bredd. Gör du bilden och avståndet lika många gånger större behövs lika många pixlar.`;
+press('dist',cm)}
+$('d').oninput=$('bw').oninput=three;
+buttons('dist',[['Mobil, 30 cm',30],['Datorskärm, 60 cm',60],['Affisch, 2 m',200],['TV, 3 m',300],['Reklamtavla, 10 m',1000]],v=>{$('d').value=v;three()});
+// street
+const OB=[{n:'Mobilen i handen',w:.071,h:.15,d:.35,dt:'35 cm'},{n:'Affischen vid hållplatsen',w:1.185,h:1.75,d:12,dt:'12 m'},{n:'Reklamtavlan i kvarterets ände',w:8,h:3,d:80,dt:'80 m'}];
+let sel=0,q=1,hit=[];
+function art(w,h,pxw){ // same motif, cropped to the surface, sampled at pxw pixels across
+const pw=Math.max(2,Math.round(pxw)),ph=Math.max(2,Math.round(pxw*h/w)),t=document.createElement('canvas');t.width=pw;t.height=ph;
+const a=w/h,sh=1024,sw=Math.min(1536,sh*a),ch=sw/a,sx=Math.max(0,Math.min(1536-sw,1136-sw/2)),g=t.getContext('2d');
+if(a>1.4){g.drawImage(M,0,40,1536,1536/a,0,0,pw,ph)}else g.drawImage(M,sx,(1024-ch)/2,sw,ch,0,0,pw,ph);return t}
+function street(){const c=$('street'),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);
+const F=643,X=(x,z)=>450+F*x/z,Y=(y,z)=>250+F*(1.6-y)/z;
+const poly=(col,p)=>{g.fillStyle=col;g.beginPath();p.forEach(([x,y,z],i)=>g[i?'lineTo':'moveTo'](X(x,z),Y(y,z)));g.fill()};
+const quad=(col,x1,x2,y,z1,z2)=>poly(col,[[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2]]);
+const wall=(col,x,z1,z2,y1,y2)=>poly(col,[[x,y1,z1],[x,y1,z2],[x,y2,z2],[x,y2,z1]]);
+const face=(col,x1,x2,y1,y2,z)=>poly(col,[[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]]);
+g.fillStyle='#bcd8ee';g.fillRect(0,0,900,560);g.fillStyle='#9a9c98';g.fillRect(0,250,900,310);
+quad('#555b62',-3,1,0,1,300);for(let z=4;z<90;z+=6)quad('#e8e6da',-1.07,-.93,0,z,z+3);
+const cols=['#b9785a','#d8c39a','#8e9aa6','#c4a083','#a8604f'];
+for(let k=8;k>=0;k--){const z=3+k*12;for(const [x,H] of [[-7.5,9+(k*5)%6],[7.5,8+(k*7)%7]]){wall(cols[(k+(x>0?2:0))%5],x,z,z+11.6,0,H);
+for(let u=z+1.5;u<z+10;u+=3)for(let v=1.2;v<H-2;v+=3)wall('#40566b',x,u,u+1.4,v,v+1.7)}}
+// billboard
+const box=[];const put=(i,x,y,w,h,z)=>{const L=X(x-w/2,z),T=Y(y+h/2,z),W=F*w/z,H=F*h/z;g.drawImage(art(OB[i].w,OB[i].h,Math.min(1200,OB[i].w/.0254*3438/(OB[i].d/.0254)*q)),L,T,W,H);box[i]=[L,T,W,H]};
+for(const x of [.4,5.2])face('#34383d',x,x+.4,0,4,80.1);face('#222',-1.4,7,3.8,7.2,80.05);g.imageSmoothingEnabled=q==1;put(2,2.8,5.5,8,3,80);
+// bus shelter and poster
+wall('rgba(220,240,250,.45)',-5.3,10.5,13.8,.3,2.5);poly('#2c3136',[[-5.4,2.65,10.4],[-3,2.65,10.4],[-3,2.65,14],[-5.4,2.65,14]]);
+face('#2c3136',-5.35,-5.25,0,2.65,10.5);face('#2c3136',-3.08,-3,0,2.65,13.8);face('#22262a',-4.65,-3.35,.45,2.36,12.02);put(1,-4,1.4,1.185,1.75,12);
+face('#2c3136',-2.95,-2.88,0,3,11);face('#f4c20d',-3.2,-2.63,2.6,3.15,10.99);g.fillStyle='#222';g.font='bold 11px sans-serif';g.fillText('BUSS',X(-3.17,11),Y(2.78,11));
+// hand and phone
+const px=690,py=392,w=F*.071/.35,h=F*.15/.35,L=px-w/2,T=py-h/2;
+const rr=(col,x,y,a,b,r)=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()};
+g.strokeStyle='#d9a07c';g.lineCap='round';g.lineWidth=110;g.beginPath();g.moveTo(800,640);g.lineTo(725,505);g.stroke();
+rr('#d9a07c',L-14,py-10,w+40,135,45);rr('#15181c',L-7,T-12,w+14,h+24,20);g.drawImage(art(.071,.15,Math.min(600,696*q)),L,T,w,h);box[0]=[L,T,w,h];
+for(let k=0;k<4;k++)rr('#e3ac89',L-22,py+2+k*31,35,27,13);rr('#e3ac89',L+w-12,py+35,36,92,18);
+g.strokeStyle='#c2186a';g.lineWidth=3;const b=box[sel];g.strokeRect(b[0]-5,b[1]-5,b[2]+10,b[3]+10);
+OB.forEach((o,i)=>{const b=box[i],t=o.dt,x=b[0]+b[2]/2,y=b[1]-(i?24:30);g.font='bold 15px sans-serif';const m=g.measureText(t).width+14;rr(i==sel?'#c2186a':'#16202b',x-m/2,y-15,m,21,5);g.fillStyle='#fff';g.fillText(t,x-m/2+7,y)});hit=box}
+function pick(){const o=OB[sel],ppi=3438/(o.d/.0254),need=o.w/.0254*ppi,pxw=Math.round(need*q),pxh=Math.round(pxw*o.h/o.w),deg=2*Math.atan(o.w/2/o.d)*180/Math.PI;
+press('objs',sel);press('quals',q);street();
+$('oinfo').textContent=`${nf(o.w*100,0)} × ${nf(o.h*100,0)} cm på ${o.dt} avstånd · fyller ${nf(deg,1)}° i bredd · ${nf(ppi*q,ppi*q<20?1:0)} PPI · ${fmt(pxw)} × ${fmt(pxh)} pixlar`;
+const z=$('zoom');z.width=o.w>o.h?900:Math.round(630*o.w/o.h);z.height=o.w>o.h?Math.round(900*o.h/o.w):630;const g=sharp(z);g.drawImage(art(o.w,o.h,pxw),0,0,z.width,z.height);
+// patch: 5 cm of the surface, centred on the motif
+const n=.05/.0254*ppi*q,full=art(o.w,o.h,pxw),p=sharp($('patch'));p.fillStyle='#000';p.imageSmoothingEnabled=n>400;
+p.drawImage(full,full.width*.5-n/2,full.height*(o.w>o.h?.55:.45)-n/2,n,n,0,0,400,400);
+$('osum').textContent=`På 5 cm ryms ${nf(n,n<20?1:0)} pixlar. Affischen och reklamtavlan ser ungefär lika stora ut från din plats och behöver därför ungefär lika många pixlar över bredden, trots att tavlan är nästan sju gånger bredare.`}
+buttons('objs',OB.map((o,i)=>[o.n,i]),v=>{sel=v;pick()});
+buttons('quals',[['Tillräckligt för ögat',1],['En fjärdedel så många',.25],['En tiondel',.1]],v=>{q=v;pick()});
+$('street').onclick=e=>{const b=e.target.getBoundingClientRect(),x=(e.clientX-b.left)*900/b.width,y=(e.clientY-b.top)*560/b.height;
+const i=hit.findIndex(([L,T,W,H])=>x>L-15&&x<L+W+15&&y>T-15&&y<T+H+15);if(i>=0){sel=i;pick()}};
+pick();
+
+// 4
+const tagImg=sample(600);
+function four(t){press('tags',t);$('tagsize').textContent=`skrivs ut i ${nf(600/t*2.54,1)} × ${nf(400/t*2.54,1)} cm`;
+const c=$('c'),g=sharp(c);g.clearRect(0,0,600,400);const k=600/(600/72),w=600/t*k,h=400/t*k;g.imageSmoothingEnabled=true;g.drawImage(tagImg,0,0,w,h)}
+buttons('tags',[['Märkning: 72 PPI',72],['Märkning: 150 PPI',150],['Märkning: 300 PPI',300]],four);
+one();two();real();three();four(300);
+new ResizeObserver(real).observe($('real').parentElement.parentElement);
+new ResizeObserver(two).observe($('b').parentElement);
+new MutationObserver(two).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',two);
+</script>
+
+</body></html>
