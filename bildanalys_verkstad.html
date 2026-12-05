@@ -541,6 +541,7 @@
       <div class="blindspots-box" id="blindspots-box"></div>
     </div>
 
+    <div class="blindspots-box" style="margin-bottom:1.25rem;"><h3 id="ui-reflect-title"></h3><ul id="ui-reflect-list" style="padding-left:1.2rem;"></ul></div>
     <h3 style="font-size: 0.98rem; margin-bottom: 0.5rem; color: var(--primary);" id="ui-table-title">Mening-för-mening-analys (du kan justera klassificeringen i rullistan)</h3>
     <div style="overflow-x: auto;">
       <table class="sentence-table">
@@ -573,20 +574,20 @@
   const UI_TEXT = {
     sv: {
       title: "Bildanalysverkstad: De 5 Dörrarna & 15 Perspektiven",
-      subtitle: "Skriv din tolkning av ett fotografi och se vilka teoretiska dörrar och perspektiv dina meningar aktiverar.",
+      subtitle: "Skriv din tolkning av ett fotografi och bestäm själv vilken dörr och vilket perspektiv varje mening använder.",
       step1: "1. Välj eller ladda upp ett fotografi",
       uploadBtn: "Ladda upp egen bild...",
       step2: "2. Skriv din tolkning av bilden",
       promptLabel: "Beskriv vad du ser, vad du känner och vad du tror att bilden handlar om (minst 2–4 meningar):",
       placeholder: "Skriv din bildanalys här...",
-      analyzeBtn: "Klassificera mina meningar",
+      analyzeBtn: "Dela upp i meningar",
       sampleBtn: "Ladda exempeltext",
       clearBtn: "Rensa",
-      resultsTitle: "3. Klassificering av din bildanalys",
+      resultsTitle: "3. Klassa dina egna meningar",
       exportBtn: "Kopiera resultat",
       copiedAlert: "Analysen har kopierats till urklipp!",
       profileTitle: "Fördelning över de 5 dörrarna",
-      tableTitle: "Mening-för-mening-analys (justera vid behov för klassrumsdiskussion)",
+      tableTitle: "Välj perspektiv för varje mening i rullistan – dörren följer automatiskt",
       thSentence: "Mening",
       thDoor: "Primär dörr",
       thApproach: "Perspektiv & Motivering",
@@ -598,27 +599,30 @@
       allDoorsCovered: "Imponerande! Du har berört alla 5 dörrarna i din analys.",
       secondaryPrefix: "Sekundärt spår: ",
       overrideLabel: "Ändra perspektiv:",
-      unclassifiedNote: "{n} mening(ar) kunde inte klassas automatiskt – välj perspektiv i rullistan.",
+      unclassifiedNote: "{n} mening(ar) är ännu inte klassade.",
       unclassifiedOption: "– Välj perspektiv –",
-      unclassifiedBadge: "Oklassad",
-      unclassifiedHelp: "Inga tydliga nyckelord hittades. Vilket perspektiv tycker du passar?"
+      unclassifiedBadge: "Ej vald",
+      unclassifiedHelp: "Vad gör den här meningen? Beskriver den form, känsla, innehåll, bildens ursprung eller något ofattbart? Välj perspektiv.",
+      noneYet: "Välj perspektiv för meningarna så visas fördelningen här.",
+      reflectTitle: "Granska ditt eget resonemang",
+      reflect: ["Vilka av dina meningar beskriver något du faktiskt ser i bilden, och vilka är tolkningar?", "Vilka påståenden om orsaker eller sammanhang (vem, varför, när) kan du inte styrka utifrån bilden själv?", "Vilken annan läsning är möjlig av samma detalj? Vad skulle någon med annan bakgrund se?", "Vilken dörr har du hoppat över – och vad skulle den lägga till?"]
     },
     en: {
       title: "Photo Analysis Workshop: The 5 Doors & 15 Approaches",
-      subtitle: "Write your interpretation of a photograph and see which theoretical doors and lenses your sentences activate.",
+      subtitle: "Write your interpretation of a photograph and decide for yourself which door and lens each sentence uses.",
       step1: "1. Choose or upload a photograph",
       uploadBtn: "Upload your own image...",
       step2: "2. Write your interpretation of the image",
       promptLabel: "Describe what you see, what you feel, and what you think the photograph is about (at least 2–4 sentences):",
       placeholder: "Write your image interpretation here...",
-      analyzeBtn: "Classify my sentences",
+      analyzeBtn: "Split into sentences",
       sampleBtn: "Load sample text",
       clearBtn: "Clear",
-      resultsTitle: "3. Classification of Your Analysis",
+      resultsTitle: "3. Classify Your Own Sentences",
       exportBtn: "Copy results",
       copiedAlert: "Analysis copied to clipboard!",
       profileTitle: "Distribution Across the 5 Doors",
-      tableTitle: "Sentence-by-Sentence Breakdown (adjustable for classroom discussion)",
+      tableTitle: "Choose a lens for each sentence in the dropdown – the door follows automatically",
       thSentence: "Sentence",
       thDoor: "Primary Door",
       thApproach: "Approach & Rationale",
@@ -630,10 +634,13 @@
       allDoorsCovered: "Well balanced! Your analysis touches on all 5 Doors.",
       secondaryPrefix: "Secondary trace: ",
       overrideLabel: "Reassign lens:",
-      unclassifiedNote: "{n} sentence(s) could not be classified automatically – choose a lens in the dropdown.",
+      unclassifiedNote: "{n} sentence(s) not yet classified.",
       unclassifiedOption: "– Choose a lens –",
-      unclassifiedBadge: "Unclassified",
-      unclassifiedHelp: "No clear keywords found. Which lens do you think fits?"
+      unclassifiedBadge: "Not chosen",
+      unclassifiedHelp: "What is this sentence doing? Describing form, feeling, content, the image's origin, or something beyond words? Pick a lens.",
+      noneYet: "Choose a lens for your sentences and the distribution appears here.",
+      reflectTitle: "Review your own reasoning",
+      reflect: ["Which sentences describe something you actually see, and which are interpretations?", "Which claims about causes or context (who, why, when) can you not support from the image itself?", "What other reading of the same detail is possible? What would someone from another background see?", "Which door did you skip – and what would it add?"]
     }
   };
 
@@ -707,14 +714,7 @@
       rationale: {
         sv: "Du avkodar visuella tecken och drar slutsatser om vad som pågår i scenen.",
         en: "You decode visual signs and infer what is unfolding in the scene."
-      },
-      keywords: [
-        "betyder", "symbol", "visar", "berättar", "handlar om", "krig", "bomber", "eld", "rök", "vapen",
-        "flyr", "springa", "springer", "situation", "farlig", "allvarlig", "tecken", "budskap", "bildtext",
-        "land", "bombat", "händer", "förstå att", "ser ut som", "föreställer",
-        "means", "symbol", "shows", "tells", "war", "bombs", "fire", "smoke", "weapons", "flee", "running",
-        "situation", "dangerous", "serious", "sign", "message", "caption", "country", "bombed", "happening", "depicts"
-      ]
+      }
     },
     {
       id: 2,
@@ -732,12 +732,7 @@
       rationale: {
         sv: "Du uppmärksammar bildens omedelbara visuella yta, lyster och sinnliga dragningskraft.",
         en: "You attend to the image's immediate visual surface, glow, and sensory pull."
-      },
-      keywords: [
-        "vacker", "vackert", "färg", "färger", "glans", "yta", "kornig", "kornighet", "estetisk", "förförisk",
-        "visuell", "lyster", "skönhet", "prakt", "njutbar", "sinnesintryck", "kontrastrik",
-        "beautiful", "color", "colors", "gloss", "surface", "grain", "aesthetic", "seductive", "visual", "beauty", "sensory"
-      ]
+      }
     },
     {
       id: 3,
@@ -755,12 +750,7 @@
       rationale: {
         sv: "Du knyter bilden till en verklig, fysisk händelse i historien eller en specifik detalj (punctum).",
         en: "You anchor the image to a real physical event in time or a piercing unscripted detail (punctum)."
-      },
-      keywords: [
-        "verklig", "verklighet", "verkligen hänt", "på riktigt", "autentisk", "ögonblick", "bevis", "spår",
-        "dokument", "vittne", "detalj", "punctum", "historisk händelse", "1972", "1936", "fångat",
-        "real", "reality", "really happened", "authentic", "moment", "proof", "trace", "witness", "detail", "punctum", "captured"
-      ]
+      }
     },
     {
       id: 4,
@@ -778,14 +768,7 @@
       rationale: {
         sv: "Du lyfter blicken mot politik, maktstrukturer, medier, stat eller ekonomiska intressen bakom bilden.",
         en: "You look beyond the frame toward politics, state power, media institutions, or economic forces."
-      },
-      keywords: [
-        "makt", "politik", "politisk", "ideologi", "propaganda", "stat", "regering", "media", "tidning",
-        "nyheter", "arkiv", "museum", "klass", "arbete", "kapital", "ägare", "upphovsrätt", "institution",
-        "militär", "usa", "vietnam", "ekonomi", "publicerades", "press",
-        "power", "politics", "political", "ideology", "propaganda", "state", "government", "media", "newspaper",
-        "news", "archive", "museum", "class", "labor", "capital", "copyright", "institution", "military", "published", "press"
-      ]
+      }
     },
     {
       id: 5,
@@ -803,13 +786,7 @@
       rationale: {
         sv: "Du reflekterar kring blick, sårbarhet, utsatthet, värdighet eller moraliskt ansvar inför de avbildade.",
         en: "You reflect on gaze, vulnerability, dignity, consent, or moral responsibility toward those pictured."
-      },
-      keywords: [
-        "blick", "blicken", "etik", "etisk", "moral", "ansvar", "samtycke", "utsatt", "sårbar", "offer",
-        "värdighet", "fotografen", "betraktare", "objekt", "kolonial", "manlig", "respekt", "skyldig", "naken",
-        "gaze", "ethics", "ethical", "moral", "responsibility", "consent", "vulnerable", "victim",
-        "dignity", "photographer", "viewer", "object", "colonial", "male", "respect", "naked"
-      ]
+      }
     },
     {
       id: 6,
@@ -827,14 +804,7 @@
       rationale: {
         sv: "Du analyserar bildens formella uppbyggnad: komposition, linjer, ljus, skärpa eller utsnitt.",
         en: "You analyze formal structure: composition, lines, lighting, focus, or framing."
-      },
-      keywords: [
-        "komposition", "beskärning", "beskuren", "vinkel", "perspektiv", "skärpa", "oskärpa", "ljus",
-        "skugga", "skuggor", "linjer", "horisont", "förgrund", "bakgrund", "svartvit", "kontrast",
-        "slutartid", "ramen", "utsnitt", "centrerad", "symmetri",
-        "composition", "framing", "cropped", "angle", "vantage", "focus", "blur", "light", "shadow",
-        "shadows", "lines", "horizon", "foreground", "background", "black and white", "contrast", "shutter", "centered"
-      ]
+      }
     },
     {
       id: 7,
@@ -852,13 +822,7 @@
       rationale: {
         sv: "Du ifrågasätter bildens äkthet, iscensättning eller hur medier skapar en konstruerad hyperverklighet.",
         en: "You question staging, simulation, or how media constructs a hyperreal copy of reality."
-      },
-      keywords: [
-        "iscensatt", "arrangerad", "kopia", "simulering", "hyperverklighet", "spektakel", "illusion",
-        "fejk", "konstgjord", "regisserad", "reklam", "schablon", "filmscen", "apparat",
-        "staged", "arranged", "copy", "simulation", "hyperreal", "spectacle", "illusion",
-        "fake", "artificial", "directed", "advertising", "trope", "apparatus"
-      ]
+      }
     },
     {
       id: 8,
@@ -876,13 +840,7 @@
       rationale: {
         sv: "Du kopplar bilden till familjeband, vardagsliv, sorg eller personligt minnesbevarande.",
         en: "You connect the image to family ties, everyday ritual, grief, or personal remembrance."
-      },
-      keywords: [
-        "familj", "album", "minne", "minnen", "mamma", "mor", "barn", "barnen", "vardag", "hem",
-        "generation", "fotoalbum", "bevara", "släkt", "barndom", "trygghet", "omsorg",
-        "family", "album", "memory", "memories", "mother", "children", "everyday", "home",
-        "generation", "preserve", "childhood", "care", "keepsake"
-      ]
+      }
     },
     {
       id: 9,
@@ -900,13 +858,7 @@
       rationale: {
         sv: "Du fokuserar på hur bilden delas, sprids, remixas eller blir en viral ikon på nätet.",
         en: "You focus on how the image circulates, goes viral, or is remixed across digital platforms."
-      },
-      keywords: [
-        "viral", "sprids", "spridning", "delas", "internet", "sociala medier", "meme", "remix",
-        "ikonisk", "världsberömd", "flöde", "plattform", "facebook", "instagram", "komprimerad",
-        "viral", "spread", "circulates", "shared", "internet", "social media", "meme", "remix",
-        "iconic", "famous", "feed", "platform", "compressed"
-      ]
+      }
     },
     {
       id: 10,
@@ -924,13 +876,7 @@
       rationale: {
         sv: "Du uppmärksammar digital efterbehandling, AI, algoritmer, censur eller maskinseende.",
         en: "You point to computational editing, AI, algorithms, automated censorship, or machine vision."
-      },
-      keywords: [
-        "ai", "algoritm", "algoritmer", "digital", "redigerad", "filter", "censur", "pixel", "pixlar",
-        "mjukvara", "data", "metadata", "övervakning", "genererad", "skärm", "sensor",
-        "ai", "algorithm", "algorithms", "digital", "edited", "filter", "censorship", "pixel", "pixels",
-        "software", "data", "metadata", "surveillance", "generated", "screen", "sensor"
-      ]
+      }
     },
     {
       id: 11,
@@ -948,13 +894,7 @@
       rationale: {
         sv: "Du beskriver fysiska texturer, rörelse eller en omedelbar kroppslig förnimmelse inför bilden.",
         en: "You describe physical textures, visceral movement, or an immediate bodily sensation."
-      },
-      keywords: [
-        "kropp", "kroppslig", "hud", "smärta", "bränner", "hetta", "kall", "taktil", "textur",
-        "skrik", "skriker", "ljud", "tyngd", "andas", "rygga", "känns i kroppen", "fysisk",
-        "body", "bodily", "skin", "pain", "burns", "heat", "cold", "tactile", "texture",
-        "scream", "screaming", "sound", "weight", "breathe", "flinch", "physical"
-      ]
+      }
     },
     {
       id: 12,
@@ -972,13 +912,7 @@
       rationale: {
         sv: "Du uppmärksammar kulturell miljö, klädsel, livsvillkor eller samhällskontext i bilden.",
         en: "You observe cultural environment, clothing, living conditions, or local social context."
-      },
-      keywords: [
-        "kultur", "kulturell", "kläder", "miljö", "by", "samhälle", "tradition", "sed", "fattigdom",
-        "livsvillkor", "lokal", "befolkning", "ritual", "klädsel", "arkitektur", "arbete",
-        "culture", "cultural", "clothes", "clothing", "environment", "village", "society", "tradition",
-        "poverty", "living conditions", "local", "population", "ritual", "architecture"
-      ]
+      }
     },
     {
       id: 13,
@@ -996,13 +930,7 @@
       rationale: {
         sv: "Du kopplar bilden till natur, miljöförstöring, resurser eller teknikens materiella avtryck.",
         en: "You connect the image to nature, environmental impact, resources, or material hardware."
-      },
-      keywords: [
-        "natur", "miljö", "ekologi", "ekologisk", "resurser", "energi", "mineraler", "silver",
-        "papper", "avfall", "klimat", "landskap", "förstör", "jord", "vatten",
-        "nature", "environment", "ecology", "ecological", "resources", "energy", "minerals", "silver",
-        "paper", "waste", "climate", "landscape", "earth", "water"
-      ]
+      }
     },
     {
       id: 14,
@@ -1020,14 +948,7 @@
       rationale: {
         sv: "Du sätter ord på de känslor och inre stämningar som bilden väcker hos dig som betraktare.",
         en: "You articulate the emotions, moods, or inner resonance stirred in you as the viewer."
-      },
-      keywords: [
-        "känslor", "känsla", "väcker", "rädsla", "panik", "skräck", "skräckslagna", "ledsamt", "hemskt",
-        "sorg", "oro", "ångest", "empati", "medkänsla", "stämning", "inre", "dröm", "känner", "berör",
-        "tröst", "hopp", "förtvivlan", "obehag",
-        "feelings", "feeling", "evokes", "stirs", "fear", "panic", "terror", "terrified", "sad", "awful",
-        "grief", "anxiety", "empathy", "compassion", "mood", "inner", "dream", "feel", "touches", "despair"
-      ]
+      }
     },
     {
       id: 15,
@@ -1045,14 +966,7 @@
       rationale: {
         sv: "Du berör det oförklarliga, det sublima, stillheten eller ett meningsöverskott som överstiger orden.",
         en: "You touch on the unexplainable, the sublime, stillness, or an excess of meaning beyond words."
-      },
-      keywords: [
-        "sublim", "sublima", "mysterium", "mystik", "oförklarlig", "oförklarligt", "vördnad", "helig",
-        "heligt", "stillhet", "oändlig", "oändlighet", "evig", "själ", "existentiell", "överskott",
-        "artificiellhet", "bortom ord", "tystnad", "förundran", "gåta",
-        "sublime", "mystery", "unexplainable", "awe", "sacred", "stillness", "infinite", "infinity",
-        "eternal", "soul", "existential", "excess", "artifice", "beyond words", "silence", "wonder"
-      ]
+      }
     }
   ];
 
@@ -1240,51 +1154,6 @@
     return matches ? matches.map(s => s.trim()).filter(s => s.length > 0) : [];
   }
 
-  function classifySentence(sentence) {
-    const lower = sentence.toLowerCase();
-    const scores = APPROACHES.map(app => {
-      let score = 0;
-      let matchedWords = [];
-      app.keywords.forEach(kw => {
-        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const tail = (kw.length >= 5 && !kw.includes(" ")) ? "[a-zåäöA-ZÅÄÖ]{0,4}" : "";
-        const regex = new RegExp(`(^|[^a-zåäöA-ZÅÄÖ])${escaped}${tail}([^a-zåäöA-ZÅÄÖ]|$)`, "i");
-        if (regex.test(lower)) {
-          score += kw.includes(" ") ? 2.5 : 1.5;
-          matchedWords.push(kw);
-        }
-      });
-      return { approach: app, score, matchedWords };
-    });
-
-    // Subtle structural heuristics for natural student prose
-    if (/(jag|mig|mitt|oss|vi|i|me|my|us|we)/i.test(lower) && /(känner|känsl|väcker|berör|feel|stirs|moves)/i.test(lower)) {
-      const s14 = scores.find(s => s.approach.id === 14);
-      if (s14) s14.score += 2.0;
-    }
-    if (/(varför|vem|hur kommer det sig|why|who|how come)/i.test(lower) && /(tidning|krig|land|makt|media|war|country|power)/i.test(lower)) {
-      const s4 = scores.find(s => s.approach.id === 4);
-      if (s4) s4.score += 1.5;
-    }
-
-    scores.sort((a, b) => b.score - a.score);
-
-    let best = scores[0];
-    let second = scores[1] && scores[1].score > 0 ? scores[1] : null;
-
-    // Fallback to #1 Hermeneutics / Semiotics if sentence is purely descriptive narrative without specialized keywords
-    if (best.score === 0) {
-      return { sentence, primaryId: 0, secondaryId: null, matchedWords: [] };
-    }
-
-    return {
-      sentence,
-      primaryId: best.approach.id,
-      secondaryId: second && second.approach.id !== best.approach.id ? second.approach.id : null,
-      matchedWords: best.matchedWords
-    };
-  }
-
   function analyzeInterpretation() {
     const text = document.getElementById("student-text").value;
     const sentences = splitIntoSentences(text);
@@ -1294,7 +1163,9 @@
       return;
     }
 
-    analyzedSentences = sentences.map(classifySentence);
+    const prev = {};
+    analyzedSentences.forEach(x => { prev[x.sentence] = x.primaryId; });
+    analyzedSentences = sentences.map(sn => ({ sentence: sn, primaryId: prev[sn] || 0, secondaryId: null, matchedWords: [] }));
     renderResults();
   }
 
@@ -1345,7 +1216,9 @@
     const missingDoors = DOORS.filter(d => doorCounts[d.id] === 0);
 
     const blindspotsBox = document.getElementById("blindspots-box");
-    if (missingDoors.length === 0) {
+    if (total === unclassified) {
+      blindspotsBox.innerHTML = `<h3>${t.blindspotsTitle}</h3><p>${t.noneYet}</p>`;
+    } else if (missingDoors.length === 0) {
       blindspotsBox.innerHTML = `
         <h3>${t.blindspotsTitle}</h3>
         <p>${t.allDoorsCovered}</p>
@@ -1386,6 +1259,7 @@
           <td>
             <span class="approach-tag">${primaryApp ? primaryApp.name[currentLang] : t.unclassifiedBadge}</span>
             <div style="font-size:0.84rem; color:#333; margin-top:0.2rem;">${primaryApp ? primaryApp.rationale[currentLang] : t.unclassifiedHelp}</div>
+            ${primaryApp ? `<div style="font-size:0.8rem; color:var(--text-muted); font-style:italic; margin-top:0.25rem;">${primaryApp.question[currentLang]}</div>` : ""}
             ${secondaryApp ? `<span class="secondary-tag">${t.secondaryPrefix}${secondaryApp.name[currentLang]}</span>` : ""}
             <div>
               <select class="override-select" aria-label="${t.overrideLabel}" onchange="overrideApproach(${idx}, this.value)">
@@ -1448,6 +1322,8 @@
     document.getElementById("th-approach").textContent = t.thApproach;
     document.getElementById("ui-ref-summary").textContent = t.refSummary;
 
+    document.getElementById("ui-reflect-title").textContent = t.reflectTitle;
+    document.getElementById("ui-reflect-list").innerHTML = t.reflect.map(q => `<li style="margin-top:0.35rem;">${q}</li>`).join("");
     renderDoorsLegend();
     renderReferenceDrawer();
     if (PRESETS[currentPreset]) {
