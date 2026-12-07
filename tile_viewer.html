@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiled Map Viewer</title>
+<style>
+  body { font-family: sans-serif; background: #222; color: #ddd; margin: 16px; }
+  .row { margin-bottom: 8px; }
+  label { display: inline-block; min-width: 150px; }
+  #msg { color: #f90; margin: 8px 0; white-space: pre-wrap; }
+  canvas { background: #000; image-rendering: pixelated; border: 1px solid #555; max-width: 100%; }
+</style>
+</head>
+<body>
+<h3>Tiled map viewer</h3>
+<div class="row"><label>Map (.json / .tmj):</label><input type="file" id="mapFile" accept=".json,.tmj"></div>
+<div class="row"><label>Tileset image(s) (.png):</label><input type="file" id="imgFiles" accept="image/*" multiple></div>
+<hr>
+<b>CSV map mode</b> (Tiled: File &gt; Export As &gt; CSV files)
+<div class="row"><label>CSV layer file(s):</label><input type="file" id="csvFiles" accept=".csv,.txt" multiple> <small>(drawn in file-name order)</small></div>
+<div class="row"><label>Tile size (px):</label><input type="number" id="csvTw" value="16" min="1" style="width:60px"> x <input type="number" id="csvTh" value="16" min="1" style="width:60px"></div>
+<div class="row"><label>Margin / spacing (px):</label><input type="number" id="csvMargin" value="0" min="0" style="width:60px"> / <input type="number" id="csvSpacing" value="0" min="0" style="width:60px"></div>
+<div class="row"><label>Tile numbering:</label>
+  <select id="csvBase">
+    <option value="0">0-based, -1 = empty (Tiled CSV export)</option>
+    <option value="1">1-based, 0 = empty (gid style)</option>
+  </select></div>
+<hr>
+<div class="row"><label>Zoom:</label><input type="range" id="zoom" min="1" max="6" step="1" value="2"> <span id="zoomVal">2x</span></div>
+<div id="msg"></div>
+<canvas id="c"></canvas>
+
+<script>
+// Export from Tiled as JSON (File > Export As... > JSON map files).
+// Tile layer data encoding must be CSV (default) or uncompressed Base64.
+// Tilesets should be embedded in the map (Tiled: "Embed Tileset") or exported as JSON.
+
+const FLIP_H = 0x80000000, FLIP_V = 0x40000000, FLIP_D = 0x20000000;
+const GID_MASK = 0x1FFFFFFF;
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const msg = document.getElementById('msg');
+let map = null;
+let images = {};          // basename -> HTMLImageElement
+let zoom = 2;
+
+const base = p => p.split(/[\\/]/).pop().toLowerCase();
+
+document.getElementById('mapFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { map = JSON.parse(await f.text()); } catch (err) { return show('Invalid JSON: ' + err.message); }
+  render();
+});
+
+document.getElementById('imgFiles').addEventListener('change', async e => {
+  for (const f of e.target.files) {
+    images[base(f.name)] = await loadImage(URL.createObjectURL(f));
+  }
+  render();
+});
+
+document.getElementById('zoom').addEventListener('input', e => {
+  zoom = +e.target.value;
+  document.getElementById('zoomVal').textContent = zoom + 'x';
+  render();
+});
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = () => rej(new Error('Could not load image ' + src));
+    i.src = src;
+  });
+}
+
+function show(t) { msg.textContent = t || ''; }
+
+function decodeLayerData(layer) {
+  if (Array.isArray(layer.data)) return layer.data;
+  if (layer.encoding === 'base64') {
+    if (layer.compression) throw new Error(`Layer "${layer.name}" uses ${layer.compression} compression. In Tiled set Map > Tile Layer Format to CSV.`);
+    const bin = atob(layer.data);
+    const out = new Array(bin.length / 4);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = (bin.charCodeAt(i*4) | (bin.charCodeAt(i*4+1) << 8) |
+                (bin.charCodeAt(i*4+2) << 16) | (bin.charCodeAt(i*4+3) << 24)) >>> 0;
+    }
+    return out;
+  }
+  throw new Error('Unsupported layer data format');
+}
+
+function findTileset(gid) {
+  let found = null;
+  for (const ts of map.tilesets) if (ts.firstgid <= gid) found = ts;
+  return found;
+}
+
+function getImageFor(ts) {
+  if (!ts.image) return null;
+  const img = images[base(ts.image)];
+  if (img) return img;
+  // fallback: a single uploaded image and a single tileset
+  const keys = Object.keys(images);
+  if (keys.length === 1 && map.tilesets.length === 1) return images[keys[0]];
+  return null;
+}
+
+function drawTile(rawGid, dx, dy) {
+  const gid = rawGid & GID_MASK;
+  if (!gid) return;
+  const ts = findTileset(gid);
+  if (!ts) return;
+  const img = getImageFor(ts);
+  if (!img) return;
+
+  const local = gid - ts.firstgid;
+  const tw = ts.tilewidth, th = ts.tileheight;
+  const margin = ts.margin || 0, spacing = ts.spacing || 0;
+  const cols = ts.columns || Math.floor((img.width - margin * 2 + spacing) / (tw + spacing));
+  const sx = margin + (local % cols) * (tw + spacing);
+  const sy = margin + Math.floor(local / cols) * (th + spacing);
+
+  // Tiled draws tiles bottom-aligned to the grid cell
+  const y = dy + map.tileheight - th;
+
+  ctx.save();
+  ctx.translate(dx + tw / 2, y + th / 2);
+  if (rawGid & FLIP_D) { ctx.transform(0, 1, 1, 0, 0, 0); }
+  ctx.scale((rawGid & FLIP_H) ? -1 : 1, (rawGid & FLIP_V) ? -1 : 1);
+  // Note: with diagonal flip the H/V flags apply after the swap, matching Tiled's order closely enough for common maps
+  ctx.drawImage(img, sx, sy, tw, th, -tw / 2, -th / 2, tw, th);
+  ctx.restore();
+}
+
+function drawLayer(layer, offX, offY) {
+  if (layer.visible === false) return;
+  const ox = offX + (layer.offsetx || 0), oy = offY + (layer.offsety || 0);
+  ctx.save();
+  ctx.globalAlpha *= (layer.opacity ?? 1);
+
+  if (layer.type === 'group') {
+    layer.layers.forEach(l => drawLayer(l, ox, oy));
+  } else if (layer.type === 'tilelayer') {
+    if (layer.chunks) {
+      for (const ch of layer.chunks) drawGrid(ch.data, ch.width, ch.x, ch.y, ox, oy);
+    } else {
+      drawGrid(decodeLayerData(layer), layer.width, layer.x || 0, layer.y || 0, ox, oy);
+    }
+  }
+  ctx.restore();
+}
+
+function drawGrid(data, w, gx, gy, ox, oy) {
+  for (let i = 0; i < data.length; i++) {
+    const cx = gx + (i % w), cy = gy + Math.floor(i / w);
+    drawTile(data[i] >>> 0, ox + cx * map.tilewidth, oy + cy * map.tileheight);
+  }
+}
+
+function render() {
+  if (!map) return;
+  show('');
+  if (map.orientation && map.orientation !== 'orthogonal') {
+    show('Only orthogonal maps are supported (this map is ' + map.orientation + ').');
+  }
+  const missing = map.tilesets.filter(ts => ts.image && !getImageFor(ts)).map(ts => ts.image);
+  const external = map.tilesets.filter(ts => ts.source).map(ts => ts.source);
+  let warn = '';
+  if (external.length) warn += 'External tilesets are not read (' + external.join(', ') + '). Use "Embed Tileset" in Tiled or export tilesets as JSON and embed them.\n';
+  if (missing.length) warn += 'Waiting for tileset image(s): ' + [...new Set(missing.map(base))].join(', ');
+
+  // Size canvas (infinite maps: compute bounds from chunks)
+  let minX = 0, minY = 0, maxX = map.width || 0, maxY = map.height || 0;
+  if (map.infinite) {
+    minX = minY = Infinity; maxX = maxY = -Infinity;
+    const scan = ls => ls.forEach(l => {
+      if (l.type === 'group') scan(l.layers);
+      else if (l.chunks) l.chunks.forEach(c => {
+        minX = Math.min(minX, c.x); minY = Math.min(minY, c.y);
+        maxX = Math.max(maxX, c.x + c.width); maxY = Math.max(maxY, c.y + c.height);
+      });
+    });
+    scan(map.layers);
+    if (!isFinite(minX)) { minX = minY = 0; maxX = maxY = 1; }
+  }
+  const pxW = (maxX - minX) * map.tilewidth, pxH = (maxY - minY) * map.tileheight;
+  canvas.width = pxW; canvas.height = pxH;
+  canvas.style.width = pxW * zoom + 'px';
+  canvas.style.height = pxH * zoom + 'px';
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, pxW, pxH);
+
+  try {
+    ctx.save();
+    ctx.translate(-minX * map.tilewidth, -minY * map.tileheight);
+    map.layers.forEach(l => drawLayer(l, 0, 0));
+    ctx.restore();
+  } catch (err) { warn += '\n' + err.message; }
+  show(warn.trim());
+}
+
+// ---------- CSV map mode ----------
+let csvLayers = [];   // [{name, rows: number[][]}]
+let lastImg = null;
+
+document.getElementById('csvFiles').addEventListener('change', async e => {
+  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  csvLayers = [];
+  for (const f of files) {
+    const rows = (await f.text()).split(/\r?\n/).filter(l => l.trim() !== '')
+      .map(l => l.split(',').map(v => v.trim() === '' ? -1 : parseInt(v, 10)));
+    csvLayers.push({ name: f.name, rows });
+  }
+  map = null;
+  renderCsv();
+});
+
+document.getElementById('imgFiles').addEventListener('change', e => {
+  const f = e.target.files[e.target.files.length - 1];
+  if (!f) return;
+  loadImage(URL.createObjectURL(f)).then(i => { lastImg = i; renderCsv(); });
+});
+
+['csvTw', 'csvTh', 'csvMargin', 'csvSpacing', 'csvBase', 'zoom'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderCsv));
+
+function renderCsv() {
+  if (!csvLayers.length || map) return;
+  const tw = +document.getElementById('csvTw').value || 16;
+  const th = +document.getElementById('csvTh').value || 16;
+  const margin = +document.getElementById('csvMargin').value || 0;
+  const spacing = +document.getElementById('csvSpacing').value || 0;
+  const base1 = document.getElementById('csvBase').value === '1';
+
+  const mapH = Math.max(...csvLayers.map(l => l.rows.length));
+  const mapW = Math.max(...csvLayers.flatMap(l => l.rows.map(r => r.length)));
+  canvas.width = mapW * tw; canvas.height = mapH * th;
+  canvas.style.width = canvas.width * zoom + 'px';
+  canvas.style.height = canvas.height * zoom + 'px';
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!lastImg) { show('Now pick the tileset image.'); return; }
+  show('');
+  const cols = Math.floor((lastImg.width - margin * 2 + spacing) / (tw + spacing));
+  for (const layer of csvLayers) {
+    layer.rows.forEach((row, y) => row.forEach((v, x) => {
+      let id = base1 ? v - 1 : v;
+      if (isNaN(id) || id < 0 || v === 0 && base1) return;
+      const sx = margin + (id % cols) * (tw + spacing);
+      const sy = margin + Math.floor(id / cols) * (th + spacing);
+      ctx.drawImage(lastImg, sx, sy, tw, th, x * tw, y * th, tw, th);
+    }));
+  }
+}
+</script>
+</body>
+</html>
