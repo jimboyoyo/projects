@@ -491,6 +491,14 @@ html.reading{overflow:hidden}
   <p class="note">The key is stored only in this browser and sent only to api.anthropic.com. Anyone using this browser profile or its developer tools can read it, so use it on your own devices and set a spending limit in the Console.</p>
   </section>
   <section class="aa">
+  <h3>Syncing across devices</h3>
+  <p class="note">Keep this book's notes, bookmarks, word list, quiz progress, illustrations and reading position in step with your other devices, through your relay. This is not a password: anyone who types the same name and class code sees the same saved progress.</p>
+  <div class="ctl"><label for="sSyncName">Your name</label><input class="key" id="sSyncName" type="text" autocomplete="name" spellcheck="false" maxlength="60" placeholder="e.g. Alex"></div>
+  <div class="ctl"><label>Sync across devices</label><div class="seg" id="sSync"><button data-v="false" type="button">Off</button><button data-v="true" type="button">On</button></div></div>
+  <div class="ctl"><div class="seg"><button id="sSyncNow" type="button">Sync now</button></div></div>
+  <p class="note" id="syncNote"></p>
+  </section>
+  <section class="aa">
   <h3>Appearance</h3>
   <div class="ctl"><label>Theme</label><div class="seg" id="sTheme"><button data-v="auto" type="button">Auto</button><button data-v="light" type="button">Light</button><button data-v="dark" type="button">Dark</button></div></div>
   </section>
@@ -534,7 +542,8 @@ const mem=new Map();let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open("marginalia",1);r.onupgradeneeded=()=>r.result.createObjectStore("books",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
 async function tx(mode,fn){const d=await db();if(!d)return null;return new Promise(res=>{try{const t=d.transaction("books",mode);const r=fn(t.objectStore("books"));t.oncomplete=()=>res(r&&r.result!==undefined?r.result:true);t.onerror=()=>res(null)}catch(e){res(null)}})}
 async function allBooks(){const r=await tx("readonly",s=>s.getAll());return r&&r!==true?r:[...mem.values()]}
-async function putBook(b){mem.set(b.id,b);await tx("readwrite",s=>s.put(b))}
+async function putBook(b){b.updated=Date.now();await putBookQuiet(b);syncMark()}
+async function putBookQuiet(b){mem.set(b.id,b);await tx("readwrite",s=>s.put(b))}   // saves without marking the book as a fresh local change (used when applying what a sync pull already agreed on)
 async function delBook(id){mem.delete(id);await tx("readwrite",s=>s.delete(id))}
 
 /* ---------- parsing ---------- */
@@ -902,7 +911,9 @@ drop.addEventListener("drop",e=>handleFiles([...e.dataTransfer.files]));
 /* ---------- paged reader ---------- */
 let book=null,saveT=null,page=0,pages=1,pageW=0,gap=48,busy=false,lastSize="";
 const flow=$("flow"),view=$("view"),stage=$("stage");
-function openBook(b){
+async function openBook(b){
+  if(b.needsText){const r=await resolveStub(b);if(!r)return;b=r}
+  hydratePlates(b);   // in the background: pictures made on another device are fetched back by their shared-cache key
   book=b;b.opened=Date.now();putBook(b);
   $("lib").hidden=true;$("reader").hidden=false;document.documentElement.classList.add("reading");
   $("tline").hidden=false;$("tocBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
@@ -1274,7 +1285,7 @@ let rt=null;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(relayo
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(relayout,50));
 $("home").onclick=async()=>{flipCancel();if(book)await putBook(book);bubClose();lfSet(false,true,true);$("lineBtn").hidden=true;$("bmBtn").hidden=true;$("printBtn").hidden=true;$("plateBtn").hidden=true;$("ribbon").hidden=true;$("fnBand").hidden=true;book=null;voiceStop("");wordsClear();V.open=false;flow.classList.remove("vmode");$("voice").hidden=true;$("listenBtn").setAttribute("aria-pressed","false");$("listenBtn").hidden=true;V.cur=null;closeAll();$("reader").hidden=true;$("tline").hidden=true;$("tocBtn").hidden=true;document.documentElement.classList.remove("reading");$("lib").hidden=false;scrollTo(0,0);renderShelf()};
 
-const prefs=Object.assign({size:20,font:"serif",measure:34,lh:1.65,theme:"auto",spread:innerWidth>=1100,cols:1,engine:"cloud",fastSrc:"",persona:"yw",mode:"pages",feedBg:true,flip:true,brVoice:"",speed:1,highlight:true,wordHl:true,model:"claude-haiku-5-5",lineFocus:false,lfColor:"yellow",lfDim:false,lfExt:0,claudeLang:"auto",claudeLangOther:"",v:3},store.get("marginalia.prefs",{}));
+const prefs=Object.assign({size:20,font:"serif",measure:34,lh:1.65,theme:"auto",spread:innerWidth>=1100,cols:1,engine:"cloud",fastSrc:"",persona:"yw",mode:"pages",feedBg:true,flip:true,brVoice:"",speed:1,highlight:true,wordHl:true,model:"claude-haiku-5-5",lineFocus:false,lfColor:"yellow",lfDim:false,lfExt:0,claudeLang:"auto",claudeLangOther:"",sync:false,lastSync:0,v:3},store.get("marginalia.prefs",{}));
 if((prefs.v||0)<3){   // the Natural (in-browser) voice is gone; carry old choices over to the new narrators
   if(prefs.engine==="natural")prefs.engine="cloud";
   const cv=String(prefs.cloudVoice||"");if(cv.startsWith("gemini:"))prefs.fastSrc="google";else if(cv)prefs.fastSrc="cf";
@@ -1772,10 +1783,139 @@ function classCode(){
 const hasAI=()=>!!getKey()||(RA.enabled&&(!RA.needsCode||!!classCode()));
 const needMsg=orig=>RA.enabled&&RA.needsCode?"Type the class code in the Aa panel, under Lookup. You can also paste your own Anthropic key there.":orig;
 async function refreshRelayAI(){
-  if(!relayAddr()){RA.enabled=false;RA.needsCode=false;SP.gemini=false;SP.needsCode=false;store.set("marginalia.relayai",{enabled:false,needsCode:false});store.set("marginalia.speechinfo",{gemini:false,needsCode:false});keyNote();fillVoiceSelect();return}
+  if(!relayAddr()){RA.enabled=false;RA.needsCode=false;SP.gemini=false;SP.needsCode=false;SY.enabled=false;SY.needsCode=false;store.set("marginalia.relayai",{enabled:false,needsCode:false});store.set("marginalia.speechinfo",{gemini:false,needsCode:false});store.set("marginalia.syncinfo",{enabled:false,needsCode:false});keyNote();syncNote();fillVoiceSelect();return}
   try{const r=await fetch(relayAddr()+"/speech");const j=r.ok?await r.json():null;SP.gemini=!!(j&&j.gemini);SP.needsCode=!!(j&&j.needsCode);store.set("marginalia.speechinfo",{gemini:SP.gemini,needsCode:SP.needsCode});fillVoiceSelect()}catch(e){}
+  try{const r=await fetch(relayAddr()+"/sync");const j=r.ok?await r.json():null;SY.enabled=!!(j&&j.enabled);SY.needsCode=!!(j&&j.needsCode);store.set("marginalia.syncinfo",{enabled:SY.enabled,needsCode:SY.needsCode});syncNote();if(syncReady())syncNow(false)}catch(e){}
   try{const r=await fetch(relayAddr()+"/claude");const j=r.ok?await r.json():null;RA.enabled=!!(j&&j.enabled);RA.needsCode=!!(j&&j.needsCode)}catch(e){return}   // offline: keep what we knew
   store.set("marginalia.relayai",{enabled:RA.enabled,needsCode:RA.needsCode});keyNote();
+}
+
+/* ---------- syncing across a student's own devices ----------
+   A student is identified by the class code (above) plus the name they type here -- not a password, so this
+   trusts students to type their own name. A book is identified by the same fingerprint the reader already
+   uses to recognise one it has seen before (bookKey): a Gutenberg id, a web link, or a title+author+length for
+   an uploaded file. Each book's notes, bookmarks, word list, quiz stats, reading position and illustration
+   captions travel as one JSON blob per book; illustrations themselves are not re-uploaded -- they already live
+   in the relay's shared picture cache (the same one classmates' copies come from), addressed by a key this
+   device can recompute, so only that key needs to come along. */
+const SY={enabled:false,needsCode:false,last:0,lastError:""};Object.assign(SY,store.get("marginalia.syncinfo",{}));
+function syncName(){
+  const clean=v=>String(v||"").replace(/[​-‍⁠﻿]/g,"").trim();
+  const box=$("sSyncName"),typed=box?clean(box.value):"",saved=clean(prefs.syncName);
+  if(typed&&typed!==saved){prefs.syncName=typed;store.set("marginalia.prefs",prefs)}
+  else if(!typed&&saved&&box&&document.activeElement!==box){box.value=saved}
+  return typed||saved;
+}
+function syncReady(){return !!(prefs.sync&&SY.enabled&&relayAddr()&&syncName()&&(!SY.needsCode||classCode()))}
+function timeAgo(t){const s=Math.round((Date.now()-t)/1000);if(s<10)return "just now";if(s<60)return s+"s ago";const m=Math.round(s/60);if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+"h ago";return Math.round(h/24)+"d ago"}
+function syncNote(){
+  const n=$("syncNote");if(!n)return;
+  if(!relayAddr())n.textContent="Needs a relay address (Web links, above).";
+  else if(!SY.enabled)n.textContent="Not set up on this relay yet (it needs a D1 database bound as DB — see README, “Syncing across devices”).";
+  else if(!syncName())n.textContent="Type your name above to turn this on.";
+  else if(SY.needsCode&&!classCode())n.textContent="Also needs the class code, above.";
+  else if(!prefs.sync)n.textContent="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, illustrations and place in a book in step with your other devices.";
+  else n.textContent=(SY.last?"Last synced "+timeAgo(SY.last)+".":"On. Not synced yet — open a book, or press “Sync now”.")+(SY.lastError?" "+SY.lastError:"");
+}
+// What of a book travels: not the chapter text itself, unless the book was an upload with no address to fetch it back from.
+function syncState(b){
+  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0};
+  if(b.vstyle)s.vstyle=b.vstyle;
+  if(b.art)s.art={style:b.art.style,bible:b.art.bible,bibleDone:b.art.bibleDone,cast:b.art.cast};
+  if(b.plates&&b.plates.length)s.plates=b.plates.map(p=>({id:p.id,c:p.c,after:p.after,cap:p.cap||"",prompt:p.prompt||"",moment:p.moment||"",text:p.text||"",before:p.before||"",model:p.model||"",t:p.t||0}));
+  if(b.gid==null&&!(b.web&&b.source))s.chapters=b.chapters;
+  return s;
+}
+function applySyncState(b,s){
+  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};
+  if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
+  if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
+  if(s.plates){
+    const have=new Map((b.plates||[]).map(p=>[p.id,p]));
+    b.plates=s.plates.map(p=>({...p,blob:have.has(p.id)?have.get(p.id).blob:undefined}));   // keep this device's own picture bytes where it already has them
+  }
+  if(s.chapters)b.chapters=s.chapters;
+}
+let syncT=null,syncBusy=false,syncAgain=false;
+function syncMark(){if(syncReady()){clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),4000)}}
+async function syncNow(manual){
+  if(!syncReady()){if(manual)syncNote();return}
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;clearTimeout(syncT);
+  try{
+    const all=await allBooks();
+    const dirty=all.filter(b=>!b.needsText&&(b.updated||0)>(b.syncedAt||0));
+    const books=dirty.map(b=>({key:bookKey(b),title:b.title||"",author:b.author||"",updated_at:b.updated,state:syncState(b)}));
+    const h={"Content-Type":"application/json","X-Student-Name":syncName()},code=classCode();if(code)h["X-Class-Code"]=code;
+    const r=await fetch(relayAddr()+"/sync",{method:"POST",headers:h,body:JSON.stringify({since:prefs.lastSync||0,books})});
+    if(!r.ok){let m="";try{m=(await r.json()).error||""}catch(e){}SY.lastError="Sync failed: "+(m||("HTTP "+r.status));return}
+    const j=await r.json();
+    const skippedKeys=new Set((j.skipped||[]).map(x=>x.key));
+    for(const b of dirty)if(!skippedKeys.has(bookKey(b))){b.syncedAt=b.updated;await putBookQuiet(b)}
+    await syncMerge(j.books||[]);
+    prefs.lastSync=j.now||prefs.lastSync;store.set("marginalia.prefs",prefs);
+    SY.last=Date.now();SY.lastError=j.skipped&&j.skipped.length?(j.skipped.length+" book"+(j.skipped.length>1?"s":"")+" could not sync (too large): "+j.skipped.map(x=>x.title).join(", ")):"";
+    if((j.books||[]).length&&$("lib")&&!$("lib").hidden)renderShelf();
+  }catch(e){SY.lastError="Could not reach the relay to sync."}
+  finally{
+    store.set("marginalia.syncinfo",{enabled:SY.enabled,needsCode:SY.needsCode,last:SY.last});
+    syncBusy=false;syncNote();
+    if(syncAgain){syncAgain=false;setTimeout(()=>syncNow(false),500)}
+  }
+}
+async function syncMerge(rows){
+  if(!rows.length)return;
+  const all=await allBooks();
+  for(const row of rows){
+    const match=all.find(x=>bookKey(x)===row.key);
+    if(match){
+      if(match.needsText||(row.updated_at||0)>(match.updated||0)){
+        applySyncState(match,row.state);match.title=row.title||match.title;match.author=row.author||match.author;
+        match.updated=match.syncedAt=row.updated_at;await putBookQuiet(match);
+      }
+      continue;
+    }
+    const nb={id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:row.title,author:row.author,added:row.state.added||Date.now()};
+    if(row.key.startsWith("g"))nb.gid=parseInt(row.key.slice(1),10);
+    else if(row.key.startsWith("w")){nb.web=true;nb.source=row.key.slice(1)}
+    if(!row.state.chapters){nb.needsText=true;nb.chapters=[]}   // fetched from Gutenberg or the web link the first time this device opens it
+    applySyncState(nb,row.state);nb.updated=nb.syncedAt=row.updated_at;
+    all.push(nb);await putBookQuiet(nb);
+  }
+}
+// A book synced in from another device, not yet downloaded here: fetch its text, same as opening it fresh, then lay the synced state on top.
+async function resolveStub(b){
+  if(!relayAddr()){$("relayBox").open=true;msg("To finish opening this book, first paste your relay address below (see README, “Reading web links”).",true);$("relayUrl").focus();return null}
+  msg("Fetching “"+(b.title||"your book")+"”…");
+  try{
+    let fresh;
+    if(b.gid!=null){
+      const res=await relayFetch("https://www.gutenberg.org/ebooks/"+b.gid+".txt.utf-8");
+      if(!res.ok){let m="";try{m=(await res.json()).error||""}catch(e){}throw new Error(m||("the relay answered with an error ("+res.status+")"))}
+      fresh=parseText(await res.text(),b.title);
+    }else if(b.source){
+      const res=await relayFetch(b.source);
+      if(!res.ok){let m="";try{m=(await res.json()).error||""}catch(e){}throw new Error(m||("the relay answered with an error ("+res.status+")"))}
+      const final=res.headers.get("x-final-url")||b.source,html=await res.text();
+      const {ch,meta}=extractArticle(html,final);
+      fresh=finish(ch,meta,meta.title||b.title||"Web page");
+    }else{throw new Error("this book was never downloaded to this device and has no address to fetch it from again")}
+    fresh.id=b.id;fresh.title=b.title||fresh.title;fresh.author=b.author||fresh.author;fresh.gid=b.gid;fresh.web=b.web;fresh.source=b.source;
+    fresh.pos=b.pos;fresh.notes=b.notes;fresh.marks=b.marks;fresh.words=b.words;fresh.wstats=b.wstats;fresh.art=b.art;fresh.vstyle=b.vstyle;fresh.plates=b.plates;
+    fresh.added=b.added||fresh.added;fresh.updated=b.updated;fresh.syncedAt=b.syncedAt;
+    await putBookQuiet(fresh);msg("");return fresh;
+  }catch(e){msg("Could not finish opening “"+(b.title||"that book")+"” ("+(e.message||e)+"). Check your relay address and try again.",true);return null}
+}
+async function hydratePlates(b){
+  const need=(b.plates||[]).filter(p=>!p.blob);
+  if(!need.length)return;
+  let got=false;
+  await Promise.all(need.map(async p=>{
+    try{const key=await picKey(b,p.c,p.after);const hit=await sharedGet(key);if(hit&&hit.blob){p.blob=hit.blob;got=true}}catch(e){}
+  }));
+  if(!got)return;   // the picture aged out of the relay's cache (120 days) or was never there; its caption stays, the picture does not
+  await putBookQuiet(b);
+  if(book===b){if(typeof renderPictures==="function")renderPictures();feedBgSync();if(typeof renderShelf==="function"&&$("lib")&&!$("lib").hidden)renderShelf()}
 }
 const bub=$("bub"),pill=$("askPill");
 const LK={ctl:null,anchor:null,cur:null,info:null,mode:"explain",view:null};
@@ -2812,7 +2952,7 @@ function renderNotes(){
 }
 const MODE_NAME={ask:"Ask",define:"Define",explain:"Explain",simplify:"Simplify",analysis:"Analysis"};
 function keyNote(){
-  const row=$("sCodeRow");if(row)row.hidden=!((RA.enabled&&RA.needsCode)||(SP.gemini&&SP.needsCode));
+  const row=$("sCodeRow");if(row)row.hidden=!((RA.enabled&&RA.needsCode)||(SP.gemini&&SP.needsCode)||(SY.enabled&&SY.needsCode));
   $("keyNote").textContent=getKey()?"A key is saved in this browser. It is used instead of the relay's.":(RA.enabled?"Your relay provides Claude, so you do not need a key"+(RA.needsCode?(classCode()?" (class code saved).":". Type the class code above."):"."):"No key saved yet.");
 }
 $("sKeySave").onclick=()=>{if(saveKey($("sKey").value))$("sKey").value=""};
@@ -2825,11 +2965,11 @@ langUI();
 $("sModel").value=prefs.model;$("sModel").onchange=()=>{prefs.model=$("sModel").value.trim()||"claude-haiku-5-5";$("sModel").value=prefs.model;store.set("marginalia.prefs",prefs)};
 $("sKey").addEventListener("keydown",e=>e.stopPropagation());
 $("sCode").value=prefs.classCode||"";$("sCode").addEventListener("keydown",e=>e.stopPropagation());
-$("sCode").oninput=()=>{classCode();keyNote()};
-["change","blur","focus","paste"].forEach(ev=>$("sCode").addEventListener(ev,()=>setTimeout(()=>{classCode();keyNote()},0)));
-addEventListener("pageshow",()=>{classCode();keyNote()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){classCode();keyNote()}});
-setTimeout(()=>{classCode();keyNote()},600);setTimeout(()=>{classCode();keyNote()},2500);   // late autofill
+$("sCode").oninput=()=>{classCode();keyNote();syncNote()};
+["change","blur","focus","paste"].forEach(ev=>$("sCode").addEventListener(ev,()=>setTimeout(()=>{classCode();keyNote();syncNote();if(syncReady())syncNow(false)},0)));
+addEventListener("pageshow",()=>{classCode();keyNote();syncNote()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){classCode();keyNote();syncNote()}});
+setTimeout(()=>{classCode();keyNote();syncNote()},600);setTimeout(()=>{classCode();keyNote();syncNote()},2500);   // late autofill
 keyNote();refreshRelayAI();
 addEventListener("resize",()=>bubClose());
 function closeAll(){$("drawer").hidden=true;$("sheet").hidden=true;$("scrim").hidden=true}
@@ -2841,7 +2981,7 @@ function applyPrefs(){
   r.setProperty("--size",prefs.size+"px");r.setProperty("--measure",prefs.measure+"em");r.setProperty("--lh",prefs.lh);
   r.setProperty("--read",prefs.font==="sans"?"var(--font-ui)":"var(--font-read)");
   if(prefs.theme==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",prefs.theme);
-  [["sFont","font"],["sMeasure","measure"],["sLh","lh"],["sTheme","theme"],["sEngine","engine"],["sSpeed","speed"],["sHl","highlight"],["sWh","wordHl"],["sMode","mode"],["sFeedBg","feedBg"],["sSpread","spread"],["sFlip","flip"],["sCols","cols"],["sLfc","lfColor"],["sLfd","lfDim"],["sLfx","lfExt"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v)===String(prefs[k]))));
+  [["sFont","font"],["sMeasure","measure"],["sLh","lh"],["sTheme","theme"],["sEngine","engine"],["sSpeed","speed"],["sHl","highlight"],["sWh","wordHl"],["sMode","mode"],["sFeedBg","feedBg"],["sSpread","spread"],["sFlip","flip"],["sCols","cols"],["sLfc","lfColor"],["sLfd","lfDim"],["sLfx","lfExt"],["sSync","sync"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v)===String(prefs[k]))));
   store.set("marginalia.prefs",prefs);
   flow.classList.toggle("nohl",!prefs.highlight);flow.classList.toggle("nowh",!prefs.wordHl);$("feed").classList.toggle("nohl",!prefs.highlight);$("feed").classList.toggle("nowh",!prefs.wordHl);lfApplyPrefs();if(!prefs.wordHl)wordsClear();
   if(typeof fillVoiceSelect==="function")fillVoiceSelect();
@@ -2851,7 +2991,33 @@ function applyPrefs(){
 $("sSize").onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs.size=Math.max(14,Math.min(32,prefs.size+Number(b.dataset.v)*2));applyPrefs()};
 const bool=v=>v==="true";
 [["sFont","font",String],["sMeasure","measure",Number],["sLh","lh",Number],["sTheme","theme",String],["sEngine","engine",String],["sSpeed","speed",Number],["sHl","highlight",bool],["sWh","wordHl",bool],["sMode","mode",String],["sFeedBg","feedBg",bool],["sSpread","spread",bool],["sFlip","flip",bool],["sCols","cols",Number],["sLfc","lfColor",String],["sLfd","lfDim",bool],["sLfx","lfExt",Number]].forEach(([id,k,cast])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs[k]=cast(b.dataset.v);applyPrefs();if(k==="engine")voiceEngineChanged()});
+$("sSync").onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs.sync=bool(b.dataset.v);applyPrefs();syncNote();if(prefs.sync)syncNow(true)};
 applyPrefs();
+
+// ---- sync wiring: the name box behaves like the class code box above (read at the moment it's used, so an
+// autofilled or password-manager-restored value isn't missed), and a few moments naturally trigger a sync.
+$("sSyncName").value=prefs.syncName||"";$("sSyncName").addEventListener("keydown",e=>e.stopPropagation());
+$("sSyncName").oninput=()=>{syncName();syncNote()};
+["change","blur","focus","paste"].forEach(ev=>$("sSyncName").addEventListener(ev,()=>setTimeout(()=>{syncName();syncNote();if(syncReady())syncNow(false)},0)));
+$("sSyncNow").onclick=()=>syncNow(true);
+addEventListener("pageshow",()=>{syncName();syncNote()});
+async function syncFlush(){   // the tab is being hidden or closed: push whatever's new with a request that can outlive the page, instead of waiting on the usual debounce
+  if(!syncReady())return;
+  try{
+    const all=await allBooks();
+    const dirty=all.filter(b=>!b.needsText&&(b.updated||0)>(b.syncedAt||0)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    if(!dirty.length)return;
+    let books=dirty.map(b=>({key:bookKey(b),title:b.title||"",author:b.author||"",updated_at:b.updated,state:syncState(b)})),body=JSON.stringify({since:prefs.lastSync||0,books});
+    if(body.length>60000){books=books.slice(0,1);body=JSON.stringify({since:prefs.lastSync||0,books})}   // a keepalive request must stay small; anything left over catches up on the next sync
+    const h={"Content-Type":"application/json","X-Student-Name":syncName()},c=classCode();if(c)h["X-Class-Code"]=c;
+    fetch(relayAddr()+"/sync",{method:"POST",keepalive:true,headers:h,body}).catch(()=>{});
+    const sentKeys=new Set(books.map(x=>x.key));
+    for(const b of dirty)if(sentKeys.has(bookKey(b))){b.syncedAt=b.updated;await putBookQuiet(b)}
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)syncFlush();else{syncName();syncNote();if(syncReady())syncNow(false)}});
+setInterval(()=>{if(syncReady())syncNow(false)},60000);   // catches anything another device pushed meanwhile, even on a quiet tab
+syncNote();
 
 loadCatalog();renderShelf();
 })();

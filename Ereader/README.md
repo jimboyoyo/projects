@@ -1,0 +1,175 @@
+# Marginalia
+
+A paged ebook reader for Project Gutenberg texts, with an optional read-aloud voice that highlights the sentence being spoken.
+
+## Run it
+
+It is plain static files. From this folder:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. To host it, push the folder to GitHub and enable Pages (Settings, Pages, deploy from the main branch). The page must be served over http(s). Opening `index.html` straight from disk will not load the books or the voice worker.
+
+## What is here
+
+- `index.html` is the whole reader: library, paged layout, settings, voice player.
+- `relay-worker.js` is the optional Cloudflare relay for reading web links (see "Reading web links").
+- `schema.sql` sets up the optional database for syncing across a student's devices (see "Syncing across devices"). Run it once, against your own D1 database; it is not something readers' browsers ever touch.
+- `books/catalog.json` lists the curated library (five books); their text is fetched live from Project Gutenberg when clicked, not stored here.
+- `make_artifact.py` is only for publishing inside Claude. Ignore it on GitHub.
+
+## Layout
+
+Open the Aa panel to choose how pages are laid out:
+
+- **Pages shown:** a single page, or a two-page spread like an open book, with page numbers and a spine shadow.
+- **Columns per page:** 1, 2 or 3 text columns on each page.
+- **Text size, typeface, line width and line spacing** apply to every layout.
+
+If the window is too narrow for the chosen combination, the reader steps down (fewer columns first, then a single page) and says so in the panel. A two-page spread is on by default on wide screens.
+
+## Reading aloud
+
+Press Listen to open the player. Press play to read from the first sentence on the current page. The page turns by itself and the spoken sentence is highlighted (the highlight can be switched off in settings).
+
+Going back and repeating:
+
+- **Click or tap any sentence** and reading restarts from it, even if it is the one being read. Sentences get a pointer cursor and a hover tint while the player is open.
+- **Left and right arrow keys** step to the previous or next sentence. Pressing several times quickly skips straight to the target without speaking the sentences in between. The step crosses chapter boundaries.
+- **Up arrow or R** replays the current sentence. The replay button in the player does the same.
+- **Space** plays or pauses. While paused, the arrow keys still move the highlight and play continues from there.
+- **Page Up and Page Down** (and the buttons under the page) turn pages. Turning a page by hand pauses the page-following until you press "Back to voice".
+
+While the player is closed, the arrow keys turn pages as usual, and `[` and `]` change chapter in both cases.
+
+The word being spoken is lit inside the lit sentence (two separate switches in the Aa panel). With the browser voice the word follows the engine's own word events where it provides them. The read-to-me voices do not report word times, so they are estimated by sharing each sentence's real audio length out by word length and punctuation. It stays close on ordinary prose and can drift a little on long or unusual words.
+
+Two ways to read aloud are available (Aa panel, Voice):
+
+- **Read to me** sends each sentence to your relay. Choose the voice source: **Google** (most natural, reads any language, needs a Google key on the relay) or **Cloudflare** (English). Then choose one of four narrators: younger woman, older woman, younger man, older man. Cloudflare also has a fifth choice, **Standard**: a plainer voice that also reads Spanish. Spanish books use it automatically even when a narrator is chosen. Google uses Leda, Gacrux, Puck and Algenib; Cloudflare uses Aura Luna, Hera, Orion and Zeus. To change a narrator, edit the `PERSONAS` list near the top of the voice code in `index.html`. (Standard used to run on MeloTTS and be far cheaper than the other Cloudflare voices; Cloudflare retired MeloTTS on 2026-11-20, so Standard now runs on Aura-2 and costs about the same as the four narrators, and no longer reads French. Books in other languages, French included, fall back to the browser voice, with a note saying why, unless Google is chosen.)
+- **Browser** uses the voices built into your browser or operating system.
+- If the read-to-me voice fails, the reader falls back to the browser voice and shows why in the player bar.
+
+
+## Explaining selections (optional)
+
+Select a word or passage and press "Ask Claude" to get a short explanation in a speech bubble pointing at the selection. It uses your own Anthropic API key, so lookups are paid from your own Claude Console credits.
+
+- **Set up:** create a key in the Claude Console, then paste it into Aa, Lookup (or straight into the bubble the first time). Set a spending limit in the Console. The key stays in this browser's local storage and is sent only to api.anthropic.com. Anyone with access to this browser profile can read it, so use it on your own devices and do not commit it anywhere.
+- **Model:** `claude-haiku-5-5` by default (cheap and fast). Change the name in the Model field, for example to `claude-sonnet-5-5` for fuller answers.
+- **Language:** Aa, Lookup, Claude language. "Same as the book" (default) answers in the language of the text, so a Swedish book gets Swedish answers. You can also force Svenska or English, or choose Other and type any language. The buttons and messages in the reader stay in English.
+- **What is sent:** the selected text, the sentences around it, the book title and author, and the chapter title. The prompt tells Claude not to give away plot beyond that text.
+- **Pin to margin** keeps an answer with the book. Pinned passages get a dotted underline, tapping one reopens its note, and all notes are listed under Contents. Notes live in this browser with the book.
+- Answers are cached in this browser, so asking about the same selection again costs nothing.
+- Text selection does not turn pages or restart reading, even while the voice player is open.
+
+## Lookup modes, pins and bookmarks
+
+Select text and a small bar offers **Define**, **Explain**, **Simplify** (rewrites the selected passage in easier words and shorter sentences, same meaning and order, for students reading above their level) and **Analyse** (a short literary analysis), plus **Bookmark**. The answer bubble also has mode chips, so you can switch without reselecting. Claude is told the book title and author (never the Gutenberg number).
+
+**Pin to margin** keeps the answer and underlines only the words you selected. Click the underlined words to reopen the note. Pinning the same words in another mode offers *Replace pin*.
+
+**Bookmarks:** press **B** or the ribbon button in the header to bookmark the current page; select text and choose Bookmark for a passage. A ribbon shows on bookmarked pages and the Contents drawer lists all bookmarks and notes with jump and delete. Everything is stored in the browser.
+
+Answers are written for teenage students: simple words, short sentences, and any technical term explained on the spot. The wording lives in `BASE` and `MODES` in `index.html` if you want to tune it.
+
+## Wordlist
+
+Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The Contents drawer compiles every saved word with its definition in alphabetical order, with a **Copy list** button. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in Contents).
+
+## Pictures
+
+Select a word or short phrase and choose **Images**. A lightbox with four tabs shows pictures: **Wikipedia** (article pictures), **Dictionary** (Wiktionary entries), **Photos** (free-to-reuse photos and drawings from Openverse, with author and licence) and **Symbols** (ARASAAC picture symbols for learners, good for verbs and feelings; non-commercial licence). The last tab you used is remembered. The Wikipedia tab shows pictures from matching articles (click one to enlarge, with a link to the article). You can edit the search term in the box. **Search Google Images** at the bottom opens a new tab with SafeSearch on; tick "Add the book title" to narrow a character name to the book. No Claude call is made, so it costs nothing. Words that are hard to picture (abstract words) usually give no results, so use Define or Explain for those. The Wikipedia language follows the Claude language setting (Svenska uses sv.wikipedia.org).
+
+## Reading web links
+
+Paste a web address into the search box and press Open. Marginalia fetches the page through a small relay that you run yourself, picks out the article text (menus and ads are removed, the same way a browser's reader mode does it), splits it into chapters at the headings and opens it. Define, Explain, Simplify, Images, bookmarks, the wordlist and reading aloud all work on it. The page is saved in your browser, with an "Open the original page" link in Contents.
+
+Browsers cannot read other websites directly, which is why the relay is needed. `relay-worker.js` is a ready-made relay for Cloudflare Workers (free plan, about 100,000 requests a day).
+
+Set it up once:
+
+1. Make a free account at cloudflare.com, then open **Workers & Pages** and choose **Create** and a new Worker (the "Hello World" starter is fine). Give it a name such as `marginalia-relay`.
+2. Open the Worker's code editor, replace everything with the contents of `relay-worker.js`, and on the line `const ALLOWED_ORIGINS` put the address of your Marginalia site, for example `"https://yourname.github.io"` (no path, no slash at the end). Only that site can use your relay. Click **Deploy**.
+3. Copy the Worker's address (it ends in `.workers.dev`). In Marginalia, open **Web links: relay address** under the search box, paste it and press **Save and test**.
+
+The relay only fetches public web pages (it refuses private network addresses), allows pages up to 4 MB, and does not support PDFs, files, pages that need a login, or pages that only build their text with JavaScript. Everything students paste passes through your Worker, so nothing goes to a third party. If you test from your own computer, add `"http://localhost:8000"` (or whichever address you use) to ALLOWED_ORIGINS too. The version published inside Claude has a different address, so link reading is meant for your GitHub site.
+
+## Line focus (reading ruler)
+
+For readers who lose their place, the Line focus button in the header highlights one line at a time.
+
+1. **Hover mode:** move the pointer and the line under it is highlighted, that line only.
+2. **Click to lock:** clicking a line locks the highlight there. The pointer no longer moves it. Use the arrow keys (up and down, or left and right) or the on-screen arrows in the bar below the page to step to the previous or next line. At the end of a page the highlight continues on the next page, and across chapters.
+3. **Esc** releases the lock and returns to hover mode. Pressing the Line focus button again switches the mode off.
+
+Clicking a line locks it instead of turning the page, so turn pages with the arrow buttons, Page Up and Page Down, a swipe, or the arrow keys in hover mode. Aa, Line focus has a choice of highlight colour (yellow, green, blue, pink) and an option to dim the rest of the page. The mode and colour are remembered. While a line is locked the arrow keys belong to it, so release it with Esc to step through sentences by voice with the arrow keys. It works in single-page, spread and multi-column layouts.
+
+In the Aa panel, **Extend highlight** (Off, 1, 2 or 3) also lights that many lines above and below the active line, in the same column. Each step away is fainter than the last.
+
+## Adding books
+
+The built-in library is a short, curated list in `books/catalog.json` (`id`, `title`, `author`, `words`), currently five books. Clicking one fetches its text live from Project Gutenberg (`gutenberg.org/ebooks/<id>.txt.utf-8`) through the relay — the same relay the class code already unlocks, since gutenberg.org does not add the CORS headers a browser needs to read it directly. This needs no setup beyond the relay already being configured; nothing is pre-downloaded or stored in this repo any more.
+
+To change which books are offered, edit `books/catalog.json`: each entry needs `id` (the Gutenberg ebook number), `title`, `author`, and `words` (an approximate word count, just for the "X h to read" estimate shown before opening — look the number up or estimate it, it does not need to be exact). The page also accepts a dropped `.txt`, `.html`, `.epub` or `.pdf` file for anything not in the library.
+
+## Notes
+
+- Reading position, settings and added books are stored in your browser only.
+
+## Google voices (Gemini text-to-speech) in the Fast voice
+
+Google's Gemini voices are much more natural than the Cloudflare ones, and they read any language, Swedish included (the voice detects the language by itself).
+
+1. Get a key: Google AI Studio → Get API key (a free key is enough).
+2. Cloudflare: your Worker → Settings → Variables and Secrets → Add → type **Secret**, name `GEMINI_API_KEY`, value = the key. Replace the Worker code with `relay-worker.js` and Deploy.
+3. Reload Marginalia. Aa → Voice → Voice engine **Fast**. The voice list now starts with 30 "Google: …" voices.
+
+Notes
+- Same protection as the Claude key: only sites in `ALLOWED_ORIGINS` may use it, and if `CLASS_CODE` is set, students type the class code in the Aa panel (under Lookup).
+- Each sentence is one request to Google. Check your free-tier limits for the model in AI Studio. If Google says the allowance is used up, the reader says so and carries on with the browser voice; choose Fast again to retry.
+- **Privacy:** on Google's free tier, Google may use the text sent to it to improve its products. Books from Gutenberg are public, but text from a file or web page a student adds is sent too. Google's paid tier does not use it that way.
+- Cost if you ever move to the paid tier: about $0.81 per hour of speech for `gemini-3.8-flash-tts` and about $0.54 for `gemini-3.8-flash-lite-tts` (Google lists both prices as doubling on 1 January 2027).
+- Optional Worker variables: `GEMINI_TTS_MODEL` (default `gemini-3.8-flash-tts`; `gemini-3.8-flash-lite-tts` is the cheaper one) and `GEMINI_TTS_STYLE` (a short delivery direction, for example "calm, clear audiobook narration").
+- Speed changes the pitch a little, as with the other Fast voices.
+
+## Reading style for Google voices
+With a Google voice selected, the Voice card in the Aa panel shows a "Reading style" box. Write how the narrator should sound, or press "Suggest a style for this book" and Claude writes one. It is saved with the book and sent with every sentence (the Worker passes it to Google as a speech style, up to 300 characters). Changing it takes effect on the next sentence. `GEMINI_TTS_STYLE` in the Worker is only the fallback for books with no style of their own.
+
+## Word practice
+In Contents, under Wordlist, **Practice** opens a short match game on the words you have added: ten questions at a time, mixing "what does this word mean?" and "which word means this?", with four choices. Keys 1 to 4 answer, Enter goes on, Esc closes. A missed word comes back a couple of questions later; the result screen lists the misses and can replay only those. Wrong answers are borrowed from your other wordlists, so you need at least 4 words in total. How each word went is saved with the book, and weaker or new words are picked first next time. No AI calls are used.
+
+## Doomscroll layout
+Aa, Reading layout, **Doomscroll** turns the book into one sentence per full-height card that snaps vertically, like a short-video feed. Scroll, swipe, or use the arrow keys, Space and the footer buttons (one sentence per flick, even on a coasting trackpad). The chapter title is the first card of each chapter and stepping past the last card opens the next chapter. The page layout keeps running underneath (hidden), so selecting a word still gives Ask, Define and Pin, marks and the wordlist still show, and Listen follows the card and highlights the spoken word; scrolling while listening moves the voice to that card. Very long sentences shrink to fit their card. Switching back to Pages lands on the page you were on. Not in this mode: line focus, illustrations and the margin tabs (they belong to the page layout).
+
+## Students type only the class code
+Open `index.html`, find `const DEFAULT_RELAY=""` and put your Worker address between the quotes (for example `https://marginalia-relay.yourname.workers.dev`). Readers then never see the relay setting: the app asks that relay by itself, and the class code box appears in the Aa panel, under Lookup. An address a reader saved earlier still wins over the built-in one. The address is visible in the page source, so keep `ALLOWED_ORIGINS` set to your site address and keep the `CLASS_CODE` secret as the real lock.
+
+## PDF uploads
+Drop a `.pdf` file the same way as a Plain Text, HTML or EPUB file. It is read entirely in the browser, using the pdf.js library loaded from a CDN only when a PDF is actually opened. Marginalia reconstructs paragraphs from the text's position on each page (a bigger vertical gap, or an indented first line, starts a new paragraph), and keeps the PDF's own title and author if it has them. A PDF that is a scan of pages, with no real text layer, cannot be read this way, and neither can one whose text extracts as garbled characters (this happens with some PDFs made from Word, often through Adobe, when the file does not record how its letters map to its font) or a password-protected one; the app says so rather than opening a broken book. If a PDF won't open, Word's own "Save as PDF" usually avoids the garbled case, or upload the Word file saved as Plain Text or HTML instead.
+
+## Picture behind the text (Doomscroll)
+In Doomscroll, the most recently generated illustration for the book sits behind the sentence cards as a very faint full-screen background. Aa, under Reading layout, has a **Picture behind the text** switch (Off/On, on by default) to turn it off if it's distracting. It only shows once a book has at least one illustration, and it updates automatically as new illustrations are generated or removed.
+
+## Syncing across devices
+
+By default, everything (reading position, notes, bookmarks, the word list, quiz progress, illustrations) stays in one browser on one device. Aa, under **Syncing across devices**, lets a student carry all of that to another device instead, through your relay.
+
+A student is identified by the **class code** (above, in Lookup) plus the **name they type** — not a password, so it trusts students to type their own name consistently. Nothing else is needed to identify them: no accounts, no email addresses.
+
+**Set it up once, in addition to the relay itself:**
+
+1. In the Cloudflare dashboard, open your Worker, then **Settings → Bindings → Add → D1 database**. Create a new database (any name, e.g. `marginalia`) and bind it to the Worker with the variable name **DB**.
+2. Run `schema.sql` against that database once. Easiest from the dashboard: open the database, **Console**, paste the contents of `schema.sql`, run it. (With `wrangler` installed instead: `wrangler d1 execute <your-db-name> --remote --file=schema.sql`.)
+3. Re-deploy the Worker with the latest `relay-worker.js` (same as any other update to it).
+4. In Marginalia, Aa panel, type a name and switch **Sync across devices** on. Do this on each of the student's devices, with the same name and the same class code.
+
+If step 1–2 are skipped, the switch stays present but the panel says syncing isn't set up — nothing else breaks.
+
+**What actually travels, and what doesn't:** notes, bookmarks, the word list, quiz stats, reading position, and illustration captions/prompts are kept as one small record per book in your D1 database — never the book's own text. A library book re-fetches its text from Project Gutenberg the first time it's opened on a new device (same as opening it there for the first time normally); a web link re-fetches the same way, from its own address. An **uploaded file** has no such address, so for those the extracted text travels too, as part of that one record — very large uploads can occasionally be too big to sync (the panel says which book, and why; nothing else is affected). Illustrations themselves are not re-uploaded either: they already live in the relay's shared picture cache (the same cache classmates' copies come from — see `PICS` above), addressed by a key any device can work out for itself, so only that key needs to travel. A picture that has aged out of that cache (after 120 days with nobody looking at it) won't come back; its caption does.
+
+**How it behaves:** a device pushes its changes a few seconds after you stop reading or editing, and again when the tab is hidden or closed, so nothing waits around unsaved. It also checks for anything pushed from another device once a minute, and whenever you open a book or the panel notices the name or class code changed. If the very same book was edited on two devices before they ever synced with each other, whichever edit has the later timestamp wins — in practice this almost never comes up, since a student reads one device at a time.
+
+**Scale:** easily enough for one class on Cloudflare's free tier (D1: 5 GB storage, 100,000 row-writes and 5 million row-reads a day). This keeps a small amount of PII (whatever name a student types) in your Cloudflare account alongside the class code, which is a step up from the fully local, anonymous-by-default behaviour elsewhere in the app — worth a moment's thought for your school's own policies before turning it on.
