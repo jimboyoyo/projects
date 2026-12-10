@@ -868,14 +868,16 @@ async function openById(id,el){
   if(!meta){msg("ID "+id+" is not in this library. Open the section at the bottom to add its file from gutenberg.org.",true);return}
   const have=(await allBooks()).find(b=>b.gid===id);
   if(have){openBook(have);return}
-  if(el)el.classList.add("loading");msg("Opening “"+meta.title+"”…");
+  if(!relayAddr()){$("relayBox").open=true;msg("To fetch a book from Project Gutenberg, first paste your relay address below (see README, “Reading web links”).",true);$("relayUrl").focus();return}
+  if(el)el.classList.add("loading");msg("Fetching “"+meta.title+"” from Project Gutenberg…");
   try{
-    const r=await fetch("books/"+id+".txt");if(!r.ok)throw new Error("HTTP "+r.status);
-    const raw=await r.text();
+    const res=await relayFetch("https://www.gutenberg.org/ebooks/"+id+".txt.utf-8");
+    if(!res.ok){let m="";try{m=(await res.json()).error||""}catch(e){}throw new Error(m||("the relay answered with an error ("+res.status+")"))}
+    const raw=await res.text();
     const b=parseText(raw,meta.title);b.title=meta.title;b.author=meta.author;b.gid=id;
-    if(b.total<30)throw new Error("empty text");
+    if(b.total<30)throw new Error("the page had no readable text");
     await putBook(b);msg("");openBook(b);
-  }catch(e){msg("Could not open that book ("+(e.message||e)+"). Try again.",true)}
+  }catch(e){msg("Could not fetch that book from Project Gutenberg ("+(e.message||e)+"). Check your relay address and try again.",true)}
   finally{if(el)el.classList.remove("loading")}
 }
 $("q").addEventListener("input",()=>{msg("");renderCat();if(asUrl($("q").value)){const p=$("cat").querySelector("p.small");if(p)p.textContent="That looks like a web link. Press Open to read it."}});
