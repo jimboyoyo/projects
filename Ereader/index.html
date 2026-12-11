@@ -392,6 +392,12 @@ html.reading{overflow:hidden}
       <div class="find"><input type="url" id="relayUrl" placeholder="https://marginalia-relay.yourname.workers.dev" aria-label="Relay address" autocomplete="off" spellcheck="false"><button class="btn" id="relaySave" type="button">Save and test</button></div>
       <p class="small" id="relayNote" role="status"></p>
     </details>
+    <details class="relay" id="idBox"><summary>Class code and your name</summary>
+      <p class="small">The class code unlocks shared AI features on your relay. Your name, with the class code, lets your notes, bookmarks, word list, quiz progress, illustrations and place in a book follow you to your other devices (Aa has more about syncing).</p>
+      <div class="find"><input type="text" id="sCode2" placeholder="Class code" aria-label="Class code" autocomplete="off" spellcheck="false" maxlength="60"></div>
+      <div class="find"><input type="text" id="sSyncName2" placeholder="Your name" aria-label="Your name" autocomplete="name" spellcheck="false" maxlength="60"><div class="seg" id="sSync2"><button data-v="false" type="button">Sync off</button><button data-v="true" type="button">Sync on</button></div></div>
+      <p class="small" id="syncNote2" role="status"></p>
+    </details>
   </div>
   <div id="contWrap" hidden>
     <h2 class="sec">Continue reading</h2>
@@ -1773,13 +1779,17 @@ const getKey=()=>store.get("marginalia.apikey","");
 const RA={enabled:false,needsCode:false};Object.assign(RA,store.get("marginalia.relayai",{}));
 /* The class code. The saved copy can fall behind what the box shows: browsers and password managers fill a box (or restore it when a tab
    comes back) without telling the page. So the box is read at the moment the code is used, and the saved copy is brought in line. */
-function classCode(){
-  const clean=v=>String(v||"").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").trim();
-  const box=$("sCode"),typed=box?clean(box.value):"",saved=clean(prefs.classCode);
-  if(typed&&typed!==saved){prefs.classCode=typed;store.set("marginalia.prefs",prefs)}
-  else if(!typed&&saved&&box&&document.activeElement!==box){box.value=saved}
-  return typed||saved;
+function cleanBox(v){return String(v||"").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").trim()}
+function mirrorBoxes(ids,typedKey){   // the same value is typeable in more than one place (Aa panel + the main page); keep every copy showing it, except the one the user is currently typing in
+  const boxes=ids.map($).filter(Boolean),active=boxes.find(b=>b===document.activeElement);
+  let typed=active?cleanBox(active.value):(boxes.map(b=>cleanBox(b.value)).find(v=>v)||"");
+  const saved=cleanBox(prefs[typedKey]);
+  if(typed&&typed!==saved){prefs[typedKey]=typed;store.set("marginalia.prefs",prefs)}
+  const val=typed||saved;
+  boxes.forEach(b=>{if(b!==active&&b.value!==val)b.value=val});
+  return val;
 }
+function classCode(){return mirrorBoxes(["sCode","sCode2"],"classCode")}
 const hasAI=()=>!!getKey()||(RA.enabled&&(!RA.needsCode||!!classCode()));
 const needMsg=orig=>RA.enabled&&RA.needsCode?"Type the class code in the Aa panel, under Lookup. You can also paste your own Anthropic key there.":orig;
 async function refreshRelayAI(){
@@ -1799,23 +1809,18 @@ async function refreshRelayAI(){
    in the relay's shared picture cache (the same one classmates' copies come from), addressed by a key this
    device can recompute, so only that key needs to come along. */
 const SY={enabled:false,needsCode:false,last:0,lastError:""};Object.assign(SY,store.get("marginalia.syncinfo",{}));
-function syncName(){
-  const clean=v=>String(v||"").replace(/[​-‍⁠﻿]/g,"").trim();
-  const box=$("sSyncName"),typed=box?clean(box.value):"",saved=clean(prefs.syncName);
-  if(typed&&typed!==saved){prefs.syncName=typed;store.set("marginalia.prefs",prefs)}
-  else if(!typed&&saved&&box&&document.activeElement!==box){box.value=saved}
-  return typed||saved;
-}
+function syncName(){return mirrorBoxes(["sSyncName","sSyncName2"],"syncName")}
 function syncReady(){return !!(prefs.sync&&SY.enabled&&relayAddr()&&syncName()&&(!SY.needsCode||classCode()))}
 function timeAgo(t){const s=Math.round((Date.now()-t)/1000);if(s<10)return "just now";if(s<60)return s+"s ago";const m=Math.round(s/60);if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+"h ago";return Math.round(h/24)+"d ago"}
 function syncNote(){
-  const n=$("syncNote");if(!n)return;
-  if(!relayAddr())n.textContent="Needs a relay address (Web links, above).";
-  else if(!SY.enabled)n.textContent="Not set up on this relay yet (it needs a D1 database bound as DB — see README, “Syncing across devices”).";
-  else if(!syncName())n.textContent="Type your name above to turn this on.";
-  else if(SY.needsCode&&!classCode())n.textContent="Also needs the class code, above.";
-  else if(!prefs.sync)n.textContent="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, illustrations and place in a book in step with your other devices.";
-  else n.textContent=(SY.last?"Last synced "+timeAgo(SY.last)+".":"On. Not synced yet — open a book, or press “Sync now”.")+(SY.lastError?" "+SY.lastError:"");
+  let txt;
+  if(!relayAddr())txt="Needs a relay address (Web links, above).";
+  else if(!SY.enabled)txt="Not set up on this relay yet (it needs a D1 database bound as DB — see README, “Syncing across devices”).";
+  else if(!syncName())txt="Type your name to turn this on.";
+  else if(SY.needsCode&&!classCode())txt="Also needs the class code.";
+  else if(!prefs.sync)txt="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, illustrations and place in a book in step with your other devices.";
+  else txt=(SY.last?"Last synced "+timeAgo(SY.last)+".":"On. Not synced yet — open a book, or press “Sync now”.")+(SY.lastError?" "+SY.lastError:"");
+  ["syncNote","syncNote2"].forEach(id=>{const n=$(id);if(n)n.textContent=txt});
 }
 // What of a book travels: not the chapter text itself, unless the book was an upload with no address to fetch it back from.
 function syncState(b){
@@ -2964,9 +2969,11 @@ $("sLangOther").addEventListener("keydown",e=>e.stopPropagation());
 langUI();
 $("sModel").value=prefs.model;$("sModel").onchange=()=>{prefs.model=$("sModel").value.trim()||"claude-haiku-5-5";$("sModel").value=prefs.model;store.set("marginalia.prefs",prefs)};
 $("sKey").addEventListener("keydown",e=>e.stopPropagation());
-$("sCode").value=prefs.classCode||"";$("sCode").addEventListener("keydown",e=>e.stopPropagation());
-$("sCode").oninput=()=>{classCode();keyNote();syncNote()};
-["change","blur","focus","paste"].forEach(ev=>$("sCode").addEventListener(ev,()=>setTimeout(()=>{classCode();keyNote();syncNote();if(syncReady())syncNow(false)},0)));
+["sCode","sCode2"].forEach(id=>{
+  $(id).value=prefs.classCode||"";$(id).addEventListener("keydown",e=>e.stopPropagation());
+  $(id).oninput=()=>{classCode();keyNote();syncNote()};
+  ["change","blur","focus","paste"].forEach(ev=>$(id).addEventListener(ev,()=>setTimeout(()=>{classCode();keyNote();syncNote();if(syncReady())syncNow(false)},0)));
+});
 addEventListener("pageshow",()=>{classCode();keyNote();syncNote()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){classCode();keyNote();syncNote()}});
 setTimeout(()=>{classCode();keyNote();syncNote()},600);setTimeout(()=>{classCode();keyNote();syncNote()},2500);   // late autofill
@@ -2981,7 +2988,7 @@ function applyPrefs(){
   r.setProperty("--size",prefs.size+"px");r.setProperty("--measure",prefs.measure+"em");r.setProperty("--lh",prefs.lh);
   r.setProperty("--read",prefs.font==="sans"?"var(--font-ui)":"var(--font-read)");
   if(prefs.theme==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",prefs.theme);
-  [["sFont","font"],["sMeasure","measure"],["sLh","lh"],["sTheme","theme"],["sEngine","engine"],["sSpeed","speed"],["sHl","highlight"],["sWh","wordHl"],["sMode","mode"],["sFeedBg","feedBg"],["sSpread","spread"],["sFlip","flip"],["sCols","cols"],["sLfc","lfColor"],["sLfd","lfDim"],["sLfx","lfExt"],["sSync","sync"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v)===String(prefs[k]))));
+  [["sFont","font"],["sMeasure","measure"],["sLh","lh"],["sTheme","theme"],["sEngine","engine"],["sSpeed","speed"],["sHl","highlight"],["sWh","wordHl"],["sMode","mode"],["sFeedBg","feedBg"],["sSpread","spread"],["sFlip","flip"],["sCols","cols"],["sLfc","lfColor"],["sLfd","lfDim"],["sLfx","lfExt"],["sSync","sync"],["sSync2","sync"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v)===String(prefs[k]))));
   store.set("marginalia.prefs",prefs);
   flow.classList.toggle("nohl",!prefs.highlight);flow.classList.toggle("nowh",!prefs.wordHl);$("feed").classList.toggle("nohl",!prefs.highlight);$("feed").classList.toggle("nowh",!prefs.wordHl);lfApplyPrefs();if(!prefs.wordHl)wordsClear();
   if(typeof fillVoiceSelect==="function")fillVoiceSelect();
@@ -2991,14 +2998,16 @@ function applyPrefs(){
 $("sSize").onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs.size=Math.max(14,Math.min(32,prefs.size+Number(b.dataset.v)*2));applyPrefs()};
 const bool=v=>v==="true";
 [["sFont","font",String],["sMeasure","measure",Number],["sLh","lh",Number],["sTheme","theme",String],["sEngine","engine",String],["sSpeed","speed",Number],["sHl","highlight",bool],["sWh","wordHl",bool],["sMode","mode",String],["sFeedBg","feedBg",bool],["sSpread","spread",bool],["sFlip","flip",bool],["sCols","cols",Number],["sLfc","lfColor",String],["sLfd","lfDim",bool],["sLfx","lfExt",Number]].forEach(([id,k,cast])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs[k]=cast(b.dataset.v);applyPrefs();if(k==="engine")voiceEngineChanged()});
-$("sSync").onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs.sync=bool(b.dataset.v);applyPrefs();syncNote();if(prefs.sync)syncNow(true)};
+["sSync","sSync2"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;prefs.sync=bool(b.dataset.v);applyPrefs();syncNote();if(prefs.sync)syncNow(true)});
 applyPrefs();
 
 // ---- sync wiring: the name box behaves like the class code box above (read at the moment it's used, so an
 // autofilled or password-manager-restored value isn't missed), and a few moments naturally trigger a sync.
-$("sSyncName").value=prefs.syncName||"";$("sSyncName").addEventListener("keydown",e=>e.stopPropagation());
-$("sSyncName").oninput=()=>{syncName();syncNote()};
-["change","blur","focus","paste"].forEach(ev=>$("sSyncName").addEventListener(ev,()=>setTimeout(()=>{syncName();syncNote();if(syncReady())syncNow(false)},0)));
+["sSyncName","sSyncName2"].forEach(id=>{
+  $(id).value=prefs.syncName||"";$(id).addEventListener("keydown",e=>e.stopPropagation());
+  $(id).oninput=()=>{syncName();syncNote()};
+  ["change","blur","focus","paste"].forEach(ev=>$(id).addEventListener(ev,()=>setTimeout(()=>{syncName();syncNote();if(syncReady())syncNow(false)},0)));
+});
 $("sSyncNow").onclick=()=>syncNow(true);
 addEventListener("pageshow",()=>{syncName();syncNote()});
 async function syncFlush(){   // the tab is being hidden or closed: push whatever's new with a request that can outlive the page, instead of waiting on the usual debounce
