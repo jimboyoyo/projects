@@ -53,6 +53,9 @@ mark.wl[data-n]::after{content:attr(data-n);font-family:var(--font-ui);font-size
 :is(#flow,.fclone) figure.plate:hover .pbar,:is(#flow,.fclone) figure.plate:focus-within .pbar{opacity:1}
 @media (hover:none){:is(#flow,.fclone) figure.plate .pbar{opacity:1}}
 :is(#flow,.fclone) figure.plate .pbar button{font:inherit;font-family:var(--font-ui);font-size:.7em;padding:.25em .7em;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);cursor:pointer}
+:is(#flow,.fclone) figure.plate .pbar .pmove{display:flex;gap:4px;margin-left:.4em;padding-left:.6em;border-left:1px solid var(--line)}
+:is(#flow,.fclone) figure.plate .pbar .pmove button{padding:.25em .55em;opacity:.65}
+:is(#flow,.fclone) figure.plate .pbar .pmove button:hover,:is(#flow,.fclone) figure.plate .pbar .pmove button:focus-visible{opacity:1}
 :is(#flow,.fclone) figure.plate .pprompt{white-space:pre-wrap;display:none;position:absolute;left:4%;right:4%;bottom:3.4em;max-height:55%;overflow:auto;padding:.7em .9em;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.3);font-family:var(--font-ui);font-size:.74em;line-height:1.45;text-align:left;user-select:text;-webkit-user-select:text}
 :is(#flow,.fclone) figure.plate.showp .pprompt{display:block;padding-right:2.4em}
 :is(#flow,.fclone) figure.plate .pprompt .pclose{position:absolute;top:.25em;right:.35em;width:1.9em;height:1.9em;border:0;border-radius:50%;background:none;color:var(--fg);opacity:.75;font-size:1.6em;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -2500,6 +2503,9 @@ function plateEl(p){
   const cp=document.createElement("figcaption");cp.textContent=(p.cap?p.cap+" · ":"")+"AI-generated illustration";
   const bar=document.createElement("div");bar.className="pbar";
   [["prompt","Show prompt"],["redo","Draw again"],["del","Remove"]].forEach(([a,t])=>{const b=document.createElement("button");b.type="button";b.dataset.act=a;b.textContent=t;bar.append(b)});
+  const mv=document.createElement("div");mv.className="pmove";
+  [["moveL","◀","Move the picture to the previous page"],["moveR","▶","Move the picture to the next page"]].forEach(([a,t,lbl])=>{const b=document.createElement("button");b.type="button";b.dataset.act=a;b.textContent=t;b.title=lbl;b.setAttribute("aria-label",lbl);mv.append(b)});
+  bar.append(mv);
   const pp=document.createElement("div");pp.className="pprompt";const ptx=document.createElement("div");ptx.textContent=(p.moment?"Scene chosen: "+p.moment+"\n\n":"")+(p.prompt||"No prompt was saved for this picture.")+(p.model?"\n\nPicture model: "+modelName(p.model):"")+(p.shared?"\n\nThis picture was made earlier and is shared with your class. Draw again makes a picture of your own.":"");
   const px=document.createElement("button");px.type="button";px.className="pclose";px.dataset.act="closeprompt";px.setAttribute("aria-label","Close the prompt");px.title="Close";px.textContent="\u00D7";
   pp.append(ptx,px);
@@ -2519,6 +2525,28 @@ function placePlate(p){          // put the figure after the sentence p.after; s
   (blk&&blk!==flow?blk:rec.el).after(el);return el;
 }
 function insertPlates(){if(!book||!book.plates)return;book.plates.filter(p=>p.c===book.pos.c).forEach(placePlate)}
+function movePlate(p,dir){   // a small nudge: re-anchor the picture so it lands on the next/previous page. There's no fixed number of sentences per page (it depends on their length and the layout), so this tries nearby sentences, outward from where the picture is now, until one actually lands it on the target page.
+  const f0=flow.querySelector('figure.plate[data-id="'+p.id+'"]');if(!f0)return;
+  const cur=pageOf(f0),target=cur+dir;
+  if(target<0){toast("Already on this chapter's first page.",2000);return}
+  if(target>pages-1){toast("Already on this chapter's last page.",2000);return}
+  const origAfter=p.after;
+  unplace(p);
+  let found=null;
+  for(let d=1;d<=V.sents.length&&found==null;d++){
+    for(const i of [origAfter+d,origAfter-d]){
+      if(i<0||i>=V.sents.length)continue;
+      p.after=i;const el=placePlate(p);
+      if(el&&pageOf(el)===target){found=i;break}
+      unplace(p);
+    }
+  }
+  if(found==null){p.after=origAfter;placePlate(p);toast("Couldn't move the picture that far.",2000);return}
+  layout();
+  const nf=flow.querySelector('figure.plate[data-id="'+p.id+'"]');
+  if(nf)goPage(pageOf(nf),true);
+  putBook(book);
+}
 function unplace(p){
   const f=flow.querySelector('figure.plate[data-id="'+p.id+'"]');if(!f)return;
   const nx=f.nextElementSibling,pv=f.previousElementSibling;
@@ -2669,6 +2697,8 @@ flow.addEventListener("click",e=>{
   if(b.dataset.act==="closeprompt"){plateCloseOpen();return}
   if(b.dataset.act==="prompt"){const f=b.closest("figure"),on=f.classList.toggle("showp");b.textContent=on?"Hide prompt":"Show prompt";return}
   if(b.dataset.act==="redo"){makePlate(p);return}
+  if(b.dataset.act==="moveL"){movePlate(p,-1);return}
+  if(b.dataset.act==="moveR"){movePlate(p,1);return}
   if(PL.armed===p.id){PL.armed=null;removePlate(p);return}
   PL.armed=p.id;b.textContent="Really remove?";setTimeout(()=>{if(PL.armed===p.id){PL.armed=null;b.textContent="Remove"}},3000);
 });
