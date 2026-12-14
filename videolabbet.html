@@ -171,66 +171,86 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- 1. Rörelsehastighet -->
                 <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="speed-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>💨</span> Rörelsehastighet
-                        </label>
-                        <span id="speed-value" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-xs font-bold">1.0×</span>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="speed-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                <span>💨</span> Rörelsehastighet
+                            </label>
+                            <span id="speed-value" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-xs font-bold">1.0×</span>
+                        </div>
+                        <input id="speed-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full slider-emerald my-1.5">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                            <span>0.2× Slowmo</span>
+                            <span>1.0× Normal</span>
+                            <span>2.5× Snabb</span>
+                        </div>
                     </div>
-                    <input id="speed-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full slider-emerald my-1.5">
-                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                        <span>0.2× Slowmo</span>
-                        <span>1.0× Normal</span>
-                        <span>2.5× Snabb</span>
-                    </div>
+                    <p class="text-[11px] text-slate-300 leading-snug mt-3 pt-2.5 border-t border-slate-800/90">
+                        <strong class="text-emerald-400">Bild:</strong> Snabbare rörelser kräver högre FPS för att inte hacka. <strong class="text-slate-200">Data:</strong> Ingen extra data i sig, men stressar komprimeringen vid snabb action.
+                    </p>
                 </div>
 
                 <!-- 2. 180-graders slutartid / Motion Blur -->
                 <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="blur-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>🎞️</span> 180°-slutartid (Blur)
-                        </label>
-                        <span id="blur-value" class="px-2 py-0.5 rounded bg-slate-800 text-purple-400 font-mono text-xs font-bold">0% (Av)</span>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blur-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                <span>🎞️</span> 180°-slutartid (Blur)
+                            </label>
+                            <span id="blur-value" class="px-2 py-0.5 rounded bg-slate-800 text-purple-400 font-mono text-xs font-bold">0% (Av)</span>
+                        </div>
+                        <input id="blur-slider" type="range" min="0" max="100" step="25" value="50" class="w-full slider-purple my-1.5">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>0% (Skarp/Spel)</span>
+                            <span class="text-purple-300 font-semibold">50% (180° Bio)</span>
+                            <span>100% (360°)</span>
+                        </div>
                     </div>
-                    <input id="blur-slider" type="range" min="0" max="100" step="25" value="50" class="w-full slider-purple my-1.5">
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>0% (Skarp/Spel)</span>
-                        <span class="text-purple-300 font-semibold">50% (180° Bio)</span>
-                        <span>100% (360°)</span>
-                    </div>
+                    <p class="text-[11px] text-slate-300 leading-snug mt-3 pt-2.5 border-t border-slate-800/90">
+                        <strong class="text-purple-400">Bild:</strong> Mer oskärpa binder ihop 24 FPS till mjukare filmkänsla; 0% ger skarpa stillrutor. <strong class="text-slate-200">Data:</strong> Samma antal pixlar, men oskärpa kan spara lite bitrate.
+                    </p>
                 </div>
 
                 <!-- 3. Komprimering / Bitrate-kvalitet (NY!) -->
                 <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="bitrate-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>📦</span> Bitrate / Codec
-                        </label>
-                        <span id="bitrate-value" class="px-2 py-0.5 rounded bg-slate-800 text-rose-400 font-mono text-xs font-bold">Web H.264</span>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="bitrate-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                <span>📦</span> Bitrate / Codec
+                            </label>
+                            <span id="bitrate-value" class="px-2 py-0.5 rounded bg-slate-800 text-rose-400 font-mono text-xs font-bold">Web H.264</span>
+                        </div>
+                        <input id="bitrate-slider" type="range" min="0" max="2" step="1" value="1" class="w-full slider-rose my-1.5">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>Låg (Blockig)</span>
+                            <span class="text-slate-200 font-semibold">Normal Web</span>
+                            <span>ProRes (Hög)</span>
+                        </div>
                     </div>
-                    <input id="bitrate-slider" type="range" min="0" max="2" step="1" value="1" class="w-full slider-rose my-1.5">
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>Låg (Blockig)</span>
-                        <span class="text-slate-200 font-semibold">Normal Web</span>
-                        <span>ProRes (Hög)</span>
-                    </div>
+                    <p class="text-[11px] text-slate-300 leading-snug mt-3 pt-2.5 border-t border-slate-800/90">
+                        <strong class="text-rose-400">Bild:</strong> Låg bitrate ger block och färgbandning vid rörelse; ProRes bevarar detaljer för klippning. <strong class="text-slate-200">Data:</strong> Styr Mbps och filstorlek direkt.
+                    </p>
                 </div>
 
                 <!-- 4. Zoom-lupp -->
                 <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="zoom-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>🔍</span> Zoom-lupp
-                        </label>
-                        <span id="zoom-value" class="px-2 py-0.5 rounded bg-slate-800 text-screenA-400 font-mono text-xs font-bold">1.0×</span>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="zoom-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                <span>🔍</span> Zoom-lupp
+                            </label>
+                            <span id="zoom-value" class="px-2 py-0.5 rounded bg-slate-800 text-screenA-400 font-mono text-xs font-bold">1.0×</span>
+                        </div>
+                        <input id="zoom-slider" type="range" min="1" max="8" step="0.5" value="1" class="w-full slider-cyan my-1.5">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>1× Helbild</span>
+                            <span>4× Närbild</span>
+                            <span>8× Pixelnivå</span>
+                        </div>
                     </div>
-                    <input id="zoom-slider" type="range" min="1" max="8" step="0.5" value="1" class="w-full slider-cyan my-1.5">
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>1× Helbild</span>
-                        <span>4× Närbild</span>
-                        <span>8× Pixelnivå</span>
-                    </div>
+                    <p class="text-[11px] text-slate-300 leading-snug mt-3 pt-2.5 border-t border-slate-800/90">
+                        <strong class="text-screenA-400">Bild:</strong> Avslöjar pixlar och trappsteg i låg upplösning; 4K tål mer inzoomning. <strong class="text-slate-200">Data:</strong> Endast visningszoom – påverkar inte videofilens datamängd.
+                    </p>
                 </div>
             </div>
         </section>
