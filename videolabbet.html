@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Videolabbet – Upplösning & Framerate</title>
-    <!-- Tailwind CSS -->
+    <title>Videolabbet 2.0 – Medieproduktion & Videoteknik</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,17 +19,13 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        studio: {
-                            950: '#070b14',
-                            900: '#0d1322',
-                            850: '#131b2e',
-                            800: '#19233c',
-                            700: '#263454',
-                        },
+                        slateBg: '#0f172a',
+                        cardBg: '#1e293b',
+                        cardDark: '#0b1120',
                         screenA: {
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            600: '#0891b2',
                         },
                         screenB: {
                             400: '#fbbf24',
@@ -44,7 +38,7 @@
         }
     </script>
     <style>
-        /* Anpassade reglage (sliders) för mörkt studiotema */
+        /* Anpassade reglage (sliders) */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -54,7 +48,7 @@
         input[type="range"]::-webkit-slider-runnable-track {
             height: 7px;
             border-radius: 999px;
-            background: #263454;
+            background: #334155;
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -63,19 +57,20 @@
             height: 20px;
             width: 20px;
             border-radius: 50%;
-            border: 2.5px solid #0d1322;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            border: 2.5px solid #0f172a;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.55);
             transition: transform 0.12s ease;
         }
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
+            transform: scale(1.16);
         }
-        .slider-cyan::-webkit-slider-thumb { background: #38bdf8; }
-        .slider-amber::-webkit-slider-thumb { background: #fbbf24; }
-        .slider-emerald::-webkit-slider-thumb { background: #34d399; }
-        .slider-purple::-webkit-slider-thumb { background: #a78bfa; }
+        .slider-cyan::-webkit-slider-thumb { background: #06b6d4; }
+        .slider-amber::-webkit-slider-thumb { background: #f59e0b; }
+        .slider-emerald::-webkit-slider-thumb { background: #10b981; }
+        .slider-purple::-webkit-slider-thumb { background: #a855f7; }
+        .slider-rose::-webkit-slider-thumb { background: #f43f5e; }
 
-        /* Skarp pixlad rendering */
+        /* Skarp pixlad rendering utan suddig webbläsarutjämning */
         canvas.crisp-canvas {
             image-rendering: -moz-crisp-edges;
             image-rendering: -webkit-crisp-edges;
@@ -83,17 +78,17 @@
             image-rendering: crisp-edges;
         }
 
-        /* Subtilt rutmönster i bakgrunden */
+        /* Rutmönster för skaljämförelse */
         .studio-grid-bg {
-            background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-            background-size: 20px 20px;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+            background-size: 18px 18px;
         }
     </style>
 </head>
-<body class="bg-studio-950 text-slate-200 antialiased selection:bg-screenA-500/30 selection:text-screenA-400">
+<body class="bg-slateBg text-slate-200 antialiased selection:bg-screenA-500/30 selection:text-screenA-400">
 
     <!-- SIDHUVUD -->
-    <header class="bg-studio-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <header class="bg-cardBg/95 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="flex items-center gap-3.5">
                 <!-- Studio-ikon -->
@@ -107,115 +102,131 @@
                 <div>
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
-                            Videolabbet <span class="text-slate-400 font-semibold">— Upplösning & Framerate</span>
+                            Videolabbet <span class="text-screenA-400">2.0</span>
                         </h1>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-screenA-500/15 text-screenA-400 border border-screenA-500/30">
-                            Realtidsstudio
+                            Medieproduktion • Gymnasiet
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-400">
-                        Jämför <span class="text-screenA-400 font-semibold">pixeltäthet (144p–4K)</span>, <span class="text-screenB-400 font-semibold">bildfrekvens (5–120 FPS)</span> och rörelseoskärpa sida vid sida.
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Laborera med <span class="text-screenA-400 font-semibold">upplösning</span>, <span class="text-screenB-400 font-semibold">FPS</span>, <span class="text-purple-400 font-semibold">180°-slutartid</span> och <span class="text-rose-400 font-semibold">komprimering (bitrate)</span> i realtid.
                     </p>
                 </div>
             </div>
 
-            <!-- Snabbval / Förinställningar -->
+            <!-- Snabbval / Produktionsscenarier -->
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Snabbval:</span>
-                <button data-preset="webcam" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700/80 transition">
-                    Hackig webbkamera 360p 12fps
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Scenarier:</span>
+                <button data-preset="badstream" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Dålig stream 360p 12fps
                 </button>
-                <button data-preset="retro" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700/80 transition">
-                    Retro-spel 480p 24fps
+                <button data-preset="cinema" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Biofilm 1080p 24fps (180°)
                 </button>
-                <button data-preset="hd" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700/80 transition">
-                    Standard HD 720p 30fps
+                <button data-preset="youtube" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    YouTube/TikTok 1080p 30fps
                 </button>
-                <button data-preset="fhd" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700/80 transition">
-                    Full HD 1080p 60fps
+                <button data-preset="esport" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Sport/Gaming 1080p 60fps
                 </button>
-                <button data-preset="uhd" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700/80 transition">
-                    4K Ultra HD 120fps
+                <button data-preset="master4k" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    4K Master 120fps
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
 
-        <!-- GLOBALA SCEN- & UPPSPELNINGSKONTROLLER -->
-        <section class="bg-studio-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
-                <!-- Motivväljare -->
+        <!-- 1. GLOBALA SCEN-, KAMERA- & KOMPRIMERINGSKONTROLLER -->
+        <section class="bg-cardBg rounded-2xl border border-slate-700/80 p-4 sm:p-5 shadow-xl space-y-5">
+            <!-- Övre rad: Testscener & Uppspelningsknappar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-700/80">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Testscen:</span>
                     <button data-scene="car" class="scene-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-screenA-500 text-slate-950 shadow-sm transition flex items-center gap-1.5">
-                        <span>🏎️</span> Snabb racerbil i landskap
+                        <span>🏎️</span> Snabb racerbil & konfetti
                     </button>
-                    <button data-scene="pendulum" class="scene-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-studio-800 text-slate-300 hover:bg-studio-700 border border-slate-700 transition flex items-center gap-1.5">
+                    <button data-scene="pendulum" class="scene-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
                         <span>⏱️</span> Studsande pendel & rutnät
                     </button>
-                    <button data-scene="ticker" class="scene-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-studio-800 text-slate-300 hover:bg-studio-700 border border-slate-700 transition flex items-center gap-1.5">
-                        <span>📰</span> Rullande text & klocka
+                    <button data-scene="ticker" class="scene-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
+                        <span>🎬</span> Rullande eftertexter & tidskod
                     </button>
                 </div>
 
-                <!-- Spela / Pausa / Stega 1 bildruta -->
+                <!-- Spela / Pausa / Stega 1 ruta -->
                 <div class="flex items-center gap-2">
                     <button id="play-pause-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-sm">
                         <span id="play-pause-icon">⏸</span>
                         <span id="play-pause-text">Pausa</span>
                     </button>
-                    <button id="step-frame-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-studio-800 hover:bg-studio-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Stega fram 1 bildruta i taget (pausar uppspelningen)">
-                        <span>⏭</span> Stega 1 ruta
+                    <button id="step-frame-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Stega fram 1 bildruta i taget">
+                        <span>⏭</span> Stega 1 bildruta
                     </button>
                 </div>
             </div>
 
-            <!-- Globala reglage: Rörelsehastighet, Rörelseoskärpa (Motion Blur), Zoom-lupp -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Rörelsehastighet -->
-                <div class="bg-studio-850 rounded-xl p-3.5 border border-slate-800">
+            <!-- Undre rad: 4 Interaktiva reglage (Hastighet, 180°-slutartid, Komprimering/Bitrate, Zoom-lupp) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 1. Rörelsehastighet -->
+                <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="speed-slider" class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
+                        <label for="speed-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                             <span>💨</span> Rörelsehastighet
                         </label>
-                        <span id="speed-value" class="px-2 py-0.5 rounded bg-studio-950 text-emerald-400 font-mono text-xs font-bold">1.0× (Normal)</span>
+                        <span id="speed-value" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-xs font-bold">1.0×</span>
                     </div>
                     <input id="speed-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full slider-emerald my-1.5">
-                    <div class="flex justify-between text-[11px] text-slate-500 font-mono">
-                        <span>0.2× Långsam</span>
-                        <span>1.0×</span>
-                        <span>2.5× Extrem fart</span>
+                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                        <span>0.2× Slowmo</span>
+                        <span>1.0× Normal</span>
+                        <span>2.5× Snabb</span>
                     </div>
                 </div>
 
-                <!-- Rörelseoskärpa (180-graders slutare) -->
-                <div class="bg-studio-850 rounded-xl p-3.5 border border-slate-800">
+                <!-- 2. 180-graders slutartid / Motion Blur -->
+                <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="blur-slider" class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>🎞️</span> Rörelseoskärpa (Slutartid)
+                        <label for="blur-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span>🎞️</span> 180°-slutartid (Blur)
                         </label>
-                        <span id="blur-value" class="px-2 py-0.5 rounded bg-studio-950 text-purple-400 font-mono text-xs font-bold">0% (Av)</span>
+                        <span id="blur-value" class="px-2 py-0.5 rounded bg-slate-800 text-purple-400 font-mono text-xs font-bold">0% (Av)</span>
                     </div>
-                    <input id="blur-slider" type="range" min="0" max="100" step="10" value="0" class="w-full slider-purple my-1.5">
-                    <div class="flex justify-between text-[11px] text-slate-500">
-                        <span>0% (Spel/Skarp)</span>
-                        <span>50% (180° Bio-slutare)</span>
-                        <span>100%</span>
+                    <input id="blur-slider" type="range" min="0" max="100" step="25" value="50" class="w-full slider-purple my-1.5">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span>0% (Skarp/Spel)</span>
+                        <span class="text-purple-300 font-semibold">50% (180° Bio)</span>
+                        <span>100% (360°)</span>
                     </div>
                 </div>
 
-                <!-- Zoom-lupp -->
-                <div class="bg-studio-850 rounded-xl p-3.5 border border-slate-800">
+                <!-- 3. Komprimering / Bitrate-kvalitet (NY!) -->
+                <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="zoom-slider" class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
-                            <span>🔍</span> Zoom-lupp (Detaljgranskning)
+                        <label for="bitrate-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span>📦</span> Bitrate / Codec
                         </label>
-                        <span id="zoom-value" class="px-2 py-0.5 rounded bg-studio-950 text-sky-400 font-mono text-xs font-bold">1.0× (Helbild)</span>
+                        <span id="bitrate-value" class="px-2 py-0.5 rounded bg-slate-800 text-rose-400 font-mono text-xs font-bold">Web H.264</span>
+                    </div>
+                    <input id="bitrate-slider" type="range" min="0" max="2" step="1" value="1" class="w-full slider-rose my-1.5">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span>Låg (Blockig)</span>
+                        <span class="text-slate-200 font-semibold">Normal Web</span>
+                        <span>ProRes (Hög)</span>
+                    </div>
+                </div>
+
+                <!-- 4. Zoom-lupp -->
+                <div class="bg-cardDark rounded-xl p-3.5 border border-slate-800 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="zoom-slider" class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span>🔍</span> Zoom-lupp
+                        </label>
+                        <span id="zoom-value" class="px-2 py-0.5 rounded bg-slate-800 text-screenA-400 font-mono text-xs font-bold">1.0×</span>
                     </div>
                     <input id="zoom-slider" type="range" min="1" max="8" step="0.5" value="1" class="w-full slider-cyan my-1.5">
-                    <div class="flex justify-between text-[11px] text-slate-500">
+                    <div class="flex justify-between text-[10px] text-slate-400">
                         <span>1× Helbild</span>
                         <span>4× Närbild</span>
                         <span>8× Pixelnivå</span>
@@ -224,64 +235,65 @@
             </div>
         </section>
 
-        <!-- JÄMFÖRELSEVY: SKÄRM A (DITT VAL) VS SKÄRM B (REFERENS) -->
+        <!-- 2. JÄMFÖRELSEVY: SKÄRM A (CYAN) VS SKÄRM B (AMBER) -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-            <!-- SKÄRM A (CYAN) -->
-            <div class="bg-studio-900 rounded-2xl border-2 border-screenA-500/40 shadow-xl overflow-hidden flex flex-col">
+            <!-- SKÄRM A (CYAN #06b6d4) -->
+            <div class="bg-cardBg rounded-2xl border-2 border-screenA-500/50 shadow-xl overflow-hidden flex flex-col">
                 <!-- Topplist Skärm A -->
-                <div class="px-4 py-3.5 bg-gradient-to-r from-screenA-500/15 to-studio-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-screenA-500/15 to-cardBg border-b border-slate-700/80 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-screenA-400 shadow-[0_0_8px_#38bdf8]"></span>
+                        <span class="w-3 h-3 rounded-full bg-screenA-500 shadow-[0_0_8px_#06b6d4]"></span>
                         <div>
-                            <h2 class="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                            <h2 class="font-extrabold text-white text-sm sm:text-base flex items-center gap-2 flex-wrap">
                                 Skärm A (Ditt testval)
-                                <span id="badge-a-summary" class="px-2 py-0.5 rounded bg-screenA-500/20 text-screenA-400 font-mono text-xs">480p @ 24 FPS</span>
+                                <span id="badge-a-summary" class="px-2 py-0.5 rounded bg-screenA-500/20 text-screenA-400 font-mono text-xs">720p @ 24 FPS</span>
                             </h2>
-                            <p id="meta-a-pixels" class="text-[11px] text-slate-400 font-mono">854 × 480 px • 0.41 Megapixlar (MP)</p>
+                            <p id="meta-a-pixels" class="text-[11px] text-slate-300 font-mono">1280 × 720 px (16:9) • 0.92 Megapixlar</p>
                         </div>
                     </div>
-                    <!-- Visuell bildrute-puls -->
+                    <!-- Bildpuls & Automatisk slutartid -->
                     <div class="flex flex-col items-end">
-                        <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                        <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-300">
                             <span>Bildpuls:</span>
                             <span id="pulse-a" class="w-2.5 h-2.5 rounded-full bg-slate-700 transition-colors duration-75"></span>
                         </div>
-                        <span id="actual-fps-a" class="text-[11px] font-mono text-screenA-400">24.0 FPS</span>
+                        <span id="shutter-hud-a" class="text-[11px] font-mono text-purple-300">Slutare: 1/48s</span>
                     </div>
                 </div>
 
                 <!-- Canvas-fönster Skärm A -->
-                <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none group">
+                <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none">
                     <canvas id="canvas-a" class="w-full h-full block crisp-canvas"></canvas>
 
-                    <!-- HUD överlagring i hörnet -->
-                    <div class="absolute top-2.5 left-2.5 bg-studio-950/80 backdrop-blur-sm border border-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-300 pointer-events-none flex items-center gap-2">
-                        <span class="text-screenA-400 font-bold" id="hud-a-res">480p</span>
+                    <!-- HUD överlagring -->
+                    <div class="absolute top-2.5 left-2.5 bg-slate-950/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-200 pointer-events-none flex items-center gap-2 flex-wrap">
+                        <span class="text-screenA-400 font-bold" id="hud-a-res">720p</span>
                         <span class="text-slate-600">|</span>
                         <span id="hud-a-fps">24 FPS (41.7 ms/ruta)</span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-rose-300" id="hud-a-codec">H.264 4:2:0</span>
                     </div>
 
-                    <!-- Tidslinje-stapel längst ner som blinkar/stegar per bildruta -->
-                    <div id="timeline-a" class="absolute bottom-0 left-0 right-0 h-1.5 bg-studio-950/90 flex gap-0.5 px-1 py-0.5"></div>
+                    <!-- Tidslinje-stapel längst ner -->
+                    <div id="timeline-a" class="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-950/90 flex gap-0.5 px-1 py-0.5"></div>
                 </div>
 
                 <!-- Reglage för Skärm A -->
-                <div class="p-4 sm:p-5 bg-studio-850/70 border-t border-slate-800 space-y-4">
+                <div class="p-4 sm:p-5 bg-slate-900/60 border-t border-slate-700/80 space-y-4">
                     <!-- Upplösning Skärm A -->
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1">
                             <label for="res-slider-a" class="font-bold text-slate-200">Upplösning (Skärm A)</label>
-                            <span id="res-label-a" class="font-mono font-bold text-screenA-400">480p SD (854×480)</span>
+                            <span id="res-label-a" class="font-mono font-bold text-screenA-400">720p HD (1280×720)</span>
                         </div>
-                        <input id="res-slider-a" type="range" min="0" max="5" step="1" value="2" class="w-full slider-cyan my-1">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <input id="res-slider-a" type="range" min="0" max="4" step="1" value="2" class="w-full slider-cyan my-1">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
                             <span>144p</span>
                             <span>360p</span>
-                            <span>480p</span>
-                            <span>720p</span>
-                            <span>1080p</span>
-                            <span>4K</span>
+                            <span>720p HD</span>
+                            <span>1080p FHD</span>
+                            <span>4K UHD</span>
                         </div>
                     </div>
 
@@ -291,74 +303,76 @@
                             <label for="fps-slider-a" class="font-bold text-slate-200">Bildfrekvens / FPS (Skärm A)</label>
                             <span id="fps-label-a" class="font-mono font-bold text-screenA-400">24 FPS (Bio / Film)</span>
                         </div>
-                        <input id="fps-slider-a" type="range" min="5" max="120" step="1" value="24" class="w-full slider-cyan my-1">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <input id="fps-slider-a" type="range" min="0" max="6" step="1" value="2" class="w-full slider-cyan my-1">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
                             <span>5</span>
-                            <span>12 (Anim)</span>
-                            <span>24 (Bio)</span>
-                            <span>30 (TV)</span>
-                            <span>60 (Spel)</span>
+                            <span>12</span>
+                            <span>24</span>
+                            <span>30</span>
+                            <span>50</span>
+                            <span>60</span>
                             <span>120</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- SKÄRM B (AMBER / REFERENS) -->
-            <div class="bg-studio-900 rounded-2xl border-2 border-screenB-500/40 shadow-xl overflow-hidden flex flex-col">
+            <!-- SKÄRM B (AMBER #f59e0b) -->
+            <div class="bg-cardBg rounded-2xl border-2 border-screenB-500/50 shadow-xl overflow-hidden flex flex-col">
                 <!-- Topplist Skärm B -->
-                <div class="px-4 py-3.5 bg-gradient-to-r from-screenB-500/15 to-studio-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-screenB-500/15 to-cardBg border-b border-slate-700/80 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-screenB-400 shadow-[0_0_8px_#fbbf24]"></span>
+                        <span class="w-3 h-3 rounded-full bg-screenB-500 shadow-[0_0_8px_#f59e0b]"></span>
                         <div>
-                            <h2 class="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                            <h2 class="font-extrabold text-white text-sm sm:text-base flex items-center gap-2 flex-wrap">
                                 Skärm B (Referens)
                                 <span id="badge-b-summary" class="px-2 py-0.5 rounded bg-screenB-500/20 text-screenB-400 font-mono text-xs">1080p @ 60 FPS</span>
                             </h2>
-                            <p id="meta-b-pixels" class="text-[11px] text-slate-400 font-mono">1920 × 1080 px • 2.07 Megapixlar (MP)</p>
+                            <p id="meta-b-pixels" class="text-[11px] text-slate-300 font-mono">1920 × 1080 px (16:9) • 2.07 Megapixlar</p>
                         </div>
                     </div>
-                    <!-- Visuell bildrute-puls -->
+                    <!-- Bildpuls & Automatisk slutartid -->
                     <div class="flex flex-col items-end">
-                        <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                        <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-300">
                             <span>Bildpuls:</span>
                             <span id="pulse-b" class="w-2.5 h-2.5 rounded-full bg-slate-700 transition-colors duration-75"></span>
                         </div>
-                        <span id="actual-fps-b" class="text-[11px] font-mono text-screenB-400">60.0 FPS</span>
+                        <span id="shutter-hud-b" class="text-[11px] font-mono text-purple-300">Slutare: 1/120s</span>
                     </div>
                 </div>
 
                 <!-- Canvas-fönster Skärm B -->
-                <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none group">
+                <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none">
                     <canvas id="canvas-b" class="w-full h-full block crisp-canvas"></canvas>
 
-                    <!-- HUD överlagring i hörnet -->
-                    <div class="absolute top-2.5 left-2.5 bg-studio-950/80 backdrop-blur-sm border border-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-300 pointer-events-none flex items-center gap-2">
+                    <!-- HUD överlagring -->
+                    <div class="absolute top-2.5 left-2.5 bg-slate-950/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-200 pointer-events-none flex items-center gap-2 flex-wrap">
                         <span class="text-screenB-400 font-bold" id="hud-b-res">1080p</span>
                         <span class="text-slate-600">|</span>
                         <span id="hud-b-fps">60 FPS (16.7 ms/ruta)</span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-rose-300" id="hud-b-codec">H.264 4:2:0</span>
                     </div>
 
                     <!-- Tidslinje-stapel längst ner -->
-                    <div id="timeline-b" class="absolute bottom-0 left-0 right-0 h-1.5 bg-studio-950/90 flex gap-0.5 px-1 py-0.5"></div>
+                    <div id="timeline-b" class="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-950/90 flex gap-0.5 px-1 py-0.5"></div>
                 </div>
 
                 <!-- Reglage för Skärm B -->
-                <div class="p-4 sm:p-5 bg-studio-850/70 border-t border-slate-800 space-y-4">
+                <div class="p-4 sm:p-5 bg-slate-900/60 border-t border-slate-700/80 space-y-4">
                     <!-- Upplösning Skärm B -->
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1">
                             <label for="res-slider-b" class="font-bold text-slate-200">Upplösning (Skärm B)</label>
                             <span id="res-label-b" class="font-mono font-bold text-screenB-400">1080p Full HD (1920×1080)</span>
                         </div>
-                        <input id="res-slider-b" type="range" min="0" max="5" step="1" value="4" class="w-full slider-amber my-1">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <input id="res-slider-b" type="range" min="0" max="4" step="1" value="3" class="w-full slider-amber my-1">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
                             <span>144p</span>
                             <span>360p</span>
-                            <span>480p</span>
-                            <span>720p</span>
-                            <span>1080p</span>
-                            <span>4K</span>
+                            <span>720p HD</span>
+                            <span>1080p FHD</span>
+                            <span>4K UHD</span>
                         </div>
                     </div>
 
@@ -366,15 +380,16 @@
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1">
                             <label for="fps-slider-b" class="font-bold text-slate-200">Bildfrekvens / FPS (Skärm B)</label>
-                            <span id="fps-label-b" class="font-mono font-bold text-screenB-400">60 FPS (Sport / Spel)</span>
+                            <span id="fps-label-b" class="font-mono font-bold text-screenB-400">60 FPS (Sport / Gaming)</span>
                         </div>
-                        <input id="fps-slider-b" type="range" min="5" max="120" step="1" value="60" class="w-full slider-amber my-1">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <input id="fps-slider-b" type="range" min="0" max="6" step="1" value="5" class="w-full slider-amber my-1">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
                             <span>5</span>
-                            <span>12 (Anim)</span>
-                            <span>24 (Bio)</span>
-                            <span>30 (TV)</span>
-                            <span>60 (Spel)</span>
+                            <span>12</span>
+                            <span>24</span>
+                            <span>30</span>
+                            <span>50</span>
+                            <span>60</span>
                             <span>120</span>
                         </div>
                     </div>
@@ -383,266 +398,493 @@
 
         </section>
 
-        <!-- PEDAGOGISK LIVE-DATA, BANDBREDDSKALKYLATOR & SKALJÄMFÖRELSE -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Vänster (7 kolumner): Bandbredds- & Datakalkylator -->
-            <div class="lg:col-span-7 bg-studio-900 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                            <span>📊</span> Live-data & Bandbreddskalkylator
-                        </h3>
-                        <p class="text-xs text-slate-400">Så mycket data måste datorn och internetuppkopplingen hantera i realtid.</p>
-                    </div>
+        <!-- 3. FÖRDJUPAD LIVE-DATA & BANDWIDTH-ANALYS -->
+        <section class="bg-cardBg rounded-2xl border border-slate-700/80 p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/80 pb-4">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>📊</span> Live-data & Bandbreddsanalys (Dina inställningar just nu)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Se hur upplösning, FPS och komprimering påverkar datamängd, slutartid och filstorlek vid export.
+                    </p>
                 </div>
+                <span id="stat-ratio-badge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-slate-200">
+                    Skärm B kräver 5.6× mer pixeldata än Skärm A
+                </span>
+            </div>
 
-                <!-- Jämförelsetabell för live-mätvärden -->
-                <div class="overflow-x-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Jämförelsetabell (8 kolumner) -->
+                <div class="lg:col-span-8 overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                                <th class="py-2.5 pr-3">Mätvärde</th>
+                            <tr class="border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 pr-3">Tekniskt mätvärde</th>
                                 <th class="py-2.5 px-3 text-screenA-400 font-bold">Skärm A</th>
                                 <th class="py-2.5 pl-3 text-screenB-400 font-bold">Skärm B</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-800/70 font-mono">
+                        <tbody class="divide-y divide-slate-700/60 font-mono">
                             <tr>
-                                <td class="py-3 pr-3 font-sans font-semibold text-slate-300">Pixlar per bildruta</td>
-                                <td id="stat-px-frame-a" class="py-3 px-3 text-white">409 920 px</td>
-                                <td id="stat-px-frame-b" class="py-3 pl-3 text-white">2 073 600 px</td>
+                                <td class="py-2.5 pr-3 font-sans font-semibold text-slate-200">Pixlar per bildruta (16:9)</td>
+                                <td id="stat-px-frame-a" class="py-2.5 px-3 text-white">921 600 px</td>
+                                <td id="stat-px-frame-b" class="py-2.5 pl-3 text-white">2 073 600 px</td>
                             </tr>
                             <tr>
-                                <td class="py-3 pr-3 font-sans font-semibold text-slate-300">Pixelrate (Pixlar / sekund)</td>
-                                <td id="stat-px-sec-a" class="py-3 px-3 text-screenA-400 font-bold">9.84 Mpx/s</td>
-                                <td id="stat-px-sec-b" class="py-3 pl-3 text-screenB-400 font-bold">124.42 Mpx/s</td>
+                                <td class="py-2.5 pr-3 font-sans font-semibold text-slate-200">Pixelrate (Pixlar / sekund)</td>
+                                <td id="stat-px-sec-a" class="py-2.5 px-3 text-screenA-400 font-bold">22.12 Mpx/s</td>
+                                <td id="stat-px-sec-b" class="py-2.5 pl-3 text-screenB-400 font-bold">124.42 Mpx/s</td>
                             </tr>
                             <tr>
-                                <td class="py-3 pr-3 font-sans font-semibold text-slate-300">Okomprimerad råvideo (Bitrate)</td>
-                                <td id="stat-raw-a" class="py-3 px-3 text-slate-300">236 Mbps</td>
-                                <td id="stat-raw-b" class="py-3 pl-3 text-slate-300">2 986 Mbps (3.0 Gbps)</td>
+                                <td class="py-2.5 pr-3 font-sans font-semibold text-slate-200">Rek. slutartid (180°-regeln)</td>
+                                <td id="stat-shutter-a" class="py-2.5 px-3 text-purple-300">1/48 sek (≈ 1/50s)</td>
+                                <td id="stat-shutter-b" class="py-2.5 pl-3 text-purple-300">1/120 sek (≈ 1/125s)</td>
                             </tr>
                             <tr>
-                                <td class="py-3 pr-3 font-sans font-semibold text-slate-300">Strömningsbitrate (H.264 / HEVC)</td>
-                                <td id="stat-comp-a" class="py-3 px-3 text-emerald-400 font-bold">~2.5 Mbps</td>
-                                <td id="stat-comp-b" class="py-3 pl-3 text-emerald-400 font-bold">~12.0 Mbps</td>
+                                <td class="py-2.5 pr-3 font-sans font-semibold text-slate-200">Bitrate med vald codec</td>
+                                <td id="stat-comp-a" class="py-2.5 px-3 text-emerald-400 font-bold">4.2 Mbps</td>
+                                <td id="stat-comp-b" class="py-2.5 pl-3 text-emerald-400 font-bold">16.2 Mbps</td>
                             </tr>
                             <tr>
-                                <td class="py-3 pr-3 font-sans font-semibold text-slate-300">Filstorlek (1 minut komprimerad video)</td>
-                                <td id="stat-size-a" class="py-3 px-3 text-white font-bold">18.8 MB</td>
-                                <td id="stat-size-b" class="py-3 pl-3 text-white font-bold">90.0 MB</td>
+                                <td class="py-2.5 pr-3 font-sans font-semibold text-slate-200">Filstorlek (1 minut färdig video)</td>
+                                <td id="stat-size-a" class="py-2.5 px-3 text-white font-bold">31.5 MB</td>
+                                <td id="stat-size-b" class="py-2.5 pl-3 text-white font-bold">121.5 MB</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Visuell datastapel -->
-                <div class="bg-studio-950 rounded-xl p-4 border border-slate-800 space-y-3">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="font-semibold text-slate-300">Relativ datamängd (Pixelrate jämfört med 4K @ 120 FPS)</span>
-                        <span id="stat-ratio-badge" class="font-mono text-slate-400">Skärm B kräver 12.6× mer data än Skärm A</span>
-                    </div>
-                    <div class="space-y-2">
+                <!-- Visuell datastapel + Pedagogisk förklaring (4 kolumner) -->
+                <div class="lg:col-span-4 bg-cardDark rounded-xl p-4 border border-slate-800 space-y-4">
+                    <div class="space-y-2.5">
+                        <span class="text-xs font-bold text-slate-200 block">Relativ belastning på dator & nätverk:</span>
                         <div>
-                            <div class="flex justify-between text-[11px] font-mono text-screenA-400 mb-0.5">
+                            <div class="flex justify-between text-[11px] font-mono text-screenA-400 mb-1">
                                 <span>Skärm A</span>
-                                <span id="bar-label-a">1.0%</span>
+                                <span id="bar-label-a">2.2%</span>
                             </div>
-                            <div class="w-full h-2 bg-studio-800 rounded-full overflow-hidden">
-                                <div id="bar-fill-a" class="h-full bg-screenA-400 transition-all duration-200" style="width: 2%;"></div>
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="bar-fill-a" class="h-full bg-screenA-500 transition-all duration-200" style="width: 4%;"></div>
                             </div>
                         </div>
                         <div>
-                            <div class="flex justify-between text-[11px] font-mono text-screenB-400 mb-0.5">
+                            <div class="flex justify-between text-[11px] font-mono text-screenB-400 mb-1">
                                 <span>Skärm B</span>
                                 <span id="bar-label-b">12.5%</span>
                             </div>
-                            <div class="w-full h-2 bg-studio-800 rounded-full overflow-hidden">
-                                <div id="bar-fill-b" class="h-full bg-screenB-400 transition-all duration-200" style="width: 12.5%;"></div>
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="bar-fill-b" class="h-full bg-screenB-500 transition-all duration-200" style="width: 15%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800 text-xs text-slate-300 leading-relaxed">
+                        <strong class="text-white">Varför blir action "blockig" vid låg bitrate?</strong><br>
+                        Komprimering (H.264/H.265) sparar bara det som <em>ändras</em> mellan bildrutorna. När konfetti eller racerbil rör sig snabbt över hela bilden räcker inte bitraten till – då slår kodaren ihop pixlar till fula kvadrater (<em>macroblocking</em>).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INTERAKTIVA TEKNISKA MINI-VERKTYG (FLIKAR FÖR MEDIEPRODUKTION) -->
+        <section class="bg-cardBg rounded-2xl border border-slate-700/80 shadow-xl overflow-hidden">
+            <!-- Flik-meny -->
+            <div class="bg-cardDark border-b border-slate-700/80 px-4 sm:px-6 pt-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-screenA-400">Fördjupning & Verktyg</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Medieproducentens Verktygslåda</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Klicka på en flik för att utforska tekniken bakom kameran</span>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5" role="tablist">
+                    <button data-tab="slowmo" class="tech-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-cardBg text-screenA-400 border-t border-x border-slate-700/80 transition">
+                        1. FPS & Slowmotion-kalkylator
+                    </button>
+                    <button data-tab="shutter" class="tech-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900/60 text-slate-400 hover:text-white border-t border-x border-transparent transition">
+                        2. 180-gradersregeln & Slutartid
+                    </button>
+                    <button data-tab="codecs" class="tech-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900/60 text-slate-400 hover:text-white border-t border-x border-transparent transition">
+                        3. Codecs, Chroma (4:2:0) & Exportguide
+                    </button>
+                    <button data-tab="scale4k" class="tech-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900/60 text-slate-400 hover:text-white border-t border-x border-transparent transition">
+                        4. Skalenlig 4K-box & Progressive (p)
+                    </button>
+                </div>
+            </div>
+
+            <!-- FLIK 1: FPS & SLOWMOTION-KALKYLATOR -->
+            <div id="tab-slowmo" class="tech-tab-panel p-5 sm:p-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Vänster: Interaktiv kalkylator -->
+                    <div class="lg:col-span-7 bg-cardDark rounded-xl p-5 border border-slate-800 space-y-5">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <span>⏱️</span> Interaktiv Slowmotion-kalkylator (Premiere / DaVinci)
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Räkna ut hur långsamt klippet blir i redigeringen när du filmar med hög bildfrekvens.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Inspelnings-FPS -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-2">1. Kamerans inspelnings-FPS:</label>
+                                <div class="grid grid-cols-3 gap-1.5" id="slowmo-rec-group">
+                                    <button data-rec="24" class="slowmo-rec-btn py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">24 fps</button>
+                                    <button data-rec="30" class="slowmo-rec-btn py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">30 fps</button>
+                                    <button data-rec="60" class="slowmo-rec-btn py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">60 fps</button>
+                                    <button data-rec="120" class="slowmo-rec-btn py-2 rounded-lg text-xs font-mono font-bold bg-screenA-500 text-slate-950 border border-screenA-400">120 fps</button>
+                                    <button data-rec="240" class="slowmo-rec-btn py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">240 fps</button>
+                                </div>
+                            </div>
+
+                            <!-- Tidslinje-FPS -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-2">2. Tidslinjens uppspelnings-FPS:</label>
+                                <div class="grid grid-cols-2 gap-2" id="slowmo-tl-group">
+                                    <button data-tl="24" class="slowmo-tl-btn py-2.5 rounded-lg text-xs font-mono font-bold bg-screenB-500 text-slate-950 border border-screenB-400">24 fps (Bio)</button>
+                                    <button data-tl="30" class="slowmo-tl-btn py-2.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">30 fps (Webb)</button>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-2">
+                                    I Premiere/Resolve: <em>Modify → Interpret Footage</em>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Resultat-kort -->
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div class="bg-slate-900 rounded-xl p-3 border border-slate-700/80 text-center">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Hastighet i tidslinje</span>
+                                <span id="slowmo-speed-pct" class="text-lg sm:text-xl font-extrabold font-mono text-screenA-400">20%</span>
+                            </div>
+                            <div class="bg-slate-900 rounded-xl p-3 border border-slate-700/80 text-center">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Slowmotion-faktor</span>
+                                <span id="slowmo-factor" class="text-lg sm:text-xl font-extrabold font-mono text-screenB-400">5.0× långsammare</span>
+                            </div>
+                            <div class="bg-slate-900 rounded-xl p-3 border border-slate-700/80 text-center">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">5 sek inspelning blir</span>
+                                <span id="slowmo-duration" class="text-lg sm:text-xl font-extrabold font-mono text-emerald-400">25.0 sek</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Höger: Pedagogisk text för medieelever -->
+                    <div class="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <h4 class="font-extrabold text-white text-base">Varför används olika FPS i produktion?</h4>
+                        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/70">
+                            <strong class="text-screenA-400">24 FPS (Biostandard):</strong> Används i spelfilm och dramaserier. Ger ett naturligt rörelseflöde som vi förknippar med "riktig film".
+                        </div>
+                        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/70">
+                            <strong class="text-screenB-400">50 / 60 FPS (Sport, Gaming & Nyheter):</strong> I Europa har vi 50 Hz elnät (PAL), därför sänder SVT och TV4 i 50 FPS. Gaming och YouTube kör ofta 60 FPS för att snabba rörelser aldrig ska hacka.
+                        </div>
+                        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/70">
+                            <strong class="text-emerald-400">120 / 240 FPS (Slowmotion):</strong> Hemligheten bakom silkeslen slowmotion! Om du saktar ner ett vanligt 24 FPS-klipp till 20% hastighet får du bara 4,8 bilder per sekund (superhackigt). Filmar du i <strong>120 FPS</strong> har du tillräckligt många bilder för att fylla ut en 24 FPS-tidslinje utan hack.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIK 2: 180-GRADERSREGELN & SLUTARTID -->
+            <div id="tab-shutter" class="tech-tab-panel hidden p-5 sm:p-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Visuell roterande slutare (SVG) -->
+                    <div class="lg:col-span-5 bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col items-center text-center space-y-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Så funkar en roterande slutare (180°)</span>
+                        <svg viewBox="0 0 220 220" class="w-44 h-44">
+                            <!-- Bakgrundscirkel (360 grader) -->
+                            <circle cx="110" cy="110" r="90" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                            <!-- Öppen halva (180 grader = ljus släpps in på sensorn) -->
+                            <path d="M 110 110 L 110 20 A 90 90 0 0 1 110 200 Z" fill="rgba(168, 85, 247, 0.35)" stroke="#a855f7" stroke-width="2.5" />
+                            <!-- Stängd halva (mörk) -->
+                            <path d="M 110 110 L 110 200 A 90 90 0 0 1 110 20 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+                            <circle cx="110" cy="110" r="8" fill="#f8fafc" />
+                            <text x="155" y="105" fill="#e9d5ff" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">180° ÖPPEN</text>
+                            <text x="155" y="120" fill="#c084fc" font-family="Inter" font-size="9" text-anchor="middle">(Exponerar)</text>
+                            <text x="65" y="105" fill="#64748b" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">180° STÄNGD</text>
+                            <text x="65" y="120" fill="#475569" font-family="Inter" font-size="9" text-anchor="middle">(Byter ruta)</text>
+                        </svg>
+                        <div class="bg-slate-900 px-3.5 py-2 rounded-lg border border-slate-800 font-mono text-xs text-purple-300">
+                            Formel: <strong>Slutartid = 1 / (2 × FPS)</strong>
+                        </div>
+                    </div>
+
+                    <!-- Praktisk kameraguide -->
+                    <div class="lg:col-span-7 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Vad är 180-gradersregeln och varför är den viktig?</h3>
+                        <p>
+                            I gamla analoga filmkameror snurrade en halvcirkelformad metallskiva (180° av en 360°-cirkel) framför filmremsan. Det betydde att varje bildruta exponerades under <strong>halva</strong> tiden mellan två bildrutor, och var mörk under andra halvan.
+                        </p>
+                        <p>
+                            Detta skapar exakt den mängd <strong>rörelseoskärpa (motion blur)</strong> som det mänskliga ögat upplever som naturlig! Om slutartiden är för snabb (t.ex. 1/1000s i starkt solljus) blir varje ruta knivskarp och filmen ser hackig och "stroboskopisk" ut (som stridsscenerna i <em>Saving Private Ryan</em>).
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 font-mono text-xs">
+                            <div class="bg-cardDark p-3 rounded-xl border border-slate-800">
+                                <span class="text-screenA-400 font-bold block">Filmar du i 24 FPS?</span>
+                                <span class="text-white text-sm font-bold">Slutartid: 1/50 sek</span>
+                                <span class="text-slate-400 font-sans text-[11px] block mt-1">Använd ND-filter utomhus!</span>
+                            </div>
+                            <div class="bg-cardDark p-3 rounded-xl border border-slate-800">
+                                <span class="text-screenB-400 font-bold block">Filmar du i 50/60 FPS?</span>
+                                <span class="text-white text-sm font-bold">Slutartid: 1/100–1/125s</span>
+                                <span class="text-slate-400 font-sans text-[11px] block mt-1">Perfekt för sport & vlogg.</span>
+                            </div>
+                            <div class="bg-cardDark p-3 rounded-xl border border-slate-800">
+                                <span class="text-emerald-400 font-bold block">Filmar du i 120 FPS?</span>
+                                <span class="text-white text-sm font-bold">Slutartid: 1/250 sek</span>
+                                <span class="text-slate-400 font-sans text-[11px] block mt-1">Kräver mycket ljus.</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Höger (5 kolumner): Skalenlig storleksjämförelse av bildrutor (4K som bas) -->
-            <div class="lg:col-span-5 bg-studio-900 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
-                <div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                        <span>📐</span> Hur många pixlar ryms i en 4K-ruta?
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        Ytan visar bildrutans faktiska pixelstorlek i skala mot 4K UHD (3840×2160).
-                    </p>
-                </div>
-
-                <!-- Skalenlig 16:9-box -->
-                <div class="relative w-full aspect-video bg-studio-950 border-2 border-dashed border-slate-700 rounded-xl overflow-hidden studio-grid-bg">
-                    <!-- 4K referensetikett -->
-                    <span class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-500">4K UHD (3840×2160 • 8.3 MP)</span>
-                    
-                    <!-- 1080p & 720p hjälplinjer -->
-                    <div class="absolute bottom-0 left-0 border-t border-r border-slate-700/70 pointer-events-none" style="width: 50%; height: 50%;">
-                        <span class="text-[9px] font-mono text-slate-500 px-1">1080p (¼ av 4K)</span>
-                    </div>
-                    <div class="absolute bottom-0 left-0 border-t border-r border-slate-800 pointer-events-none" style="width: 33.33%; height: 33.33%;">
-                        <span class="text-[9px] font-mono text-slate-600 px-1">720p</span>
-                    </div>
-
-                    <!-- Skärm B rektangel -->
-                    <div id="scale-box-b" class="absolute bottom-0 left-0 bg-screenB-500/20 border-2 border-screenB-400 transition-all duration-200 flex items-start justify-end p-1">
-                        <span id="scale-text-b" class="text-[10px] font-mono font-bold text-screenB-400 bg-studio-950/80 px-1 rounded">B: 1080p</span>
+            <!-- FLIK 3: CODECS, CHROMA SUBSAMPLING (4:2:0 vs 4:2:2) & EXPORTGUIDE -->
+            <div id="tab-codecs" class="tech-tab-panel hidden p-5 sm:p-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Vänster: Chroma Subsampling & Codecs -->
+                    <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Så krymper en Codec videofilen (utan att vi märker det)</h3>
+                        <p>
+                            Okomprimerad 4K-video tar över <strong>12 Gigabit per sekund</strong> – det skulle fylla ett 128 GB SD-kort på drygt en minut! Därför använder kameror en <strong>Codec</strong> (<em>Coder-Decoder</em>) som komprimerar bilden på två smarta sätt:
+                        </p>
+                        <div class="bg-cardDark p-4 rounded-xl border border-slate-800 space-y-2">
+                            <h4 class="font-bold text-screenA-400">1. Inter-frame komprimering (GOP / Nyckelbilder)</h4>
+                            <p class="text-xs text-slate-300">
+                                Istället för att spara 60 hela fotografier varje sekund sparar <strong>H.264</strong> och <strong>H.265 (HEVC)</strong> en hel bild (<em>I-frame</em>) ibland, och sparar sedan bara <em>förändringarna</em> (t.ex. "bilen flyttade sig 5 pixlar åt höger").
+                            </p>
+                        </div>
+                        <div class="bg-cardDark p-4 rounded-xl border border-slate-800 space-y-2">
+                            <h4 class="font-bold text-screenB-400">2. Chroma Subsampling (4:2:0 vs 4:2:2)</h4>
+                            <p class="text-xs text-slate-300">
+                                Människans öga är mycket känsligare för <strong>ljusstyrka (Luma)</strong> än för <strong>färg (Chroma)</strong>. I webbvideo (<strong>4:2:0</strong>) behålls skärpan i ljusstyrkan för alla pixlar, men 4 pixlar får dela på samma färginformation. Ska du göra <em>Greenscreen (Chroma Key)</em> eller tung färgkorrigering (Color Grading) vill du filma i <strong>4:2:2</strong> eller <strong>Apple ProRes</strong>.
+                            </p>
+                        </div>
                     </div>
 
-                    <!-- Skärm A rektangel -->
-                    <div id="scale-box-a" class="absolute bottom-0 left-0 bg-screenA-500/30 border-2 border-screenA-400 transition-all duration-200 flex items-end justify-start p-1">
-                        <span id="scale-text-a" class="text-[10px] font-mono font-bold text-screenA-400 bg-studio-950/80 px-1 rounded">A: 480p</span>
+                    <!-- Höger: Exportguide för medieelever -->
+                    <div class="bg-cardDark rounded-xl p-5 border border-slate-800 space-y-3">
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <span>🚀</span> Export-lathund för Medieproduktion
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400 uppercase text-[10px]">
+                                        <th class="py-2 pr-2">Plattform / Syfte</th>
+                                        <th class="py-2 px-2">Upplösning & Format</th>
+                                        <th class="py-2 px-2">Codec</th>
+                                        <th class="py-2 pl-2">Bitrate (VBR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 font-mono text-[11px]">
+                                    <tr>
+                                        <td class="py-2.5 pr-2 font-sans font-bold text-white">YouTube (1080p)</td>
+                                        <td class="py-2.5 px-2 text-slate-300">1920×1080 (16:9)</td>
+                                        <td class="py-2.5 px-2 text-screenA-400">H.264 (.mp4)</td>
+                                        <td class="py-2.5 pl-2 text-emerald-400">10–15 Mbps</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 pr-2 font-sans font-bold text-white">YouTube (4K)</td>
+                                        <td class="py-2.5 px-2 text-slate-300">3840×2160 (16:9)</td>
+                                        <td class="py-2.5 px-2 text-screenA-400">H.264 / H.265</td>
+                                        <td class="py-2.5 pl-2 text-emerald-400">35–45 Mbps</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 pr-2 font-sans font-bold text-white">TikTok / Reels</td>
+                                        <td class="py-2.5 px-2 text-slate-300">1080×1920 (9:16)</td>
+                                        <td class="py-2.5 px-2 text-screenA-400">H.264 (.mp4)</td>
+                                        <td class="py-2.5 pl-2 text-emerald-400">8–12 Mbps</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 pr-2 font-sans font-bold text-white">Arkiv / Master</td>
+                                        <td class="py-2.5 px-2 text-slate-300">Original (4:2:2)</td>
+                                        <td class="py-2.5 px-2 text-screenB-400">ProRes 422 (.mov)</td>
+                                        <td class="py-2.5 pl-2 text-amber-300">150–500 Mbps</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-slate-400 pt-1">
+                            <strong>Tips:</strong> Välj alltid <em>VBR, 2-pass</em> (Variable Bitrate) vid slutexport – då lägger datorn mer data på scener med mycket rörelse och sparar plats under lugna pratscener.
+                        </p>
                     </div>
-                </div>
-
-                <div class="bg-studio-850 rounded-xl p-3.5 border border-slate-800 text-xs text-slate-300 leading-relaxed">
-                    <strong class="text-white">Visste du att?</strong> En <strong>4K-bildruta</strong> innehåller exakt <strong>4 gånger</strong> så många pixlar som Full HD (1080p) och <strong>9 gånger</strong> så många pixlar som HD (720p).
                 </div>
             </div>
 
+            <!-- FLIK 4: SKALENLIG 4K-BOX, ASPECT RATIO & PROGRESSIVE (p) -->
+            <div id="tab-scale4k" class="tech-tab-panel hidden p-5 sm:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Vänster: Skalenlig 4K-box (6 kolumner) -->
+                    <div class="lg:col-span-6 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-white">Skalenlig pixeljämförelse (16:9 Widescreen)</span>
+                            <span class="font-mono text-slate-400">Bas: 4K UHD (3840×2160)</span>
+                        </div>
+                        <div class="relative w-full aspect-video bg-cardDark border-2 border-dashed border-slate-600 rounded-xl overflow-hidden studio-grid-bg">
+                            <span class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-400">4K UHD (3840×2160 • 8.3 MP)</span>
+                            
+                            <!-- Hjälplinje 1080p -->
+                            <div class="absolute bottom-0 left-0 border-t border-r border-slate-600/80 pointer-events-none" style="width: 50%; height: 50%;">
+                                <span class="text-[10px] font-mono text-slate-400 px-1.5">1080p (¼ yta)</span>
+                            </div>
+                            <!-- Hjälplinje 720p -->
+                            <div class="absolute bottom-0 left-0 border-t border-r border-slate-700 pointer-events-none" style="width: 33.33%; height: 33.33%;">
+                                <span class="text-[9px] font-mono text-slate-500 px-1">720p</span>
+                            </div>
+
+                            <!-- Skärm B box -->
+                            <div id="scale-box-b" class="absolute bottom-0 left-0 bg-screenB-500/20 border-2 border-screenB-400 transition-all duration-200 flex items-start justify-end p-1">
+                                <span id="scale-text-b" class="text-[10px] font-mono font-bold text-screenB-400 bg-slate-950/85 px-1.5 py-0.5 rounded">B: 1080p</span>
+                            </div>
+
+                            <!-- Skärm A box -->
+                            <div id="scale-box-a" class="absolute bottom-0 left-0 bg-screenA-500/30 border-2 border-screenA-400 transition-all duration-200 flex items-end justify-start p-1">
+                                <span id="scale-text-a" class="text-[10px] font-mono font-bold text-screenA-400 bg-slate-950/85 px-1.5 py-0.5 rounded">A: 720p</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Höger: Förklaring av 4K-reframing, PPI och Progressive (p) vs Interlaced (i) -->
+                    <div class="lg:col-span-6 space-y-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <div class="bg-cardDark p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-white mb-1">1. Varför filma i 4K om slutprodukten ska bli 1080p?</h4>
+                            <p class="text-xs text-slate-300">
+                                Eftersom en 4K-bildruta är <strong>4 gånger större</strong> än 1080p kan du i redigeringen zooma in upp till <strong>200%</strong>, beskära om bilden (<em>reframing</em>) eller skapa en stående 9:16-video för TikTok ur en liggande 16:9-inspelning – helt utan att bilden blir suddig!
+                            </p>
+                        </div>
+
+                        <div class="bg-cardDark p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-white mb-1">2. Vad betyder "p" i 1080p? (Progressive vs Interlaced)</h4>
+                            <p class="text-xs text-slate-300">
+                                <strong>p = Progressive scan:</strong> Hela bildrutan ritas ut på en gång uppifrån och ner – vilket ger knivskarp bild för datorer, mobiler och modern TV.<br>
+                                <strong>i = Interlaced scan (t.ex. 1080i):</strong> Äldre TV-teknik som sparade bandbredd genom att rita varannan linje (udda linjer i första rutan, jämna linjer i nästa), vilket kunde ge "kam-effekt" vid snabba rörelser.
+                            </p>
+                        </div>
+
+                        <div class="bg-cardDark p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-white mb-1">3. Bildformat (Aspect Ratio) & Pixeltäthet (PPI)</h4>
+                            <p class="text-xs text-slate-300">
+                                Alla upplösningar ovan använder bredbildsformatet <strong>16:9</strong> (förhållandet mellan bredd och höjd). På en liten mobilskärm sitter pixlarna extremt tätt (hög <strong>PPI</strong> – <em>Pixels Per Inch</em>), vilket gör att ögat inte kan urskilja enskilda pixlar ens på nära håll.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <!-- PEDAGOGISK FÖRKLARING (3 KUNSKAPSKORT) -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Kort 1: Upplösning -->
-            <div class="bg-studio-900 rounded-2xl border border-slate-800 p-6 space-y-3 shadow-lg">
-                <div class="w-10 h-10 rounded-xl bg-screenA-500/15 border border-screenA-500/30 flex items-center justify-center text-screenA-400 font-bold text-lg">
-                    1
-                </div>
-                <h3 class="text-lg font-extrabold text-white">Vad är videoupplösning?</h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Upplösning anger hur många enskilda ljuspunkter (pixlar) varje stillbild består av, t.ex. <strong>1920 × 1080</strong> (cirka 2,1 miljoner pixlar).
-                </p>
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                    <strong class="text-slate-200">När märks skillnaden?</strong> Ju större skärm du tittar på och ju närmare du sitter, desto viktigare blir hög upplösning. På en liten mobilskärm ser 720p och 4K nästan likadana ut, men på en 65-tums TV syns skillnaden direkt.
-                </p>
-            </div>
-
-            <!-- Kort 2: Framerate (FPS) -->
-            <div class="bg-studio-900 rounded-2xl border border-slate-800 p-6 space-y-3 shadow-lg">
-                <div class="w-10 h-10 rounded-xl bg-screenB-500/15 border border-screenB-500/30 flex items-center justify-center text-screenB-400 font-bold text-lg">
-                    2
-                </div>
-                <h3 class="text-lg font-extrabold text-white">Vad är Framerate (FPS)?</h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    <strong>FPS</strong> (<em>Frames Per Second</em>) betyder bildrutor per sekund. Video är egentligen ett blädderblock av stillbilder som visas i snabb följd.
-                </p>
-                <ul class="text-xs sm:text-sm text-slate-400 space-y-1.5 leading-relaxed">
-                    <li>• <strong class="text-slate-200">24 FPS (Bio):</strong> Ger en drömsk "filmkänsla", men kräver <em>rörelseoskärpa</em> från kamerans slutare för att inte hacka.</li>
-                    <li>• <strong class="text-slate-200">60–120 FPS (Spel & Sport):</strong> Ger blixtsnabb respons och knivskarp rörelse utan hack.</li>
-                </ul>
-            </div>
-
-            <!-- Kort 3: Sambandet -->
-            <div class="bg-studio-900 rounded-2xl border border-slate-800 p-6 space-y-3 shadow-lg">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">
-                    3
-                </div>
-                <h3 class="text-lg font-extrabold text-white">Upplösning + FPS = Bitrate</h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Att dubbla bildfrekvensen från 30 till 60 FPS innebär att kameran och grafikkortet måste rita <strong>dubbelt så många bilder varje sekund</strong>.
-                </p>
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                    För att filerna inte ska bli gigantiska använder videokomprimering (som H.264 och AV1) smarta knep: den sparar bara <em>skillnaderna</em> mellan bildruta 1 och bildruta 2 istället för hela bilden varje gång.
-                </p>
-            </div>
-        </section>
-
-        <!-- INTERAKTIVT SNABBQUIZ -->
-        <section class="bg-gradient-to-br from-studio-900 via-studio-900 to-indigo-950/40 rounded-2xl border border-slate-800 p-6 sm:p-8 shadow-xl">
+        <!-- 5. MEDIEPRODUKTIONS-QUIZ (5 PRAKTISKA SCENARIOFRÅGOR) -->
+        <section class="bg-gradient-to-br from-cardBg via-cardBg to-indigo-950/30 rounded-2xl border border-slate-700/80 p-6 sm:p-8 shadow-xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                 <div>
                     <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-screenA-500/15 text-screenA-400 border border-screenA-500/30 mb-1">
-                        Kunskapskontroll
+                        Kunskapstest • Medieproduktion
                     </span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Snabbquiz: Testa vad du lärt dig!</h2>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Testa dina kunskaper (5 praktiska scenarier)</h2>
                 </div>
-                <div class="px-4 py-2 rounded-xl bg-studio-950 border border-slate-800 text-sm font-bold text-slate-300">
-                    Poäng: <span id="quiz-score" class="text-emerald-400 font-mono">0</span> / 4
+                <div class="px-4 py-2 rounded-xl bg-cardDark border border-slate-700 text-sm font-bold text-slate-200">
+                    Poäng: <span id="quiz-score" class="text-emerald-400 font-mono">0</span> / 5
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <!-- Fråga 1 -->
-                <div class="quiz-card bg-studio-850 rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="0">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Fråga 1: Slowmotion -->
+                <div class="quiz-card bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="0">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fråga 1</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-screenA-400">Fråga 1 • FPS & Slowmotion</span>
                         <p class="font-bold text-white mt-1 mb-4 text-sm">
-                            Varför ser en actionfilm på bio i 24 FPS oftast mjuk ut, medan ett datorspel i 24 FPS utan motion blur känns hackigt?
+                            Du ska filma en skateboardåkare som hoppar i trappa och vill göra en silkeslen slowmotion i 20% hastighet på en 24 FPS-tidslinje. Vilken FPS ska du ställa in kameran på?
                         </p>
                     </div>
                     <div class="space-y-2">
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="true">
-                            Filmkamerans slutare skapar naturlig rörelseoskärpa (motion blur) som binder ihop rutorna
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="true">
+                            120 FPS (24 FPS är exakt 20% av 120 FPS = 5× slowmotion)
                         </button>
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="false">
-                            Biografer spelar egentligen upp filmer i 120 FPS
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="false">
+                            30 FPS och sedan dra ut klippet i Premiere Pro
                         </button>
                         <p class="quiz-fb hidden text-xs mt-2 font-semibold"></p>
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
-                <div class="quiz-card bg-studio-850 rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="1">
+                <!-- Fråga 2: 180-gradersregeln -->
+                <div class="quiz-card bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="1">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fråga 2</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400">Fråga 2 • 180-gradersregeln</span>
                         <p class="font-bold text-white mt-1 mb-4 text-sm">
-                            Hur många Full HD-bildrutor (1080p) får plats inuti en enda 4K UHD-bildruta (2160p)?
+                            Ni spelar in en kortfilm i 24 FPS och vill ha naturlig "biokänsla" i rörelserna. Vilken slutartid (shutter speed) ska du välja enligt 180-gradersregeln?
                         </p>
                     </div>
                     <div class="space-y-2">
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="false">
-                            2 stycken (dubbelt så många pixlar)
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="false">
+                            1/500 sek (ju snabbare slutartid, desto mer filmkänsla)
                         </button>
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="true">
-                            4 stycken (dubbel bredd × dubbel höjd = 4× ytan)
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="true">
+                            1/48 sek (eller 1/50 sek på de flesta systemkameror)
                         </button>
                         <p class="quiz-fb hidden text-xs mt-2 font-semibold"></p>
                     </div>
                 </div>
 
-                <!-- Fråga 3 -->
-                <div class="quiz-card bg-studio-850 rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="2">
+                <!-- Fråga 3: Bitrate & Macroblocking -->
+                <div class="quiz-card bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="2">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fråga 3</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Fråga 3 • Komprimering & Bitrate</span>
                         <p class="font-bold text-white mt-1 mb-4 text-sm">
-                            Du vill spela in en sportsekvens i supersnygg slowmotion (halv hastighet) som fortfarande flyter i 60 FPS. Vilken FPS måste du filma i?
+                            Din exporterade 1080p-video ser skarp ut under en intervju, men blir plötsligt ful och "blockig" när det regnar konfetti över publiken. Vad beror det på?
                         </p>
                     </div>
                     <div class="space-y-2">
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="true">
-                            120 FPS (hälften så många per sekund vid uppspelning = 60 FPS)
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="true">
+                            För låg bitrate – codecen hinner inte spara alla snabba förändringar mellan bildrutorna
                         </button>
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="false">
-                            30 FPS och sedan zooma in 4×
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="false">
+                            För att du exporterade i progressive (1080p) istället för interlaced (1080i)
                         </button>
                         <p class="quiz-fb hidden text-xs mt-2 font-semibold"></p>
                     </div>
                 </div>
 
-                <!-- Fråga 4 -->
-                <div class="quiz-card bg-studio-850 rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="3">
+                <!-- Fråga 4: Progressive vs Interlaced -->
+                <div class="quiz-card bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col justify-between" data-q="3">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fråga 4</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Fråga 4 • Bildskanning</span>
                         <p class="font-bold text-white mt-1 mb-4 text-sm">
-                            Vad beskriver enheten "Mbps" (Megabit per sekund) när du strömmar video?
+                            Vad står bokstaven "p" för i videoupplösningen 1080p?
                         </p>
                     </div>
                     <div class="space-y-2">
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="false">
-                            Hur många pixlar skärmen har på bredden
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="true">
+                            Progressive – hela bildrutan ritas ut på en gång (till skillnad från 1080i)
                         </button>
-                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-studio-900 hover:bg-studio-800 text-xs sm:text-sm transition" data-correct="true">
-                            Bitrate – hur mycket videodata som överförs varje sekund
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="false">
+                            Pixels – att bilden består av 1080 pixlar totalt
                         </button>
                         <p class="quiz-fb hidden text-xs mt-2 font-semibold"></p>
                     </div>
+                </div>
+
+                <!-- Fråga 5: 4K Reframing -->
+                <div class="quiz-card bg-cardDark rounded-xl p-5 border border-slate-800 flex flex-col justify-between md:col-span-2 lg:col-span-2" data-q="4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-screenB-400">Fråga 5 • Arbetsflöde i 4K</span>
+                        <p class="font-bold text-white mt-1 mb-4 text-sm">
+                            Du filmar en musikvideo som ska publiceras i 1080p Full HD på YouTube. Varför väljer många filmare ändå att spela in hela materialet i 4K UHD?
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="true">
+                            Du kan zooma in 200% eller beskära till stående 9:16 i redigeringen utan kvalitetsförlust (eftersom 4K har 4× fler pixlar)
+                        </button>
+                        <button class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs transition" data-correct="false">
+                            För att 4K-filer tar mindre plats på minneskortet än 1080p
+                        </button>
+                    </div>
+                    <p class="quiz-fb hidden text-xs mt-2 font-semibold"></p>
                 </div>
             </div>
         </section>
@@ -650,49 +892,85 @@
     </main>
 
     <!-- SIDFOT -->
-    <footer class="border-t border-slate-800/80 bg-studio-900 mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p><strong class="text-slate-300">Videolabbet</strong> — Interaktivt läromedel om videoupplösning, bildfrekvens och bitrate.</p>
-            <p>Simuleras och renderas i realtid i webbläsaren.</p>
+    <footer class="border-t border-slate-800 bg-cardDark mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p><strong class="text-white">Videolabbet 2.0</strong> — Interaktivt läromedel för medieproduktion på gymnasiet.</p>
+            <p>Simulerar upplösning, bildfrekvens, 180°-slutartid och bitratekomprimering i realtid.</p>
         </div>
     </footer>
 
-    <!-- JAVASCRIPT: REALTIMESSIMULERING & INTERAKTIVITET -->
+    <!-- JAVASCRIPT: REALTIMESSIMULERING, KOMPRIMERINGSARTEFAKTER & KALKYLATORER -->
     <script>
         (function() {
-            // --- KONFIGURATION AV UPPLÖSNINGSSTEG ---
-            // Vi använder en realistisk intern render-upplösning i 16:9 så att skillnaderna
-            // mellan 144p, 360p, 480p, 720p, 1080p och 4K blir pedagogiskt knivskarpa i canvasen.
+            // --- KONFIGURATION AV UPPLÖSNINGAR (5 steg: 144p, 360p, 720p HD, 1080p FHD, 4K UHD) ---
             const RESOLUTIONS = [
-                { id: '144p',  name: '144p',          fullName: '144p (256×144)',          w: 256,  h: 144,  renderW: 160,  renderH: 90,  compMbps: 0.4 },
-                { id: '360p',  name: '360p',          fullName: '360p (640×360)',          w: 640,  h: 360,  renderW: 320,  renderH: 180, compMbps: 1.0 },
-                { id: '480p',  name: '480p SD',       fullName: '480p SD (854×480)',       w: 854,  h: 480,  renderW: 480,  renderH: 270, compMbps: 2.5 },
-                { id: '720p',  name: '720p HD',       fullName: '720p HD (1280×720)',      w: 1280, h: 720,  renderW: 720,  renderH: 405, compMbps: 5.0 },
-                { id: '1080p', name: '1080p Full HD', fullName: '1080p Full HD (1920×1080)', w: 1920, h: 1080, renderW: 1080, renderH: 608, compMbps: 10.0 },
-                { id: '4k',    name: '4K UHD',        fullName: '4K UHD (3840×2160)',      w: 3840, h: 2160, renderW: 1600, renderH: 900, compMbps: 35.0 }
+                { id: '144p',  name: '144p',          fullName: '144p (256×144)',          w: 256,  h: 144,  renderW: 160,  renderH: 90,  baseMbps: 0.5 },
+                { id: '360p',  name: '360p',          fullName: '360p (640×360)',          w: 640,  h: 360,  renderW: 320,  renderH: 180, baseMbps: 1.4 },
+                { id: '720p',  name: '720p HD',       fullName: '720p HD (1280×720)',      w: 1280, h: 720,  renderW: 640,  renderH: 360, baseMbps: 5.0 },
+                { id: '1080p', name: '1080p Full HD', fullName: '1080p Full HD (1920×1080)', w: 1920, h: 1080, renderW: 960,  renderH: 540, baseMbps: 12.0 },
+                { id: '4k',    name: '4K UHD',        fullName: '4K UHD (3840×2160)',      w: 3840, h: 2160, renderW: 1600, renderH: 900, baseMbps: 40.0 }
+            ];
+
+            // --- KONFIGURATION AV BILDFREKVENSER (7 steg: 5, 12, 24, 30, 50, 60, 120 FPS) ---
+            const FPS_STEPS = [
+                { fps: 5,   tag: 'Extremt hackigt',    shutterTxt: '1/10s' },
+                { fps: 12,  tag: 'Stop-motion / Anim', shutterTxt: '1/24s (1/25s)' },
+                { fps: 24,  tag: 'Bio / Filmstandard', shutterTxt: '1/48s (1/50s)' },
+                { fps: 30,  tag: 'Webb / NTSC-video',  shutterTxt: '1/60s' },
+                { fps: 50,  tag: 'TV / PAL-standard',  shutterTxt: '1/100s' },
+                { fps: 60,  tag: 'Sport / Gaming',     shutterTxt: '1/120s (1/125s)' },
+                { fps: 120, tag: 'Slowmotion-läge',    shutterTxt: '1/240s (1/250s)' }
+            ];
+
+            // --- KONFIGURATION AV BITRATE / CODEC-KVALITET ---
+            const BITRATE_MODES = [
+                {
+                    label: 'Låg (Blockig)',
+                    hudTag: 'Låg H.264 4:2:0',
+                    multiplier: 0.25, // 25% av rekommenderad bitrate -> ger synlig macroblocking!
+                    blockSize: 16,
+                    colorLevels: 10
+                },
+                {
+                    label: 'Web H.264',
+                    hudTag: 'H.264 4:2:0',
+                    multiplier: 1.0,  // Normal YouTube/TikTok-kvalitet
+                    blockSize: 0,
+                    colorLevels: 0
+                },
+                {
+                    label: 'ProRes (Hög)',
+                    hudTag: 'ProRes 422',
+                    multiplier: 8.5,  // Hög studiobitrate för redigering & färgkorrigering
+                    blockSize: 0,
+                    colorLevels: 0
+                }
             ];
 
             // --- APPLIKATIONENS TILLSTÅND (STATE) ---
             const state = {
                 scene: 'car',          // 'car' | 'pendulum' | 'ticker'
                 isPlaying: true,
-                simTime: 0,            // Ackumulerad simuleringstid i sekunder
-                speed: 1.0,            // Rörelsehastighet (0.2 - 2.5)
-                motionBlur: 0,         // 0 - 100%
-                zoom: 1.0,             // 1.0 - 8.0x
+                simTime: 0,
+                speed: 1.0,
+                motionBlur: 50,        // 0 - 100% (50% = 180-graders slutare som standard!)
+                bitrateMode: 1,        // 0 = Låg, 1 = Normal Web, 2 = ProRes
+                zoom: 1.0,
                 screenA: {
-                    resIndex: 2,       // 480p
-                    fps: 24,
+                    resIndex: 2,       // 720p HD
+                    fpsIndex: 2,       // 24 FPS
                     lastRenderTime: -1,
-                    frameCounter: 0,
-                    pulseTimeout: null
+                    frameCounter: 0
                 },
                 screenB: {
-                    resIndex: 4,       // 1080p
-                    fps: 60,
+                    resIndex: 3,       // 1080p Full HD
+                    fpsIndex: 5,       // 60 FPS
                     lastRenderTime: -1,
-                    frameCounter: 0,
-                    pulseTimeout: null
+                    frameCounter: 0
+                },
+                slowmo: {
+                    recFps: 120,
+                    tlFps: 24
                 }
             };
 
@@ -702,49 +980,32 @@
             const canvasB = document.getElementById('canvas-b');
             const ctxB = canvasB.getContext('2d');
 
-            // Offscreen-buffertar för nedskalad upplösningssimulering
             const bufferA = document.createElement('canvas');
             const bCtxA = bufferA.getContext('2d');
             const bufferB = document.createElement('canvas');
             const bCtxB = bufferB.getContext('2d');
 
-            // Kontroller
-            const speedSlider = document.getElementById('speed-slider');
-            const speedValue = document.getElementById('speed-value');
-            const blurSlider = document.getElementById('blur-slider');
-            const blurValue = document.getElementById('blur-value');
-            const zoomSlider = document.getElementById('zoom-slider');
-            const zoomValue = document.getElementById('zoom-value');
+            // Extra buffert för att simulera H.264 macroblocking vid låg bitrate
+            const macroCanvas = document.createElement('canvas');
+            const macroCtx = macroCanvas.getContext('2d');
 
-            const playPauseBtn = document.getElementById('play-pause-btn');
-            const playPauseIcon = document.getElementById('play-pause-icon');
-            const playPauseText = document.getElementById('play-pause-text');
-            const stepFrameBtn = document.getElementById('step-frame-btn');
+            const speedSlider = document.getElementById('speed-slider');
+            const blurSlider = document.getElementById('blur-slider');
+            const bitrateSlider = document.getElementById('bitrate-slider');
+            const zoomSlider = document.getElementById('zoom-slider');
 
             const resSliderA = document.getElementById('res-slider-a');
             const fpsSliderA = document.getElementById('fps-slider-a');
             const resSliderB = document.getElementById('res-slider-b');
             const fpsSliderB = document.getElementById('fps-slider-b');
 
-            // --- HJÄLPFUNKTION: BESKRIV FPS-KATEGORI ---
-            function getFpsTag(fps) {
-                if (fps <= 10) return 'Extremt hackigt';
-                if (fps <= 15) return 'Stop-motion / Animation';
-                if (fps === 24) return 'Bio / Filmstandard';
-                if (fps <= 30) return 'TV / Webbvideo';
-                if (fps <= 50) return 'Mjuk PAL-video';
-                if (fps <= 75) return 'Sport / Spelstandard';
-                return 'E-sport / High Refresh';
-            }
-
-            // --- BYGG VISUELL TIDSLINJE-STAPEL UNDER VARJE SKÄRM ---
+            // --- TIDSLINJE-STAPEL UNDER VARJE SKÄRM ---
             function buildTimelineTicks(containerId, fps) {
                 const container = document.getElementById(containerId);
-                // Vi ritar upp till 30 segment som representerar 1 sekunds bildrutor
                 const ticks = Math.min(30, Math.max(5, Math.round(fps / 2)));
                 let html = '';
                 for (let i = 0; i < ticks; i++) {
-                    html += `<div class="flex-1 h-full bg-slate-800 rounded-xs transition-colors duration-75" data-tick="${i}"></div>`;
+                    html += `<div class="flex-1 h-full bg-slate-800 rounded-xs transition-colors duration-75"></div>`;
                 }
                 container.innerHTML = html;
             }
@@ -757,24 +1018,20 @@
                 const activeClass = isScreenA ? 'bg-screenA-400' : 'bg-screenB-400';
 
                 for (let i = 0; i < children.length; i++) {
-                    if (i === activeIdx) {
-                        children[i].className = `flex-1 h-full ${activeClass} rounded-xs`;
-                    } else {
-                        children[i].className = 'flex-1 h-full bg-slate-800 rounded-xs';
-                    }
+                    children[i].className = i === activeIdx
+                        ? `flex-1 h-full ${activeClass} rounded-xs`
+                        : 'flex-1 h-full bg-slate-800 rounded-xs';
                 }
             }
 
-            // --- SCENRITARE (RITAR ETT ÖGONBLICK TILL EN 960x540 VIRTUELL YTA) ---
+            // --- SCENRITARE (960x540 VIRTUELL YTA + MOTION BLUR) ---
             function drawSceneAtTime(ctx, t, fpsForBlur) {
                 const W = 960;
                 const H = 540;
-
-                // Om rörelseoskärpa (Motion Blur) är aktiverat ritar vi flera del-exponeringar
-                // under kamerans slutartid (1 / fps * blurFactor) och blandar dem!
                 const blurAmount = state.motionBlur / 100;
                 const subSamples = blurAmount > 0 ? 5 : 1;
-                const shutterDuration = (1 / Math.max(5, fpsForBlur)) * blurAmount * 0.85;
+                // 50% på reglaget = 180-graders slutare (halva bildruteintervallet)
+                const shutterDuration = (1 / Math.max(5, fpsForBlur)) * (blurAmount * 1.0);
 
                 ctx.clearRect(0, 0, W, H);
 
@@ -796,22 +1053,21 @@
                 }
             }
 
-            // SCEN 1: SNABB RACERBIL I LANDSKAP (visar både panorering, hjulekrar och bakgrundsdetaljer)
+            // SCEN 1: SNABB RACERBIL & VIRVLANDE KONFETTI (avslöjar både FPS, upplösning och låg bitrate!)
             function renderCarScene(ctx, W, H, t) {
-                // Himmel (gradient)
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
-                skyGrad.addColorStop(0, '#0f172a');
+                skyGrad.addColorStop(0, '#090d16');
                 skyGrad.addColorStop(1, '#1e3a5f');
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, W, H * 0.65);
 
-                // Sol / Måne med skarpa detaljer
+                // Sol / Måne
                 ctx.fillStyle = '#fde047';
                 ctx.beginPath();
-                ctx.arc(760, 110, 42, 0, Math.PI * 2);
+                ctx.arc(770, 105, 40, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Avlägsna berg (parallax)
+                // Berg i bakgrunden (parallax)
                 const mountainOffset = (t * 60) % W;
                 ctx.fillStyle = '#1e293b';
                 for (let i = -1; i <= 2; i++) {
@@ -824,14 +1080,12 @@
                     ctx.fill();
                 }
 
-                // Skog / Träd med fina grenar och löv (bra för att se upplösning!)
+                // Träd med detaljerade lövkronor
                 const treeOffset = (t * 280) % 240;
                 for (let x = -240; x < W + 240; x += 240) {
                     const tx = x - treeOffset;
-                    // Stam
                     ctx.fillStyle = '#451a03';
                     ctx.fillRect(tx + 54, H * 0.65 - 65, 12, 65);
-                    // Krona
                     ctx.fillStyle = '#15803d';
                     ctx.beginPath();
                     ctx.arc(tx + 60, H * 0.65 - 80, 34, 0, Math.PI * 2);
@@ -846,7 +1100,7 @@
                 ctx.fillStyle = '#18181b';
                 ctx.fillRect(0, H * 0.65, W, H * 0.35);
 
-                // Vägräcke med stolpar (visar tydligt hackighet vid låg FPS)
+                // Vägräcke med stolpar
                 const railOffset = (t * 520) % 80;
                 ctx.fillStyle = '#64748b';
                 ctx.fillRect(0, H * 0.65 - 14, W, 6);
@@ -854,20 +1108,33 @@
                     ctx.fillRect(x - railOffset, H * 0.65 - 18, 6, 18);
                 }
 
-                // Vita vägstreck som rusar förbi
+                // Vita vägstreck
                 const stripeOffset = (t * 780) % 160;
                 ctx.fillStyle = '#f8fafc';
                 for (let x = -160; x < W + 160; x += 160) {
                     ctx.fillRect(x - stripeOffset, H * 0.81, 85, 10);
                 }
 
-                // Racerbil som rör sig i sidled över skärmen + studsar lätt på fjädringen
+                // Virvlande konfetti (stressar videokomprimeringen precis som i verkligheten!)
+                const confettiColors = ['#06b6d4', '#f59e0b', '#f43f5e', '#10b981', '#a855f7', '#ffffff'];
+                for (let i = 0; i < 38; i++) {
+                    const cx = ((i * 73 + t * (160 + (i % 5) * 45)) % (W + 40)) - 20;
+                    const cy = ((i * 41 + t * (110 + (i % 4) * 35) + Math.sin(t * 4 + i) * 25) % (H * 0.72));
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(t * 5 + i);
+                    ctx.fillStyle = confettiColors[i % confettiColors.length];
+                    ctx.fillRect(-5, -3, 10, 6);
+                    ctx.restore();
+                }
+
+                // Racerbil
                 const carCycle = (t * 0.45) % 1;
                 const carX = -220 + carCycle * (W + 440);
                 const bounceY = Math.sin(t * 28) * 2;
                 const carY = H * 0.72 + bounceY;
 
-                // Skugga under bilen
+                // Skugga
                 ctx.fillStyle = 'rgba(0,0,0,0.45)';
                 ctx.beginPath();
                 ctx.ellipse(carX + 110, carY + 34, 115, 12, 0, 0, Math.PI * 2);
@@ -887,8 +1154,8 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Fönster (med skarpa kanter)
-                ctx.fillStyle = '#38bdf8';
+                // Fönster
+                ctx.fillStyle = '#06b6d4';
                 ctx.beginPath();
                 ctx.moveTo(carX + 100, carY - 35);
                 ctx.lineTo(carX + 158, carY - 35);
@@ -897,13 +1164,13 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Startnummer på dörren (perfekt detaljtest för upplösning!)
+                // Startnummer på dörren
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.arc(carX + 122, carY + 4, 15, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 16px JetBrains Mono, monospace';
+                ctx.font = 'bold 15px JetBrains Mono, monospace';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('4K', carX + 122, carY + 5);
@@ -922,7 +1189,6 @@
                     ctx.arc(wx, wy, 12, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // Ekrar
                     ctx.strokeStyle = '#334155';
                     ctx.lineWidth = 2.5;
                     for (let k = 0; k < 4; k++) {
@@ -935,38 +1201,28 @@
                 });
             }
 
-            // SCEN 2: STUDSANDE PENDEL & RUTNÄT (visar rörelsebana och geometrisk skärpa)
+            // SCEN 2: STUDSANDE PENDEL & KALIBRERINGSRUTNÄT
             function renderPendulumScene(ctx, W, H, t) {
                 ctx.fillStyle = '#0b1120';
                 ctx.fillRect(0, 0, W, H);
 
-                // Kalibreringsrutnät i bakgrunden
                 ctx.strokeStyle = '#1e293b';
                 ctx.lineWidth = 1;
                 for (let x = 0; x <= W; x += 40) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, H);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
                 }
                 for (let y = 0; y <= H; y += 40) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(W, y);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
                 }
 
-                // Diagonala hårkorslinjer (avslöjar trappstegseffekt / aliasing vid låg upplösning)
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                // Diagonala linjer (testar aliasing / trappstegseffekt)
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(W, H);
-                ctx.moveTo(W, 0);
-                ctx.lineTo(0, H);
+                ctx.moveTo(0, 0); ctx.lineTo(W, H);
+                ctx.moveTo(W, 0); ctx.lineTo(0, H);
                 ctx.stroke();
 
-                // Stor svängande pendel
                 const pivotX = W / 2;
                 const pivotY = 55;
                 const length = 340;
@@ -974,14 +1230,12 @@
                 const bobX = pivotX + Math.sin(angle) * length;
                 const bobY = pivotY + Math.cos(angle) * length;
 
-                // Gradskiva bakom pendeln
                 ctx.strokeStyle = '#334155';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.arc(pivotX, pivotY, length, Math.PI * 0.22, Math.PI * 0.78);
                 ctx.stroke();
 
-                // Pendelarm
                 ctx.strokeStyle = '#94a3b8';
                 ctx.lineWidth = 5;
                 ctx.beginPath();
@@ -989,14 +1243,12 @@
                 ctx.lineTo(bobX, bobY);
                 ctx.stroke();
 
-                // Fästpunkt
                 ctx.fillStyle = '#f8fafc';
                 ctx.beginPath();
                 ctx.arc(pivotX, pivotY, 10, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Pendelkula med koncentriska ringar
-                ctx.fillStyle = '#38bdf8';
+                ctx.fillStyle = '#06b6d4';
                 ctx.beginPath();
                 ctx.arc(bobX, bobY, 38, 0, Math.PI * 2);
                 ctx.fill();
@@ -1012,31 +1264,30 @@
                 ctx.arc(bobX, bobY, 9, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Studsande höghastighetsboll längst ner
+                // Studsande boll
                 const ballX = 120 + ((t * 420) % (W - 240));
                 const ballY = H - 55 - Math.abs(Math.sin(t * 5.5)) * 110;
-                ctx.fillStyle = '#fbbf24';
+                ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
                 ctx.arc(ballX, ballY, 22, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // SCEN 3: RULLANDE TEXT & ANALOG KLOCKA (testar läsbarhet och svepande sekundvisare)
+            // SCEN 3: RULLANDE EFTERTEXTER & STUDIO-TIDSKOD
             function renderTickerScene(ctx, W, H, t) {
                 ctx.fillStyle = '#090d16';
                 ctx.fillRect(0, 0, W, H);
 
-                // Analog studio-klocka till vänster
-                const cx = 220, cy = 230, r = 145;
+                // Analog klocka till vänster
+                const cx = 215, cy = 230, r = 140;
                 ctx.fillStyle = '#111827';
                 ctx.beginPath();
                 ctx.arc(cx, cy, r, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = '#38bdf8';
+                ctx.strokeStyle = '#06b6d4';
                 ctx.lineWidth = 5;
                 ctx.stroke();
 
-                // Minut- och timstreck
                 for (let i = 0; i < 60; i++) {
                     const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
                     const isMajor = i % 5 === 0;
@@ -1050,9 +1301,8 @@
                     ctx.stroke();
                 }
 
-                // Svepande sekundvisare (1 varv per 4 sekunder för tydlighet)
                 const secAngle = (t * Math.PI * 0.5) - Math.PI / 2;
-                ctx.strokeStyle = '#ef4444';
+                ctx.strokeStyle = '#f43f5e';
                 ctx.lineWidth = 4;
                 ctx.beginPath();
                 ctx.moveTo(cx - Math.cos(secAngle) * 25, cy - Math.sin(secAngle) * 25);
@@ -1064,73 +1314,124 @@
                 ctx.arc(cx, cy, 7, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Upplösningstest-kort till höger (olika textstorlekar)
-                const panelX = 420;
+                // Tidskod (SMPTE-stil) under klockan
+                const secs = Math.floor(t % 60).toString().padStart(2, '0');
+                const mins = Math.floor((t / 60) % 60).toString().padStart(2, '0');
+                const frames = Math.floor((t % 1) * 24).toString().padStart(2, '0');
                 ctx.fillStyle = '#1e293b';
-                ctx.fillRect(panelX, 75, 480, 310);
+                ctx.fillRect(85, 392, 260, 42);
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 22px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`01:00:${mins}:${secs}:${frames}`, 215, 420);
+
+                // Rullande eftertexter (End Credits) till höger
+                const panelX = 415;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(panelX, 45, 495, 395);
+                ctx.clip();
+
+                ctx.fillStyle = '#111827';
+                ctx.fillRect(panelX, 45, 495, 395);
                 ctx.strokeStyle = '#334155';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(panelX, 75, 480, 310);
+                ctx.strokeRect(panelX, 45, 495, 395);
 
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 16px JetBrains Mono, monospace';
+                const credits = [
+                    { role: 'REGI & MANUS', name: 'Medieproduktion Åk 2', size: 22, color: '#ffffff' },
+                    { role: 'FOTO (A-KAMERA)', name: '4K UHD • 24 FPS • 1/50s', size: 19, color: '#22d3ee' },
+                    { role: 'SLOWMOTION (B-KAMERA)', name: '1080p • 120 FPS • 1/250s', size: 19, color: '#fbbf24' },
+                    { role: 'KLIPPNING & GRADE', name: 'Premiere Pro / DaVinci Resolve', size: 17, color: '#cbd5e1' },
+                    { role: 'EXPORTINSTÄLLNINGAR', name: 'H.264 • 16:9 • 15 Mbps VBR', size: 15, color: '#94a3b8' },
+                    { role: 'MIKROTEXT-TEST (11PX)', name: 'Vid 144p & 360p flyter tunna linjer ihop!', size: 11, color: '#f43f5e' }
+                ];
+
+                const totalScrollH = 520;
+                const scrollOffset = (t * 75) % totalScrollH;
+                ctx.textAlign = 'center';
+
+                credits.forEach((item, idx) => {
+                    const baseY = 440 + idx * 82 - scrollOffset;
+                    [baseY, baseY + totalScrollH].forEach(yPos => {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = 'bold 11px JetBrains Mono, monospace';
+                        ctx.fillText(item.role, panelX + 247, yPos);
+
+                        ctx.fillStyle = item.color;
+                        ctx.font = `bold ${item.size}px Inter, sans-serif`;
+                        ctx.fillText(item.name, panelX + 247, yPos + 24);
+                    });
+                });
+
+                ctx.restore();
+
+                // Nyhets-ticker längst ner
+                ctx.fillStyle = '#0891b2';
+                ctx.fillRect(0, H - 56, W, 56);
+                const tickerText = 'RULLANDE TEXTTEST: Låg bildfrekvens (12–24 FPS) får rullande eftertexter att hoppa och flimra, medan 60 FPS ger mjuk läsbarhet •   ';
+                ctx.font = 'bold 23px Inter, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText('SKÄRPETEST — TYPOGRAFI & DETALJER', panelX + 24, 112);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 34px Inter, sans-serif';
-                ctx.fillText('4K Ultra HD Skärpa', panelX + 24, 162);
-
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '600 22px Inter, sans-serif';
-                ctx.fillText('Full HD 1080p Mellanrubrik', panelX + 24, 206);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '500 15px Inter, sans-serif';
-                ctx.fillText('Brödtext i 15px: Vid 144p och 360p blir bokstäverna', panelX + 24, 246);
-                ctx.fillText('svårlästa eftersom det saknas pixlar för kurvorna.', panelX + 24, 268);
-
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 11px JetBrains Mono, monospace';
-                ctx.fillText('MIKROTEXT 11PX: ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789', panelX + 24, 308);
-
-                // Tidskod i realtid
-                ctx.fillStyle = '#34d399';
-                ctx.font = 'bold 20px JetBrains Mono, monospace';
-                ctx.fillText(`TID: ${t.toFixed(2)}s`, panelX + 24, 355);
-
-                // Nyhets-ticker längst ner som rullar horisontellt
-                ctx.fillStyle = '#0284c7';
-                ctx.fillRect(0, H - 64, W, 64);
-
-                const tickerText = 'VIDEOLABBET LIVE: Hög bildfrekvens (60–120 FPS) gör rullande text knivskarp och lättläst utan ryck • Hög upplösning ger skarpa bokstäver •   ';
-                ctx.font = 'bold 26px Inter, sans-serif';
-                const textW = ctx.measureText(tickerText).width;
-                const scrollX = -((t * 260) % textW);
-
-                ctx.fillStyle = '#ffffff';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(tickerText, scrollX, H - 32);
-                ctx.fillText(tickerText, scrollX + textW, H - 32);
+                const textW = ctx.measureText(tickerText).width;
+                const scrollX = -((t * 250) % textW);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(tickerText, scrollX, H - 28);
+                ctx.fillText(tickerText, scrollX + textW, H - 28);
             }
 
-            // --- RENDERA EN SKÄRM MED EXAKT UPPLÖSNING & ZOOM ---
+            // --- SIMULERA MACROBLOCKING / KOMPRIMERINGSARTEFAKTER VID LÅG BITRATE ---
+            function applyCompressionArtifacts(bufferCanvas, bufferCtx) {
+                const mode = BITRATE_MODES[state.bitrateMode];
+                if (mode.blockSize <= 0) return;
+
+                const w = bufferCanvas.width;
+                const h = bufferCanvas.height;
+                const bw = Math.max(16, Math.floor(w / (mode.blockSize * 0.75)));
+                const bh = Math.max(9, Math.floor(h / (mode.blockSize * 0.75)));
+
+                // Skala ner till grova makroblocker och tillbaka utan utjämning
+                macroCanvas.width = bw;
+                macroCanvas.height = bh;
+                macroCtx.imageSmoothingEnabled = false;
+                macroCtx.drawImage(bufferCanvas, 0, 0, bw, bh);
+
+                // Färgreduktion (posterisering) för att efterlikna hård H.264-kvantisering
+                const imgData = macroCtx.getImageData(0, 0, bw, bh);
+                const d = imgData.data;
+                const step = 256 / mode.colorLevels;
+                for (let i = 0; i < d.length; i += 4) {
+                    d[i]     = Math.floor(d[i] / step) * step;
+                    d[i + 1] = Math.floor(d[i + 1] / step) * step;
+                    d[i + 2] = Math.floor(d[i + 2] / step) * step;
+                }
+                macroCtx.putImageData(imgData, 0, 0);
+
+                bufferCtx.save();
+                bufferCtx.imageSmoothingEnabled = false;
+                bufferCtx.globalAlpha = 0.82;
+                bufferCtx.drawImage(macroCanvas, 0, 0, w, h);
+                bufferCtx.restore();
+            }
+
+            // --- RENDERA EN SKÄRM ---
             function renderScreen(screenState, targetCanvas, targetCtx, bufferCanvas, bufferCtx) {
                 const res = RESOLUTIONS[screenState.resIndex];
+                const fpsObj = FPS_STEPS[screenState.fpsIndex];
 
-                // 1. Ställ in offscreen-buffertens upplösning
                 if (bufferCanvas.width !== res.renderW || bufferCanvas.height !== res.renderH) {
                     bufferCanvas.width = res.renderW;
                     bufferCanvas.height = res.renderH;
                 }
 
-                // 2. Rita scenen i nedskalad upplösning (960x540 -> renderW x renderH)
                 bufferCtx.save();
                 bufferCtx.scale(res.renderW / 960, res.renderH / 540);
-                drawSceneAtTime(bufferCtx, state.simTime, screenState.fps);
+                drawSceneAtTime(bufferCtx, state.simTime, fpsObj.fps);
                 bufferCtx.restore();
 
-                // 3. Rita upp bufferten på den synliga canvasen (med zoom-lupp och crisp pixels)
+                // Applicera synliga komprimeringsartefakter om Låg bitrate är vald
+                applyCompressionArtifacts(bufferCanvas, bufferCtx);
+
                 const rect = targetCanvas.getBoundingClientRect();
                 const dpr = window.devicePixelRatio || 1;
                 const cw = Math.max(1, Math.round(rect.width * dpr));
@@ -1143,11 +1444,8 @@
 
                 targetCtx.save();
                 targetCtx.clearRect(0, 0, cw, ch);
-
-                // Stäng av kantutjämning för att avslöja den verkliga pixelupplösningen
                 targetCtx.imageSmoothingEnabled = false;
 
-                // Zooma in mot centrum (eller följ bilen lätt vid zoom > 1)
                 const z = state.zoom;
                 let focusX = 0.5;
                 let focusY = 0.5;
@@ -1157,7 +1455,7 @@
                         focusX = Math.max(0.15, Math.min(0.85, (-220 + carCycle * 1400 + 110) / 960));
                         focusY = 0.72;
                     } else if (state.scene === 'ticker') {
-                        focusX = 0.65;
+                        focusX = 0.68;
                         focusY = 0.52;
                     }
                 }
@@ -1169,24 +1467,18 @@
 
                 targetCtx.drawImage(bufferCanvas, offsetX, offsetY, drawW, drawH);
 
-                // Rita subtilt pixelrutnät vid extrem zoom (>= 5x) på lågupplösta videor
-                if (z >= 5 && res.renderW <= 480) {
+                // Visa pixelrutnät vid hög zoom (>= 4.5x)
+                if (z >= 4.5 && res.renderW <= 640) {
                     const pxSize = drawW / res.renderW;
-                    if (pxSize >= 6) {
-                        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                    if (pxSize >= 5) {
+                        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
                         targetCtx.lineWidth = 1;
                         targetCtx.beginPath();
                         for (let x = offsetX; x < cw; x += pxSize) {
-                            if (x >= 0) {
-                                targetCtx.moveTo(x, 0);
-                                targetCtx.lineTo(x, ch);
-                            }
+                            if (x >= 0) { targetCtx.moveTo(x, 0); targetCtx.lineTo(x, ch); }
                         }
                         for (let y = offsetY; y < ch; y += pxSize) {
-                            if (y >= 0) {
-                                targetCtx.moveTo(0, y);
-                                targetCtx.lineTo(cw, y);
-                            }
+                            if (y >= 0) { targetCtx.moveTo(0, y); targetCtx.lineTo(cw, y); }
                         }
                         targetCtx.stroke();
                     }
@@ -1195,7 +1487,7 @@
                 targetCtx.restore();
             }
 
-            // --- VISUELL PULS NÄR EN NY BILDRUTA RITAS ---
+            // --- PULSVID BILDRUTA ---
             function triggerPulse(pulseId, isScreenA) {
                 const el = document.getElementById(pulseId);
                 const activeBg = isScreenA ? 'bg-screenA-400' : 'bg-screenB-400';
@@ -1207,55 +1499,58 @@
                 }, 45);
             }
 
-            // --- UPPDATERA ALLA UI-ETIKETTER & BANDBREDDSKALKYLATOR ---
+            // --- UPPDATERA ALLA UI-ETIKETTER, SLUTARTIDER & BANDBREDDSANALYS ---
             function updateStatsAndUI() {
                 const resA = RESOLUTIONS[state.screenA.resIndex];
                 const resB = RESOLUTIONS[state.screenB.resIndex];
-                const fpsA = state.screenA.fps;
-                const fpsB = state.screenB.fps;
+                const fpsObjA = FPS_STEPS[state.screenA.fpsIndex];
+                const fpsObjB = FPS_STEPS[state.screenB.fpsIndex];
+                const fpsA = fpsObjA.fps;
+                const fpsB = fpsObjB.fps;
+                const codecObj = BITRATE_MODES[state.bitrateMode];
 
                 // Globala reglage
-                speedValue.textContent = `${state.speed.toFixed(1)}×`;
-                blurValue.textContent = state.motionBlur === 0 ? '0% (Av)' : `${state.motionBlur}%`;
-                zoomValue.textContent = state.zoom === 1 ? '1.0× (Helbild)' : `${state.zoom.toFixed(1)}×`;
+                document.getElementById('speed-value').textContent = `${state.speed.toFixed(1)}×`;
+                const blurLabel = state.motionBlur === 0 ? '0% (Av / Skarp)' :
+                                  state.motionBlur === 50 ? '50% (180° Bio)' :
+                                  state.motionBlur === 100 ? '100% (360°)' : `${state.motionBlur}%`;
+                document.getElementById('blur-value').textContent = blurLabel;
+                document.getElementById('bitrate-value').textContent = codecObj.label;
+                document.getElementById('zoom-value').textContent = state.zoom === 1 ? '1.0×' : `${state.zoom.toFixed(1)}×`;
 
-                // Skärm A etiketter
+                // Skärm A etiketter & slutartid
                 const mpA = ((resA.w * resA.h) / 1_000_000).toFixed(2);
                 const msA = (1000 / fpsA).toFixed(1);
                 document.getElementById('badge-a-summary').textContent = `${resA.id} @ ${fpsA} FPS`;
-                document.getElementById('meta-a-pixels').textContent = `${resA.w} × ${resA.h} px • ${mpA} Megapixlar (MP)`;
-                document.getElementById('actual-fps-a').textContent = `${fpsA} FPS`;
+                document.getElementById('meta-a-pixels').textContent = `${resA.w} × ${resA.h} px (16:9) • ${mpA} MP`;
+                document.getElementById('shutter-hud-a').textContent = `Slutare: ${fpsObjA.shutterTxt}`;
                 document.getElementById('hud-a-res').textContent = resA.id;
                 document.getElementById('hud-a-fps').textContent = `${fpsA} FPS (${msA} ms/ruta)`;
+                document.getElementById('hud-a-codec').textContent = codecObj.hudTag;
                 document.getElementById('res-label-a').textContent = resA.fullName;
-                document.getElementById('fps-label-a').textContent = `${fpsA} FPS (${getFpsTag(fpsA)})`;
+                document.getElementById('fps-label-a').textContent = `${fpsA} FPS (${fpsObjA.tag})`;
 
-                // Skärm B etiketter
+                // Skärm B etiketter & slutartid
                 const mpB = ((resB.w * resB.h) / 1_000_000).toFixed(2);
                 const msB = (1000 / fpsB).toFixed(1);
                 document.getElementById('badge-b-summary').textContent = `${resB.id} @ ${fpsB} FPS`;
-                document.getElementById('meta-b-pixels').textContent = `${resB.w} × ${resB.h} px • ${mpB} Megapixlar (MP)`;
-                document.getElementById('actual-fps-b').textContent = `${fpsB} FPS`;
+                document.getElementById('meta-b-pixels').textContent = `${resB.w} × ${resB.h} px (16:9) • ${mpB} MP`;
+                document.getElementById('shutter-hud-b').textContent = `Slutare: ${fpsObjB.shutterTxt}`;
                 document.getElementById('hud-b-res').textContent = resB.id;
                 document.getElementById('hud-b-fps').textContent = `${fpsB} FPS (${msB} ms/ruta)`;
+                document.getElementById('hud-b-codec').textContent = codecObj.hudTag;
                 document.getElementById('res-label-b').textContent = resB.fullName;
-                document.getElementById('fps-label-b').textContent = `${fpsB} FPS (${getFpsTag(fpsB)})`;
+                document.getElementById('fps-label-b').textContent = `${fpsB} FPS (${fpsObjB.tag})`;
 
-                // Bandbredd & Kalkylator
+                // Live-data & Bandbreddsanalys
                 const pxFrameA = resA.w * resA.h;
                 const pxFrameB = resB.w * resB.h;
                 const pxSecA = pxFrameA * fpsA;
                 const pxSecB = pxFrameB * fpsB;
 
-                // Okomprimerad 24-bit RGB (3 bytes/px * 8 bitar = 24 bitar/px) i Mbps
-                const rawMbpsA = (pxSecA * 24) / 1_000_000;
-                const rawMbpsB = (pxSecB * 24) / 1_000_000;
+                const compMbpsA = resA.baseMbps * Math.pow(fpsA / 30, 0.72) * codecObj.multiplier;
+                const compMbpsB = resB.baseMbps * Math.pow(fpsB / 30, 0.72) * codecObj.multiplier;
 
-                // Komprimerad strömningsbitrate skalad med FPS (basvärde avser 30 FPS)
-                const compMbpsA = resA.compMbps * Math.pow(fpsA / 30, 0.72);
-                const compMbpsB = resB.compMbps * Math.pow(fpsB / 30, 0.72);
-
-                // Filstorlek för 1 minut (60 sek) i Megabyte (MB): (Mbps * 60) / 8
                 const sizeMbA = (compMbpsA * 60) / 8;
                 const sizeMbB = (compMbpsB * 60) / 8;
 
@@ -1264,11 +1559,11 @@
                 document.getElementById('stat-px-sec-a').textContent = `${(pxSecA / 1_000_000).toFixed(2)} Mpx/s`;
                 document.getElementById('stat-px-sec-b').textContent = `${(pxSecB / 1_000_000).toFixed(2)} Mpx/s`;
 
-                document.getElementById('stat-raw-a').textContent = rawMbpsA >= 1000 ? `${(rawMbpsA / 1000).toFixed(2)} Gbps` : `${Math.round(rawMbpsA)} Mbps`;
-                document.getElementById('stat-raw-b').textContent = rawMbpsB >= 1000 ? `${(rawMbpsB / 1000).toFixed(2)} Gbps` : `${Math.round(rawMbpsB)} Mbps`;
+                document.getElementById('stat-shutter-a').textContent = fpsObjA.shutterTxt;
+                document.getElementById('stat-shutter-b').textContent = fpsObjB.shutterTxt;
 
-                document.getElementById('stat-comp-a').textContent = `~${compMbpsA.toFixed(1)} Mbps`;
-                document.getElementById('stat-comp-b').textContent = `~${compMbpsB.toFixed(1)} Mbps`;
+                document.getElementById('stat-comp-a').textContent = `${compMbpsA < 1 ? compMbpsA.toFixed(2) : compMbpsA.toFixed(1)} Mbps (${codecObj.label})`;
+                document.getElementById('stat-comp-b').textContent = `${compMbpsB < 1 ? compMbpsB.toFixed(2) : compMbpsB.toFixed(1)} Mbps (${codecObj.label})`;
 
                 document.getElementById('stat-size-a').textContent = sizeMbA >= 1000 ? `${(sizeMbA / 1024).toFixed(2)} GB` : `${sizeMbA.toFixed(1)} MB`;
                 document.getElementById('stat-size-b').textContent = sizeMbB >= 1000 ? `${(sizeMbB / 1024).toFixed(2)} GB` : `${sizeMbB.toFixed(1)} MB`;
@@ -1286,30 +1581,26 @@
 
                 const ratio = pxSecB / Math.max(1, pxSecA);
                 if (ratio >= 1.05) {
-                    document.getElementById('stat-ratio-badge').textContent = `Skärm B kräver ${ratio.toFixed(1)}× mer data än Skärm A`;
+                    document.getElementById('stat-ratio-badge').textContent = `Skärm B kräver ${ratio.toFixed(1)}× mer pixeldata än Skärm A`;
                 } else if (ratio <= 0.95) {
-                    document.getElementById('stat-ratio-badge').textContent = `Skärm A kräver ${(1 / ratio).toFixed(1)}× mer data än Skärm B`;
+                    document.getElementById('stat-ratio-badge').textContent = `Skärm A kräver ${(1 / ratio).toFixed(1)}× mer pixeldata än Skärm B`;
                 } else {
-                    document.getElementById('stat-ratio-badge').textContent = `Lika stor datamängd på båda skärmarna`;
+                    document.getElementById('stat-ratio-badge').textContent = `Lika stor pixelmängd på båda skärmarna`;
                 }
 
-                // Skalenlig storleksjämförelse mot 4K (3840x2160)
-                const widthPctA = (resA.w / 3840) * 100;
-                const heightPctA = (resA.h / 2160) * 100;
+                // Uppdatera Skalenlig 4K-box i flik 4
                 const scaleBoxA = document.getElementById('scale-box-a');
-                scaleBoxA.style.width = `${widthPctA}%`;
-                scaleBoxA.style.height = `${heightPctA}%`;
+                scaleBoxA.style.width = `${(resA.w / 3840) * 100}%`;
+                scaleBoxA.style.height = `${(resA.h / 2160) * 100}%`;
                 document.getElementById('scale-text-a').textContent = `A: ${resA.id}`;
 
-                const widthPctB = (resB.w / 3840) * 100;
-                const heightPctB = (resB.h / 2160) * 100;
                 const scaleBoxB = document.getElementById('scale-box-b');
-                scaleBoxB.style.width = `${widthPctB}%`;
-                scaleBoxB.style.height = `${heightPctB}%`;
+                scaleBoxB.style.width = `${(resB.w / 3840) * 100}%`;
+                scaleBoxB.style.height = `${(resB.h / 2160) * 100}%`;
                 document.getElementById('scale-text-b').textContent = `B: ${resB.id}`;
             }
 
-            // --- HUVUDLOOP (SIMULERAR EXAKTA BILDRUTEINTERVALL FÖR SKÄRM A & B) ---
+            // --- HUVUDLOOP (SIMULERAR EXAKT BILDRUTEFREKVENS FÖR SKÄRM A & B) ---
             let lastRafTimestamp = null;
 
             function animationLoop(timestamp) {
@@ -1321,8 +1612,8 @@
                     state.simTime += dtSeconds * state.speed;
                 }
 
-                // Kontrollera om det är dags att rita en ny bildruta för Skärm A enligt vald FPS
-                const intervalA = 1000 / state.screenA.fps;
+                const fpsA = FPS_STEPS[state.screenA.fpsIndex].fps;
+                const intervalA = 1000 / fpsA;
                 if (state.screenA.lastRenderTime < 0 || (timestamp - state.screenA.lastRenderTime) >= intervalA - 1) {
                     state.screenA.lastRenderTime = timestamp;
                     renderScreen(state.screenA, canvasA, ctxA, bufferA, bCtxA);
@@ -1333,8 +1624,8 @@
                     }
                 }
 
-                // Kontrollera om det är dags att rita en ny bildruta för Skärm B enligt vald FPS
-                const intervalB = 1000 / state.screenB.fps;
+                const fpsB = FPS_STEPS[state.screenB.fpsIndex].fps;
+                const intervalB = 1000 / fpsB;
                 if (state.screenB.lastRenderTime < 0 || (timestamp - state.screenB.lastRenderTime) >= intervalB - 1) {
                     state.screenB.lastRenderTime = timestamp;
                     renderScreen(state.screenB, canvasB, ctxB, bufferB, bCtxB);
@@ -1348,13 +1639,12 @@
                 requestAnimationFrame(animationLoop);
             }
 
-            // Tvinga omedelbar omritning (t.ex. vid paus eller reglageändring)
             function forceImmediateRender() {
                 renderScreen(state.screenA, canvasA, ctxA, bufferA, bCtxA);
                 renderScreen(state.screenB, canvasB, ctxB, bufferB, bCtxB);
             }
 
-            // --- EVENT LISTENERS FÖR REGLAGE & KNAPPAR ---
+            // --- EVENT LISTENERS FÖR REGLAGE ---
             resSliderA.addEventListener('input', (e) => {
                 state.screenA.resIndex = Number(e.target.value);
                 updateStatsAndUI();
@@ -1362,8 +1652,8 @@
             });
 
             fpsSliderA.addEventListener('input', (e) => {
-                state.screenA.fps = Number(e.target.value);
-                buildTimelineTicks('timeline-a', state.screenA.fps);
+                state.screenA.fpsIndex = Number(e.target.value);
+                buildTimelineTicks('timeline-a', FPS_STEPS[state.screenA.fpsIndex].fps);
                 updateStatsAndUI();
             });
 
@@ -1374,8 +1664,8 @@
             });
 
             fpsSliderB.addEventListener('input', (e) => {
-                state.screenB.fps = Number(e.target.value);
-                buildTimelineTicks('timeline-b', state.screenB.fps);
+                state.screenB.fpsIndex = Number(e.target.value);
+                buildTimelineTicks('timeline-b', FPS_STEPS[state.screenB.fpsIndex].fps);
                 updateStatsAndUI();
             });
 
@@ -1390,6 +1680,12 @@
                 forceImmediateRender();
             });
 
+            bitrateSlider.addEventListener('input', (e) => {
+                state.bitrateMode = Number(e.target.value);
+                updateStatsAndUI();
+                forceImmediateRender();
+            });
+
             zoomSlider.addEventListener('input', (e) => {
                 state.zoom = Number(e.target.value);
                 updateStatsAndUI();
@@ -1397,6 +1693,10 @@
             });
 
             // Spela / Pausa
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const playPauseIcon = document.getElementById('play-pause-icon');
+            const playPauseText = document.getElementById('play-pause-text');
+
             playPauseBtn.addEventListener('click', () => {
                 state.isPlaying = !state.isPlaying;
                 if (state.isPlaying) {
@@ -1412,8 +1712,8 @@
                 }
             });
 
-            // Stega fram 1 bildruta (baserat på Skärm A:s bildruteintervall)
-            stepFrameBtn.addEventListener('click', () => {
+            // Stega fram 1 bildruta
+            document.getElementById('step-frame-btn').addEventListener('click', () => {
                 if (state.isPlaying) {
                     state.isPlaying = false;
                     playPauseIcon.textContent = '▶';
@@ -1421,8 +1721,8 @@
                     playPauseBtn.classList.remove('bg-emerald-500');
                     playPauseBtn.classList.add('bg-screenA-400');
                 }
-                const stepDt = (1 / state.screenA.fps) * state.speed;
-                state.simTime += stepDt;
+                const fpsA = FPS_STEPS[state.screenA.fpsIndex].fps;
+                state.simTime += (1 / fpsA) * state.speed;
                 state.screenA.frameCounter++;
                 state.screenB.frameCounter++;
                 triggerPulse('pulse-a', true);
@@ -1437,23 +1737,22 @@
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.scene-btn').forEach(b => {
                         b.classList.remove('bg-screenA-500', 'text-slate-950', 'shadow-sm');
-                        b.classList.add('bg-studio-800', 'text-slate-300', 'border', 'border-slate-700');
+                        b.classList.add('bg-slate-800', 'text-slate-200', 'border', 'border-slate-700');
                     });
-                    btn.classList.remove('bg-studio-800', 'text-slate-300', 'border', 'border-slate-700');
+                    btn.classList.remove('bg-slate-800', 'text-slate-200', 'border', 'border-slate-700');
                     btn.classList.add('bg-screenA-500', 'text-slate-950', 'shadow-sm');
-
                     state.scene = btn.dataset.scene;
                     forceImmediateRender();
                 });
             });
 
-            // Förinställningar (Presets) – ställer in Skärm A mot Skärm B
+            // Förinställningar (Produktionsscenarier)
             const PRESETS = {
-                webcam: { aRes: 1, aFps: 12, bRes: 4, bFps: 60, blur: 0 },
-                retro:  { aRes: 2, aFps: 24, bRes: 4, bFps: 60, blur: 0 },
-                hd:     { aRes: 3, aFps: 30, bRes: 4, bFps: 60, blur: 20 },
-                fhd:    { aRes: 4, aFps: 60, bRes: 5, bFps: 120, blur: 0 },
-                uhd:    { aRes: 5, aFps: 120, bRes: 2, bFps: 24, blur: 0 }
+                badstream: { aRes: 1, aFps: 1, bRes: 3, bFps: 5, blur: 0,  bitrate: 0 },
+                cinema:    { aRes: 3, aFps: 2, bRes: 3, bFps: 5, blur: 50, bitrate: 2 },
+                youtube:   { aRes: 2, aFps: 3, bRes: 3, bFps: 5, blur: 50, bitrate: 1 },
+                esport:    { aRes: 3, aFps: 2, bRes: 3, bFps: 5, blur: 0,  bitrate: 1 },
+                master4k:  { aRes: 4, aFps: 6, bRes: 2, bFps: 2, blur: 50, bitrate: 2 }
             };
 
             document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1462,25 +1761,86 @@
                     if (!p) return;
 
                     state.screenA.resIndex = p.aRes;
-                    state.screenA.fps = p.aFps;
+                    state.screenA.fpsIndex = p.aFps;
                     state.screenB.resIndex = p.bRes;
-                    state.screenB.fps = p.bFps;
+                    state.screenB.fpsIndex = p.bFps;
                     state.motionBlur = p.blur;
+                    state.bitrateMode = p.bitrate;
 
                     resSliderA.value = p.aRes;
                     fpsSliderA.value = p.aFps;
                     resSliderB.value = p.bRes;
                     fpsSliderB.value = p.bFps;
                     blurSlider.value = p.blur;
+                    bitrateSlider.value = p.bitrate;
 
-                    buildTimelineTicks('timeline-a', state.screenA.fps);
-                    buildTimelineTicks('timeline-b', state.screenB.fps);
+                    buildTimelineTicks('timeline-a', FPS_STEPS[p.aFps].fps);
+                    buildTimelineTicks('timeline-b', FPS_STEPS[p.bFps].fps);
                     updateStatsAndUI();
                     forceImmediateRender();
                 });
             });
 
-            // --- SNABBQUIZ LOGIK ---
+            // --- KUNSKAPSDELENS FLIKAR ---
+            document.querySelectorAll('.tech-tab-btn').forEach(tabBtn => {
+                tabBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.tech-tab-btn').forEach(b => {
+                        b.classList.remove('bg-cardBg', 'text-screenA-400', 'font-bold', 'border-slate-700/80');
+                        b.classList.add('bg-slate-900/60', 'text-slate-400', 'font-semibold', 'border-transparent');
+                    });
+                    tabBtn.classList.remove('bg-slate-900/60', 'text-slate-400', 'font-semibold', 'border-transparent');
+                    tabBtn.classList.add('bg-cardBg', 'text-screenA-400', 'font-bold', 'border-slate-700/80');
+
+                    const targetId = `tab-${tabBtn.dataset.tab}`;
+                    document.querySelectorAll('.tech-tab-panel').forEach(panel => {
+                        panel.classList.add('hidden');
+                    });
+                    document.getElementById(targetId).classList.remove('hidden');
+                });
+            });
+
+            // --- SLOWMOTION-KALKYLATOR ---
+            function updateSlowmoCalculator() {
+                const rec = state.slowmo.recFps;
+                const tl = state.slowmo.tlFps;
+                const speedPct = (tl / rec) * 100;
+                const factor = rec / tl;
+                const duration5s = 5 * factor;
+
+                document.getElementById('slowmo-speed-pct').textContent = `${speedPct.toFixed(speedPct % 1 === 0 ? 0 : 1)}%`;
+                document.getElementById('slowmo-factor').textContent = factor <= 1
+                    ? '1.0× (Realtid)'
+                    : `${factor.toFixed(factor % 1 === 0 ? 0 : 1)}× långsammare`;
+                document.getElementById('slowmo-duration').textContent = `${duration5s.toFixed(1)} sek`;
+            }
+
+            document.querySelectorAll('.slowmo-rec-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.slowmo-rec-btn').forEach(b => {
+                        b.classList.remove('bg-screenA-500', 'text-slate-950', 'border-screenA-400');
+                        b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    });
+                    btn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    btn.classList.add('bg-screenA-500', 'text-slate-950', 'border-screenA-400');
+                    state.slowmo.recFps = Number(btn.dataset.rec);
+                    updateSlowmoCalculator();
+                });
+            });
+
+            document.querySelectorAll('.slowmo-tl-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.slowmo-tl-btn').forEach(b => {
+                        b.classList.remove('bg-screenB-500', 'text-slate-950', 'border-screenB-400');
+                        b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    });
+                    btn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    btn.classList.add('bg-screenB-500', 'text-slate-950', 'border-screenB-400');
+                    state.slowmo.tlFps = Number(btn.dataset.tl);
+                    updateSlowmoCalculator();
+                });
+            });
+
+            // --- MEDIEPRODUKTIONS-QUIZ (5 FRÅGOR) ---
             let quizScore = 0;
             const answeredSet = new Set();
             const quizScoreEl = document.getElementById('quiz-score');
@@ -1500,18 +1860,18 @@
                         if (ok) {
                             quizScore++;
                             quizScoreEl.textContent = quizScore;
-                            opt.classList.remove('border-slate-700', 'bg-studio-900');
+                            opt.classList.remove('border-slate-700', 'bg-slate-900');
                             opt.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-300', 'font-bold');
                             fb.textContent = '✓ Helt rätt! Snyggt jobbat.';
                             fb.classList.add('text-emerald-400');
                         } else {
-                            opt.classList.remove('border-slate-700', 'bg-studio-900');
+                            opt.classList.remove('border-slate-700', 'bg-slate-900');
                             opt.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-300');
-                            fb.textContent = '✗ Inte riktigt – prova att testa inställningen i labbet ovan!';
+                            fb.textContent = '✗ Inte riktigt – kika i verktygslådan ovan!';
                             fb.classList.add('text-rose-400');
                             opts.forEach(o => {
                                 if (o.dataset.correct === 'true') {
-                                    o.classList.remove('border-slate-700', 'bg-studio-900');
+                                    o.classList.remove('border-slate-700', 'bg-slate-900');
                                     o.classList.add('border-emerald-500/60', 'bg-emerald-500/10', 'text-emerald-300');
                                 }
                             });
@@ -1520,11 +1880,12 @@
                 });
             });
 
-            // --- STARTA APPLIKATIONEN ---
+            // --- INITIALISERING ---
             window.addEventListener('load', () => {
-                buildTimelineTicks('timeline-a', state.screenA.fps);
-                buildTimelineTicks('timeline-b', state.screenB.fps);
+                buildTimelineTicks('timeline-a', FPS_STEPS[state.screenA.fpsIndex].fps);
+                buildTimelineTicks('timeline-b', FPS_STEPS[state.screenB.fpsIndex].fps);
                 updateStatsAndUI();
+                updateSlowmoCalculator();
                 requestAnimationFrame(animationLoop);
             });
 
