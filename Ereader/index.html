@@ -14,7 +14,7 @@ img{max-width:100%}
 <title>Marginalia Reader</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23444'/%3E%3Cpath d='M9 8h14v16H9z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Lexend:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
 <style>
 /* ---------- line focus ---------- */
 #lfBar,#lfDim,.lfx{position:absolute;left:0;top:0;pointer-events:none;border-radius:6px}
@@ -206,9 +206,10 @@ mark.wl[data-n]::after{content:attr(data-n);font-family:var(--font-ui);font-size
 .sheet input.key{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
 
 /* Layout: library shelf of spines/cards on top; full-bleed reader with sticky toolbar and chapter drawer. */
+@font-face{font-family:"OpenDyslexic";src:url("opendyslexic.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 :root{
   --bg:#F2F4F0; --surface:#FFFFFF; --fg:#1B2230; --muted:#5E6A72; --line:#D5DAD3; --accent:#1F5F5B; --accent-fg:#FFFFFF; --mark:#E4EFEA; --hl:#CDE4DC; --spine:rgba(30,40,40,.13); --lfa:55%;
-  --font-display:"Fraunces",Georgia,serif; --font-read:"Spectral",Georgia,serif; --font-ui:"Instrument Sans",system-ui,sans-serif; --font-dys:"Lexend",system-ui,sans-serif;
+  --font-display:"Fraunces",Georgia,serif; --font-read:"Spectral",Georgia,serif; --font-ui:"Instrument Sans",system-ui,sans-serif; --font-dys:"OpenDyslexic",system-ui,sans-serif;
   --size:20px; --measure:34em; --lh:1.65; --read:var(--font-read);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161C;--surface:#1A2029;--fg:#DCE0D8;--muted:#8E9AA0;--line:#2B343E;--accent:#7CBDB4;--accent-fg:#0E1A19;--mark:#1F2B2B;--hl:#2E4A45;--spine:rgba(0,0,0,.45);--lfa:34%;color-scheme:dark}}
@@ -445,7 +446,7 @@ html.reading{overflow:hidden}
   <section class="aa">
   <h3>Reading</h3>
   <div class="ctl"><label>Text size</label><div class="seg" id="sSize"><button data-v="-1" type="button">A&minus;</button><button data-v="1" type="button">A+</button></div></div>
-  <div class="ctl"><label>Typeface</label><div class="seg" id="sFont"><button data-v="serif" type="button">Serif</button><button data-v="sans" type="button">Sans</button><button data-v="dys" type="button" title="Lexend: a typeface shaped to be easier to read for people with dyslexia or low vision">Dyslexic</button></div></div>
+  <div class="ctl"><label>Typeface</label><div class="seg" id="sFont"><button data-v="serif" type="button">Serif</button><button data-v="sans" type="button">Sans</button><button data-v="dys" type="button" title="OpenDyslexic: a typeface designed specifically for readers with dyslexia">Dyslexic</button></div></div>
   <div class="ctl"><label>Line width</label><div class="seg" id="sMeasure"><button data-v="28" type="button">Narrow</button><button data-v="34" type="button">Medium</button><button data-v="42" type="button">Wide</button></div></div>
   <div class="ctl"><label>Line spacing</label><div class="seg" id="sLh"><button data-v="1.5" type="button">Tight</button><button data-v="1.65" type="button">Normal</button><button data-v="1.85" type="button">Loose</button></div></div>
   </section>

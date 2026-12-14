@@ -26,7 +26,7 @@ Open the Aa panel to choose how pages are laid out:
 
 - **Pages shown:** a single page, or a two-page spread like an open book, with page numbers and a spine shadow.
 - **Columns per page:** 1, 2 or 3 text columns on each page.
-- **Text size, typeface, line width and line spacing** apply to every layout. Typeface has a **Dyslexic** option (Lexend), a typeface shaped to be easier to read for people with dyslexia or low vision.
+- **Text size, typeface, line width and line spacing** apply to every layout. Typeface has a **Dyslexic** option (OpenDyslexic), a typeface designed specifically for readers with dyslexia. The font file (`opendyslexic.woff2`) is bundled alongside `index.html` so it loads reliably with no extra network dependency.
 
 If the window is too narrow for the chosen combination, the reader steps down (fewer columns first, then a single page) and says so in the panel. A two-page spread is on by default on wide screens.
 
