@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vektorlabbet</title>
+<meta name="claude:search" content="Interaktivt labb på svenska om skillnaden mellan pixelgrafik (raster) och vektorgrafik. Dra i reglage för zoom, upplösning, Bézierkurvor, nedskalning och filstorlek och jämför resultaten sida vid sida.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: labbänk. Fyra experiment i följd, varje med reglage ovanför två jämförande ytor. */
+:root{--bg:#eef2f8;--panel:#fff;--fg:#141a2e;--muted:#55607a;--line:#cfd7e6;--pix:#c2410c;--vec:#2446d8;--code:#e6ebf5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--panel:#171e33;--fg:#e8ecf7;--muted:#9da8c4;--line:#2d3756;--pix:#ff9a62;--vec:#8aa2ff;--code:#0f1528;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1424;--panel:#171e33;--fg:#e8ecf7;--muted:#9da8c4;--line:#2d3756;--pix:#ff9a62;--vec:#8aa2ff;--code:#0f1528;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,8vw,4rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}h3{font-size:1rem}
+p{margin:0;max-width:65ch}
+.lead{font-size:1.1rem;color:var(--muted);margin-top:8px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:flex;flex-direction:column;font-weight:600;font-size:.9rem;min-width:0}
+output{font-family:'JetBrains Mono',monospace;font-weight:400;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--vec);min-height:28px}
+.check{flex-direction:row;align-items:center;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+figcaption{font:700 1rem 'Space Grotesk',sans-serif}
+.p{color:var(--pix)}.v{color:var(--vec)}
+small{color:var(--muted);font-size:.85rem;line-height:1.45}
+canvas,svg.stage{width:100%;aspect-ratio:1;background:#fff;border:2px solid var(--line);border-radius:4px;display:block;box-sizing:border-box}
+.drag{cursor:grab;touch-action:none}
+.note{border-top:1px dashed var(--line);padding-top:12px}
+pre{margin:0;background:var(--code);padding:12px;border-radius:4px;overflow-x:auto;font:.8rem/1.5 'JetBrains Mono',monospace}
+button{font:600 .9rem Inter,sans-serif;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--vec)}
+:focus-visible{outline:3px solid var(--vec);outline-offset:2px}
+.bar{height:14px;background:currentColor;border-radius:2px;min-width:3px}
+.math{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.formula{font:1.15rem/1.8 'Cambria Math','STIX Two Math',Georgia,serif;overflow-x:auto;white-space:nowrap;padding:6px 0}
+.formula sub{font-size:.7em}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.q span{flex:1 1 220px}
+.q em{flex-basis:100%;font-style:normal;color:var(--muted);font-size:.9rem}
+@media(max-width:560px){.pair{grid-template-columns:1fr}section{padding:14px}}
+</style>
+<main>
+<header>
+<h1>Vektorlabbet</h1>
+<p class="lead">Två sätt att spara en bild. <b class="p">Pixelgrafik</b> sparar färgen på varje ruta i ett rutnät. <b class="v">Vektorgrafik</b> sparar instruktioner om former, som ritas upp på nytt varje gång. Dra i reglagen och se vad det får för följder.</p>
+</header>
+
+<section>
+<h2>1. Förstoringsglaset</h2>
+<p>Samma motiv i båda rutorna. Zooma in och dra i en bild för att flytta utsnittet.</p>
+<div class="ctrls">
+<label>Zoom <output id="zo"></output><input type="range" id="zoom" min="0" max="100" value="0"></label>
+<label>Pixelbildens upplösning <output id="ro"></output><input type="range" id="res" min="8" max="256" value="48"></label>
+<div><label class="check"><input type="checkbox" id="aa" checked> Kantutjämning</label>
+<label class="check"><input type="checkbox" id="grid" checked> Visa pixelrutnät</label>
+<button id="reset" type="button">Återställ vyn</button></div>
+</div>
+<div class="pair">
+<figure><figcaption class="p">Pixelgrafik</figcaption><canvas id="c1" class="drag" aria-label="Pixelversion av motivet"></canvas><small id="pinfo"></small></figure>
+<figure><figcaption class="v">Vektorgrafik</figcaption><canvas id="c2" class="drag" aria-label="Vektorversion av motivet"></canvas><small>Kanterna räknas ut på nytt för varje zoomnivå.</small></figure>
+</div>
+<p class="note">Skärmen består själv av pixlar, så även vektorbilden visas till slut som pixlar. Skillnaden är <em>när</em> de bestäms. Pixelbilden har sina bestämda i förväg. Vektorbilden får nya i exakt den storlek som behövs.</p>
+</section>
+
+<section>
+<h2>2. Bygg en kurva</h2>
+<p>En vektorkurva beskrivs av några få punkter. Dra i de fyra punkterna i högra rutan. De runda ändarna är <b>ankarpunkter</b> och fyrkanterna är <b>handtag</b> som drar i kurvan.</p>
+<div class="ctrls">
+<label>Linjens tjocklek <output id="wo"></output><input type="range" id="sw" min="1" max="20" value="6"></label>
+<label>Rutnätets upplösning <output id="go"></output><input type="range" id="gres" min="8" max="100" value="24"></label>
+</div>
+<div class="pair">
+<figure><figcaption class="p">Samma kurva som pixlar</figcaption><canvas id="c3"></canvas><small id="ginfo"></small></figure>
+<figure><figcaption class="v">Kurvan som vektor</figcaption><svg id="ed" class="stage drag" viewBox="0 0 100 100" aria-label="Redigerbar Bézierkurva">
+<path id="hl" fill="none" stroke="#98a2bd" stroke-width=".6" stroke-dasharray="2 2"/>
+<path id="curve" fill="none" stroke="#2446d8" stroke-linecap="round"/><g id="pts"></g><circle id="dot" r="2.4" fill="#e11d48" stroke="#fff" stroke-width=".7" pointer-events="none"/></svg><small>Fokusera en punkt med Tab och flytta den med piltangenterna.</small></figure>
+</div>
+<div><small>Allt som behöver sparas för vektorkurvan:</small><pre id="code"></pre></div>
+<div class="math">
+<h3>Matematiken bakom kurvan</h3>
+<p>Datorn ritar kurvan med formeln för en <b>kubisk Bézierkurva</b>. <i>P</i><sub>0</sub> och <i>P</i><sub>3</sub> är ankarpunkterna, <i>P</i><sub>1</sub> och <i>P</i><sub>2</sub> är handtagen. Talet <i>t</i> går från 0 (start) till 1 (slut).</p>
+<div class="formula"><i>B</i>(<i>t</i>) = (1−<i>t</i>)³<i>P</i><sub>0</sub> + 3(1−<i>t</i>)²<i>t</i><i>P</i><sub>1</sub> + 3(1−<i>t</i>)<i>t</i>²<i>P</i><sub>2</sub> + <i>t</i>³<i>P</i><sub>3</sub></div>
+<p>Med dina punkter, en formel för x (åt höger) och en för y (nedåt):</p>
+<pre id="eq"></pre>
+<label>Följ kurvan: <output id="to"></output><input type="range" id="tt" min="0" max="100" value="30"></label>
+<pre id="calc" class="v"></pre>
+<small>Den röda pricken i högra rutan visar <i>B</i>(<i>t</i>). Koordinaterna går från 0 till 100.</small>
+</div>
+</section>
+
+<section>
+<h2>3. Krymp och förstora igen</h2>
+<p>Dra ner storleken. Båda bilderna krymps till den och förstoras sedan tillbaka, som när du sparar en liten kopia och senare behöver den stor.</p>
+<label>Storlek på den sparade kopian <output id="so"></output><input type="range" id="sc" min="4" max="100" value="100"></label>
+<div class="pair">
+<figure><figcaption class="p">Pixelgrafik</figcaption><canvas id="c4"></canvas><small id="sinfo"></small></figure>
+<figure><figcaption class="v">Vektorgrafik</figcaption><canvas id="c5"></canvas><small>Inget försvinner. Formerna skalas med matematik och ritas om.</small></figure>
+</div>
+</section>
+
+<section>
+<h2>4. Vad väger filen?</h2>
+<p>Gör motivet större och jämför hur mycket data som behövs.</p>
+<label>Bildens bredd och höjd <output id="fo"></output><input type="range" id="fs" min="32" max="8000" value="512" step="8"></label>
+<div class="p"><b>Pixlar, okomprimerat:</b> <output id="pb"></output><div class="bar" id="pbar"></div></div>
+<div class="v"><b>Vektor (SVG-text):</b> <output id="vb"></output><div class="bar" id="vbar"></div></div>
+<small id="finfo"></small>
+<p class="note">Format som PNG och JPEG komprimerar pixelbilder, så riktiga filer blir mindre än så här. En vektorfil växer i stället med antalet former. Ett foto översatt till former kan bli enormt.</p>
+</section>
+
+<section>
+<h2>5. Teckning eller fotografi?</h2>
+<p>Valet beror mest på motivet. Några få tydliga former är lätta att beskriva med matematik. Ett fotografi har nya färger nästan överallt.</p>
+<div class="pair">
+<div><h3 class="v">Vektor: enklare teckningar och illustrationer</h3>
+<ul><li>Logotyper och ikoner</li><li>Skyltar, kartor och diagram</li><li>Platta illustrationer och seriefigurer</li><li>Tryck i stora format och gravyr</li></ul></div>
+<div><h3 class="p">Pixlar: fotografier och detaljrika bilder</h3>
+<ul><li>Foton från kamera eller mobil</li><li>Skannade målningar</li><li>Fotoretusch och bildmontage</li><li>Skärmdumpar</li></ul></div>
+</div>
+<p>Prova att återskapa ett fotoliknande motiv med vektorformer. Här blir varje färgfläck en egen liten rektangel.</p>
+<label>Detaljrikedom <output id="do"></output><input type="range" id="det" min="0" max="100" value="30"></label>
+<div class="pair">
+<figure><figcaption class="v">Teckningen: 5 former</figcaption><canvas id="c6" aria-label="Enkel teckning"></canvas><small id="d1"></small></figure>
+<figure><figcaption class="p">Fotoliknande motiv</figcaption><canvas id="c7" aria-label="Solnedgång över berg och vatten, uppbyggd av rektanglar"></canvas><small id="d2"></small></figure>
+</div>
+<p id="verdict" aria-live="polite"></p>
+<small>Förenklad modell. Riktiga program kan slå ihop ytor till större former, men ett foto kräver ändå väldigt många.</small>
+</section>
+
+<section>
+<h2>6. Vilken väljer du?</h2>
+<div class="quiz" id="quiz"></div>
+<p class="note"><b class="p">Pixlar</b> (JPEG, PNG, WebP, GIF) passar foton och målade bilder med mjuka övergångar. <b class="v">Vektor</b> (SVG, AI, EPS, många PDF:er) passar loggor, ikoner, typsnitt, kartor och ritningar.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const shapes=[
+ ['#ffd23f','M50 6a44 44 0 1 0 .01 0Z'],
+ ['#2446d8','M50 15L59 39L85 40L65 56L72 82L50 67L28 82L35 56L15 40L41 39Z'],
+ ['#ef5b3a','M12 66C28 50 40 84 56 70S80 58 89 63L84 75C70 68 66 86 49 83S28 68 17 77Z'],
+ ['#ffffff','M50 37a8 8 0 1 0 .01 0Z'],
+ ['#141a2e','M51 41a3.5 3.5 0 1 0 .01 0Z']];
+const svgText='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+shapes.map(s=>`<path fill="${s[0]}" d="${s[1]}"/>`).join('')+'</svg>';
+const paths=shapes.map(s=>[s[0],new Path2D(s[1])]);
+function art(x){for(const[c,p]of paths){x.fillStyle=c;x.fill(p)}}
+function mk(n){const c=document.createElement('canvas');c.width=c.height=Math.max(1,n);return c}
+function fit(c){const n=Math.max(100,Math.round(c.clientWidth*(devicePixelRatio||1)));if(c.width!==n)c.width=c.height=n;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,n,n);return[x,n]}
+function raster(n,aa,draw){const c=mk(n),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,n,n);x.scale(n/100,n/100);draw(x);
+ if(!aa){const im=x.getImageData(0,0,n,n),d=im.data,pal=['#ffffff',...shapes.map(s=>s[0])].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+  for(let i=0;i<d.length;i+=4){let best,m=1e9;for(const p of pal){const q=(d[i]-p[0])**2+(d[i+1]-p[1])**2+(d[i+2]-p[2])**2;if(q<m){m=q;best=p}}d[i]=best[0];d[i+1]=best[1];d[i+2]=best[2]}
+  x.putImageData(im,0,0)}
+ return c}
+function gridlines(x,size,step,off0,off1){x.strokeStyle='rgba(60,70,100,.3)';x.lineWidth=1;x.beginPath();for(let p=off0;p<=size;p+=step){x.moveTo(p,0);x.lineTo(p,size)}for(let p=off1;p<=size;p+=step){x.moveTo(0,p);x.lineTo(size,p)}x.stroke()}
+const num=n=>n.toLocaleString('sv-SE',{maximumFractionDigits:1});
+
+/* 1 */
+let cx=50,cy=50;
+const zval=()=>Math.pow(32,$('zoom').value/100);
+function clamp(){const h=50/zval();cx=Math.min(100-h,Math.max(h,cx));cy=Math.min(100-h,Math.max(h,cy))}
+function lens(){clamp();const z=zval(),n=+$('res').value,w=100/z,l=cx-w/2,t=cy-w/2;
+ $('zo').textContent=num(z)+' ×';$('ro').textContent=`${n} × ${n} px`;
+ let[x,s]=fit($('c1'));x.imageSmoothingEnabled=false;x.drawImage(raster(n,$('aa').checked,art),l*n/100,t*n/100,w*n/100,w*n/100,0,0,s,s);
+ const cell=s*z/n;if($('grid').checked&&cell>=6)gridlines(x,s,cell,(Math.ceil(l*n/100)-l*n/100)*cell,(Math.ceil(t*n/100)-t*n/100)*cell);
+ $('pinfo').textContent=`${num(n*n)} pixlar sparade. ${num(Math.ceil(n/z))} × ${num(Math.ceil(n/z))} syns just nu.`;
+ [x,s]=fit($('c2'));x.scale(s/w,s/w);x.translate(-l,-t);art(x)}
+for(const id of['c1','c2']){const c=$(id);let last;
+ c.onpointerdown=e=>{last=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!last)return;const k=100/zval()/c.clientWidth;cx-=(e.clientX-last[0])*k;cy-=(e.clientY-last[1])*k;last=[e.clientX,e.clientY];lens()};
+ c.onpointerup=c.onpointercancel=()=>last=null}
+$('zoom').oninput=()=>{if(cx===50&&cy===50&&+$('zoom').value>0){cx=68;cy=50}lens()};
+for(const id of['res','aa','grid'])$(id).oninput=lens;
+$('reset').onclick=()=>{cx=cy=50;$('zoom').value=0;lens()};
+
+/* 2 */
+const P=[[12,75],[25,10],[70,95],[88,25]],NS='http://www.w3.org/2000/svg';
+const names=['Ankarpunkt 1','Handtag 1','Handtag 2','Ankarpunkt 2'];
+const nodes=P.map((p,i)=>{const end=i===0||i===3,n=document.createElementNS(NS,end?'circle':'rect');
+ if(end)n.setAttribute('r',3.2);else{n.setAttribute('width',5.6);n.setAttribute('height',5.6)}
+ n.setAttribute('fill','#fff');n.setAttribute('stroke','#141a2e');n.setAttribute('stroke-width','1.2');n.setAttribute('tabindex','0');n.setAttribute('aria-label',names[i]);$('pts').append(n);
+ n.onkeydown=e=>{const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!d)return;e.preventDefault();move(i,P[i][0]+d[0],P[i][1]+d[1])};
+ return n});
+function move(i,x,y){P[i]=[Math.round(Math.min(97,Math.max(3,x))),Math.round(Math.min(97,Math.max(3,y)))];curve()}
+let held=-1;const ed=$('ed');
+ed.onpointerdown=e=>{const r=ed.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+ const d=P.map(p=>Math.hypot(p[0]-x,p[1]-y)),i=d.indexOf(Math.min(...d));if(d[i]<12){held=i;ed.setPointerCapture(e.pointerId)}};
+ed.onpointermove=e=>{if(held<0)return;const r=ed.getBoundingClientRect();move(held,(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)};
+ed.onpointerup=ed.onpointercancel=()=>held=-1;
+function curve(){const[a,b,c,d]=P,path=`M${a} C${b} ${c} ${d}`,w=+$('sw').value,n=+$('gres').value;
+ $('curve').setAttribute('d',path);$('curve').setAttribute('stroke-width',w);$('hl').setAttribute('d',`M${a}L${b}M${d}L${c}`);
+ nodes.forEach((e,i)=>{const end=i===0||i===3;e.setAttribute(end?'cx':'x',P[i][0]-(end?0:2.8));e.setAttribute(end?'cy':'y',P[i][1]-(end?0:2.8))});
+ $('wo').textContent=w;$('go').textContent=`${n} × ${n} px`;
+ const off=mk(n),o=off.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,n,n);o.scale(n/100,n/100);o.strokeStyle='#c2410c';o.lineWidth=w;o.lineCap='round';o.stroke(new Path2D(path));
+ const[x,s]=fit($('c3'));x.imageSmoothingEnabled=false;x.drawImage(off,0,0,s,s);if(s/n>=5)gridlines(x,s,s/n,0,0);
+ const text=`<path d="${path}" stroke-width="${w}"/>`;$('code').textContent=text;
+ const t=$('tt').value/100,u=1-t,k=[u*u*u,3*u*u*t,3*u*t*t,t*t*t],f=v=>v.toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const at=j=>k.reduce((m,q,i)=>m+q*P[i][j],0),row=(j,axis)=>`${axis}(t) = ${a[j]}·(1−t)³ + 3·${b[j]}·(1−t)²t + 3·${c[j]}·(1−t)t² + ${d[j]}·t³`;
+ const sum=(j,axis)=>`${axis} = ${k.map((q,i)=>f(q)+'·'+P[i][j]).join(' + ')} ≈ ${num(at(j))}`;
+ $('eq').textContent=row(0,'x')+'\n'+row(1,'y');$('to').textContent='t = '+f(t);
+ $('calc').textContent=sum(0,'x')+'\n'+sum(1,'y');$('dot').setAttribute('cx',at(0));$('dot').setAttribute('cy',at(1));
+ $('ginfo').textContent=`${num(n*n)} färgvärden att spara, mot ${text.length} tecken för vektorn.`}
+$('sw').oninput=$('gres').oninput=curve;
+$('tt').oninput=curve;
+
+/* 3 */
+function shrink(){const p=+$('sc').value,n=Math.round(256*p/100);$('so').textContent=`${p} % (${n} × ${n} px)`;
+ let[x,s]=fit($('c4'));const big=raster(256,true,art),small=mk(n),o=small.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(big,0,0,n,n);x.drawImage(small,0,0,s,s);
+ $('sinfo').textContent=`Ungefär ${num(n*n/65536*100)} % av pixlarna finns kvar. Detaljerna går inte att få tillbaka.`;
+ [x,s]=fit($('c5'));x.scale(s/100,s/100);art(x)}
+$('sc').oninput=shrink;
+
+/* 4 */
+const size=b=>b<1024?b+' byte':b<1048576?num(b/1024)+' kB':num(b/1048576)+' MB';
+function weigh(){const w=+$('fs').value,pb=w*w*3,vb=new Blob([svgText]).size,max=8000*8000*3;
+ $('fo').textContent=`${num(w)} × ${num(w)} px`;$('pb').textContent=size(pb);$('vb').textContent=size(vb);
+ $('pbar').style.width=(pb/max*100)+'%';$('vbar').style.width=(vb/max*100)+'%';
+ $('finfo').textContent=`Vid tryck i 300 ppi räcker pixelbilden till ${num(w/300*2.54)} cm. Pixelfilen är här ${num(pb/vb)} gånger ${pb<vb?'så stor som':'större än'} vektorfilen.`}
+$('fs').oninput=weigh;
+
+/* 5 */
+[['Ett semesterfoto från stranden','p','Tusentals färgskiftningar som inte går att beskriva med några få former.'],
+ ['En logotyp som ska finnas på både visitkort och husfasad','v','En och samma fil är skarp i alla storlekar.'],
+ ['En skärmdump av ett datorspel','p','Bilden finns redan som pixlar.'],
+ ['Bokstäverna i ett typsnitt','v','Varje tecken är konturer av kurvor, så texten kan sättas i valfri storlek.']]
+.forEach(([t,a,why])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<span>${t}</span>`;const em=document.createElement('em');em.setAttribute('aria-live','polite');
+ for(const[k,l]of[['p','Pixlar'],['v','Vektor']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>em.textContent=(k===a?'Rätt. ':'Inte riktigt. ')+why;d.append(b)}
+ d.append(em);$('quiz').append(d)});
+
+/* foto */
+function scene(u,v){const h=Math.sin(u*437+v*911)*43758.5,g=(h-Math.floor(h)-.5)*22;
+ const ridge=.55+.09*Math.sin(u*9)+.04*Math.sin(u*27+1)+.012*Math.sin(u*83),sun=Math.hypot(u-.64,v-.38);
+ let c;
+ if(v>.72){const w=Math.sin(v*190+Math.sin(u*23)*3)*18,r=Math.max(0,1-Math.abs(u-.64)*7)*130;c=[45+r+w,60+r*.6+w,105+w]}
+ else if(v>ridge){const d=(v-ridge)*160;c=[70-d,45-d*.6,85-d*.5]}
+ else{c=[60+v*330,70+v*170,160-v*60];const q=Math.max(0,1-sun*3.5);c=[c[0]+q*120,c[1]+q*110,c[2]+q*40];if(sun<.085)c=[255,236,170]}
+ return c.map(x=>x+g)}
+function photo(){const n=Math.round(4*Math.pow(128,$('det').value/100)),off=mk(n),o=off.getContext('2d'),im=o.createImageData(n,n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,c=scene((x+.5)/n,(y+.5)/n);im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255}
+ o.putImageData(im,0,0);
+ let[x,s]=fit($('c7'));x.imageSmoothingEnabled=false;x.drawImage(off,0,0,s,s);
+ [x,s]=fit($('c6'));x.scale(s/100,s/100);art(x);
+ const count=n*n,vb=count*45,pb=512*512*3,few=new Blob([svgText]).size;
+ $('do').textContent=`${num(count)} rektanglar`;
+ $('d1').textContent=`Vektorfil: ${size(few)}. Pixelbild i 512 × 512: ${size(pb)}.`;
+ $('d2').textContent=`Vektorfil: cirka ${size(vb)}. Pixelbild i 512 × 512: ${size(pb)}.`;
+ $('verdict').textContent=vb<pb?'Vektorfilen är fortfarande liten, men bilden ser kantig ut och liknar inte ett foto. Dra upp detaljrikedomen.':'Nu börjar det likna ett foto, men vektorfilen har blivit större än pixelbilden.'}
+$('det').oninput=photo;
+
+function all(){lens();curve();shrink();weigh();photo()}
+let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(all,100)});all();
+</script>
+
+</body></html>
