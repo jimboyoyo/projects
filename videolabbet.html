@@ -3,992 +3,678 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Videolabbet 2.0 – Upplösning, FPS, Progressive/Interlace & Komprimering</title>
+  <title>Videolabbet – Ren & Stabil Version</title>
   <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-panel: #111827;
-      --bg-card: #1e293b;
-      --bg-card-soft: #162032;
-      --border: #2c3a4f;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-cyan: #22d3ee;
-      --accent-amber: #f59e0b;
-      --accent-green: #10b981;
-      --accent-purple: #a855f7;
-      --accent-rose: #f43f5e;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.55;
       padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0b1120;
+      color: #f1f5f9;
+      line-height: 1.5;
     }
+    .wrap { max-width: 1280px; margin: 0 auto; }
 
-    .container {
-      max-width: 1420px;
-      margin: 0 auto;
-    }
-
-    /* Header */
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 24px;
-      margin-bottom: 20px;
-    }
-
-    .title-group h1 {
-      margin: 0;
-      font-size: 1.65rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-edu {
-      background: rgba(34, 211, 238, 0.15);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .title-group p {
-      margin: 6px 0 0;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .presets span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-right: 4px;
-    }
-
-    button {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    button:hover {
-      border-color: var(--accent-cyan);
-      background: #253349;
-    }
-
-    button.active {
-      background: var(--accent-cyan);
-      color: #0b1120;
-      border-color: var(--accent-cyan);
-    }
-
-    button.btn-success {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--accent-green);
-      color: #6ee7b7;
-    }
-
-    button.btn-success.paused {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--accent-amber);
-      color: #fcd34d;
-    }
-
-    /* Top Control Bar */
-    .control-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 20px;
-    }
-
-    .scene-bar {
+      background: #111827;
+      border: 1px solid #2c3a4f;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
     }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin-top: 4px; }
 
-    .scene-buttons, .playback-buttons {
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: #22d3ee; background: #263449; }
+    button.active { background: #22d3ee; color: #0b1120; border-color: #22d3ee; }
+
+    /* Global controls */
+    .panel {
+      background: #111827;
+      border: 1px solid #2c3a4f;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #2c3a4f;
     }
-
-    .scene-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    .top-grid {
+    .grid-4 {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
     }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
 
-    @media (max-width: 1240px) {
-      .top-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 780px) {
-      .top-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .ctrl-box {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border);
+    .box {
+      background: #162032;
+      border: 1px solid #2c3a4f;
       border-radius: 10px;
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 12px;
     }
-
-    .ctrl-box.source-box {
-      border-color: rgba(34, 211, 238, 0.45);
-      background: linear-gradient(180deg, rgba(34, 211, 238, 0.08) 0%, var(--bg-card-soft) 100%);
-    }
-
-    .ctrl-header {
+    .box-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .ctrl-title {
       font-weight: 700;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .value-pill {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      color: var(--accent-cyan);
-      white-space: nowrap;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent-cyan);
-      cursor: pointer;
-      margin: 4px 0;
-    }
-
-    .range-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.73rem;
-      color: var(--text-muted);
+      font-size: 0.9rem;
       margin-bottom: 8px;
     }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 6px 0 8px;
-    }
-
-    .segmented button {
-      padding: 6px 8px;
+    .pill {
+      font-family: monospace;
+      background: #0b1120;
+      color: #22d3ee;
+      border: 1px solid #334155;
+      padding: 2px 7px;
+      border-radius: 6px;
       font-size: 0.78rem;
-      text-align: center;
     }
-
-    .ctrl-desc {
+    input[type="range"] { width: 100%; accent-color: #22d3ee; cursor: pointer; }
+    .desc {
       margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.25);
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
-      line-height: 1.42;
+      border-top: 1px dashed #334155;
+      padding-top: 6px;
     }
 
-    .ctrl-desc strong {
-      color: #f8fafc;
-    }
-
-    /* Monitors Grid */
-    .monitors-grid {
+    /* Monitors */
+    .monitors {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 24px;
+      gap: 18px;
     }
+    @media (max-width: 900px) { .monitors { grid-template-columns: 1fr; } }
 
-    @media (max-width: 1024px) {
-      .monitors-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .monitor-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .monitor {
+      background: #111827;
+      border: 1px solid #2c3a4f;
+      border-radius: 12px;
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
+    .monitor.a { border-top: 4px solid #22d3ee; }
+    .monitor.b { border-top: 4px solid #f59e0b; }
 
-    .monitor-card.screen-a {
-      border-top: 3px solid var(--accent-cyan);
-    }
-
-    .monitor-card.screen-b {
-      border-top: 3px solid var(--accent-amber);
-    }
-
-    .monitor-top {
+    .mon-head {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-
-    .monitor-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       font-weight: 800;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
     }
-
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .screen-a .dot { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
-    .screen-b .dot { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
-
-    .monitor-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .badge-stat {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-    }
-
-    .badge-scale-up {
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.45);
-      background: rgba(244, 63, 94, 0.12);
-    }
-
-    .badge-scale-down {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
-    }
-
-    .badge-scale-native {
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .canvas-wrapper {
+    .canvas-box {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #050811;
-      border-radius: 10px;
-      overflow: hidden;
+      background: #020617;
       border: 1px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
     }
-
     canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-
-    .hud-overlay {
+    .hud {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       pointer-events: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.74rem;
+      font-family: monospace;
+      font-size: 0.75rem;
     }
-
-    .hud-tag {
-      background: rgba(11, 17, 32, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.3);
+    .hud span {
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid #334155;
       padding: 3px 8px;
       border-radius: 5px;
-      color: #f8fafc;
     }
 
-    .fps-strip {
-      display: flex;
-      align-items: center;
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
+    }
+    @media (max-width: 600px) { .sub-grid { grid-template-columns: 1fr; } }
+
+    .sub-box {
+      background: #162032;
+      border: 1px solid #2c3a4f;
       border-radius: 8px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .pulse-light {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #334155;
-      transition: background 0.05s;
-      flex-shrink: 0;
-    }
-
-    .pulse-light.flash-a { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
-    .pulse-light.flash-b { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
-
-    .timeline-ticks {
-      flex: 1;
-      height: 14px;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      overflow: hidden;
-    }
-
-    .tick-bar {
-      flex: 1;
-      height: 100%;
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 2px;
-    }
-
-    .screen-a .tick-bar.active { background: var(--accent-cyan); }
-    .screen-b .tick-bar.active { background: var(--accent-amber); }
-
-    /* 3 Control Cards inside each Monitor */
-    .monitor-controls-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 680px) {
-      .monitor-controls-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .sub-card {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .sub-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .sub-card-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .sub-card-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .screen-a .sub-card-val { color: var(--accent-cyan); }
-    .screen-b .sub-card-val { color: var(--accent-amber); }
-
-    .comp-quick {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin: 5px 0;
-    }
-
-    .comp-quick button {
-      padding: 4px 4px;
-      font-size: 0.7rem;
-      border-radius: 5px;
-    }
-
-    .meter-bar {
-      width: 100%;
-      height: 6px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 6px 0;
-      border: 1px solid #334155;
-    }
-
-    .meter-fill {
-      height: 100%;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .sub-meta {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.38;
-    }
-
-    .sub-meta strong {
-      color: #f1f5f9;
-    }
-
-    .monitor-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      padding: 10px;
       font-size: 0.8rem;
     }
+    .sub-box strong { display: block; margin-bottom: 4px; color: #e2e8f0; }
+    .sub-val { font-family: monospace; font-weight: 700; color: #22d3ee; margin-bottom: 4px; display: block; }
+    .monitor.b .sub-val { color: #f59e0b; }
 
-    .data-readout {
+    .stats-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    /* Knowledge Tabs & Quiz */
-    .edu-section {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 24px;
-      margin-bottom: 24px;
-    }
-
-    .edu-section h2 {
-      margin: 0 0 14px;
-      font-size: 1.25rem;
-    }
-
-    .tabs {
-      display: flex;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-    }
-
-    .info-card {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px;
-    }
-
-    .info-card h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      color: var(--accent-cyan);
-    }
-
-    .info-card p, .info-card ul {
-      margin: 0;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-    }
-
-    .info-card ul {
-      padding-left: 18px;
-    }
-
-    .info-card li {
-      margin-bottom: 5px;
-    }
-
-    /* Slowmotion Calculator */
-    .calc-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    select {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-    }
-
-    .calc-result {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid #2c3a4f;
       border-radius: 8px;
-      font-size: 0.9rem;
-      color: #d1fae5;
-    }
-
-    /* Quiz */
-    .quiz-item {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-
-    .quiz-q {
-      font-weight: 700;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
-    }
-
-    .quiz-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .quiz-feedback {
-      margin-top: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 8px 12px;
+      font-family: monospace;
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
-<div class="container">
-  <!-- HEADER -->
+<div class="wrap">
   <header>
-    <div class="title-group">
-      <h1>🎬 Videolabbet 2.0 <span class="badge-edu">Medieproduktion</span></h1>
-      <p>Jämför källvideo (Progressive vs. Interlace), skärmupplösning, bildfrekvens (FPS), slutartid och komprimering i realtid.</p>
+    <div>
+      <h1>🎬 Videolabbet – Ren & Stabil Version</h1>
+      <div class="sub">Jämför källvideo (Progressive vs Interlace), skärmupplösning, FPS och komprimering i realtid.</div>
     </div>
-    <div class="presets">
-      <span>Snabbscenarier:</span>
-      <button onclick="applyPreset('cinema')">🎥 Bio (24p vs 60p)</button>
-      <button onclick="applyPreset('tv_interlace')">📺 Äldre TV (1080i vs 1080p)</button>
-      <button onclick="applyPreset('compression')">📦 Hård komprimering vs ProRes</button>
-      <button onclick="applyPreset('upscale')">🔍 480p-källa på 4K-skärm</button>
+    <div class="btn-row">
+      <button id="btnPlay">⏸ Pausa</button>
+      <button id="btnStep">⏭ Stega 1 ruta</button>
     </div>
   </header>
 
-  <!-- GLOBAL CONTROLS -->
-  <section class="control-panel">
-    <div class="scene-bar">
-      <div class="scene-buttons">
-        <span class="scene-label">Testscen:</span>
-        <button id="scene-race" class="active" onclick="setScene('race')">🏎️ Snabb racerbil & konfetti</button>
-        <button id="scene-pendulum" onclick="setScene('pendulum')">⏱️ Studsande pendel & rutnät</button>
-        <button id="scene-credits" onclick="setScene('credits')">🎞️ Rullande eftertexter & tidskod</button>
+  <!-- ÖVRE REGLAGE -->
+  <section class="panel">
+    <div class="top-bar">
+      <div class="btn-row">
+        <button id="sceneRace" class="active">🏎️ Racerbil & Konfetti</button>
+        <button id="scenePendulum">⏱️ Pendel & Skärpetest</button>
       </div>
-      <div class="playback-buttons">
-        <button id="btn-play" class="btn-success" onclick="togglePlay()">⏸ Pausa</button>
-        <button onclick="stepFrame()">⏭ Stega 1 bildruta</button>
+      <div class="btn-row">
+        <button id="scanP" class="active">Progressive (p)</button>
+        <button id="scanI">Interlace (i)</button>
       </div>
     </div>
 
-    <!-- 5 TOP CONTROL BOXES -->
-    <div class="top-grid">
-      <!-- 1. ORIGINALVIDEO (KÄLLFIL) -->
-      <div class="ctrl-box source-box">
-        <div>
-          <div class="ctrl-header">
-            <span class="ctrl-title">🎞️ Originalvideo (Källfil)</span>
-            <span class="value-pill" id="val-source">1080p (Full HD)</span>
-          </div>
-          <input type="range" id="slider-source" min="0" max="5" step="1" value="2" oninput="updateSource()" />
-          <div class="range-ticks">
-            <span>480p SD</span>
-            <span>1080 Full HD</span>
-            <span>6K Cinema</span>
-          </div>
-          <div class="segmented">
-            <button id="scan-p" class="active" onclick="setScanMode('p')">Progressive (p)</button>
-            <button id="scan-i" onclick="setScanMode('i')">Interlace (i)</button>
-          </div>
-        </div>
-        <div class="ctrl-desc" id="desc-source">
-          <strong>Bild & Data:</strong> En 1080p-källa ger skarp helbild utan ränder. Skärmar med högre upplösning än källan måste skala upp bilden utan att ny detalj skapas.
-        </div>
+    <div class="grid-4">
+      <div class="box">
+        <div class="box-head"><span>🎞️ Originalkälla</span><span class="pill" id="lblSource">1080p</span></div>
+        <input type="range" id="inSource" min="0" max="3" step="1" value="2" />
+        <div class="desc" id="descSource"><strong>Bild & Data:</strong> 1080p-källa ger skarp helbild utan linjefel.</div>
       </div>
 
-      <!-- 2. RÖRELSEHASTIGHET -->
-      <div class="ctrl-box">
-        <div>
-          <div class="ctrl-header">
-            <span class="ctrl-title">💨 Rörelsehastighet</span>
-            <span class="value-pill" id="val-speed">1.0×</span>
-          </div>
-          <input type="range" id="slider-speed" min="0.2" max="2.5" step="0.1" value="1.0" oninput="updateGlobals()" />
-          <div class="range-ticks">
-            <span>0.2× Slowmo</span>
-            <span>1.0× Normal</span>
-            <span>2.5× Snabb</span>
-          </div>
-        </div>
-        <div class="ctrl-desc">
-          <strong>Bild & Data:</strong> Snabba rörelser avslöjar hackighet vid låg FPS. Vid <em>inter-frame</em>-komprimering (H.264) kräver mycket rörelse högre bitrate för att inte bli blockig.
-        </div>
+      <div class="box">
+        <div class="box-head"><span>💨 Rörelsehastighet</span><span class="pill" id="lblSpeed">1.0×</span></div>
+        <input type="range" id="inSpeed" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <div class="desc"><strong>Bild & Data:</strong> Snabba rörelser avslöjar låg FPS och kräver högre bitrate.</div>
       </div>
 
-      <!-- 3. 180-GRADERS SLUTARTID -->
-      <div class="ctrl-box">
-        <div>
-          <div class="ctrl-header">
-            <span class="ctrl-title">🎥 180°-slutartid (Blur)</span>
-            <span class="value-pill" id="val-blur">50% (180° Bio)</span>
-          </div>
-          <input type="range" id="slider-blur" min="0" max="100" step="5" value="50" oninput="updateGlobals()" />
-          <div class="range-ticks">
-            <span>0% (Skarp)</span>
-            <span>50% (180° Bio)</span>
-            <span>100% (360°)</span>
-          </div>
-        </div>
-        <div class="ctrl-desc">
-          <strong>Bild & Data:</strong> Slutartiden (t.ex. 1/50 s vid 25 FPS) smetar ut rörelser mjukt för ögat. Mjuk oskärpa är dessutom lättare för en codec att komprimera än knivskarpt brus.
-        </div>
+      <div class="box">
+        <div class="box-head"><span>🎥 180°-slutartid</span><span class="pill" id="lblBlur">50% (180°)</span></div>
+        <input type="range" id="inBlur" min="0" max="100" step="10" value="50" />
+        <div class="desc"><strong>Bild & Data:</strong> Ger naturlig rörelseoskärpa och gör bilden lättare att komprimera.</div>
       </div>
 
-      <!-- 4. MASTER KOMPRIMERING -->
-      <div class="ctrl-box">
-        <div>
-          <div class="ctrl-header">
-            <span class="ctrl-title">📦 Master-komprimering</span>
-            <span class="value-pill" id="val-master-comp">Normal (Web)</span>
-          </div>
-          <input type="range" id="slider-master-comp" min="0" max="100" step="5" value="45" oninput="updateMasterComp()" />
-          <div class="range-ticks">
-            <span>Tung (Låg)</span>
-            <span>Normal Web</span>
-            <span>ProRes (Hög)</span>
-          </div>
-        </div>
-        <div class="ctrl-desc">
-          <strong>Bild & Data:</strong> Styr båda skärmarna samtidigt. Hård komprimering kastar bort färg- och detaljinformation för små filer, medan ProRes behåller nästan all data.
-        </div>
-      </div>
-
-      <!-- 5. ZOOM-LUPP -->
-      <div class="ctrl-box">
-        <div>
-          <div class="ctrl-header">
-            <span class="ctrl-title">🔍 Zoom-lupp</span>
-            <span class="value-pill" id="val-zoom">1.0×</span>
-          </div>
-          <input type="range" id="slider-zoom" min="1" max="8" step="0.5" value="1" oninput="updateGlobals()" />
-          <div class="range-ticks">
-            <span>1× Helbild</span>
-            <span>4× Närbild</span>
-            <span>8× Pixelnivå</span>
-          </div>
-        </div>
-        <div class="ctrl-desc">
-          <strong>Bild & Data:</strong> Förstorar utsnittet digitalt utan att ändra filens datamängd. Visar tydligt skillnaden mellan låg källupplösning, komprimeringsblock och skarp 4K-bild.
-        </div>
+      <div class="box">
+        <div class="box-head"><span>🔍 Zoom-lupp</span><span class="pill" id="lblZoom">1.0×</span></div>
+        <input type="range" id="inZoom" min="1" max="6" step="0.5" value="1" />
+        <div class="desc"><strong>Bild & Data:</strong> Förstorar bilden utan ny data – avslöjar pixlar och komprimeringsblock.</div>
       </div>
     </div>
   </section>
 
-  <!-- DUAL MONITORS -->
-  <section class="monitors-grid">
-    <!-- SCREEN A -->
-    <div class="monitor-card screen-a">
-      <div class="monitor-top">
-        <div class="monitor-title"><span class="dot"></span> Skärm A (Jämförelse)</div>
-        <div class="monitor-badges">
-          <span class="badge-stat" id="a-badge-res">1080p • 24 FPS</span>
-          <span class="badge-stat badge-scale-native" id="a-badge-scale">1:1 Källmatch</span>
+  <!-- TVÅ EXEMPELSKÄRMAR -->
+  <section class="monitors">
+    <!-- SKÄRM A -->
+    <div class="monitor a">
+      <div class="mon-head">
+        <span>🔵 Skärm A</span>
+        <span class="pill" id="badgeA">1080p • 24 FPS</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="canvasA" width="640" height="360"></canvas>
+        <div class="hud">
+          <span id="hudALeft">KÄLLA: 1080p → 1080p</span>
+          <span id="hudARight">SLUTARE: 1/48s</span>
         </div>
       </div>
 
-      <div class="canvas-wrapper">
-        <canvas id="canvas-a" width="800" height="450"></canvas>
-        <div class="hud-overlay">
-          <span class="hud-tag" id="hud-a-left">KÄLLA: 1080p → SKÄRM: 1080p</span>
-          <span class="hud-tag" id="hud-a-right">SLUTARE: 1/48s</span>
+      <div class="sub-grid">
+        <div class="sub-box">
+          <strong>1. Upplösning</strong>
+          <span class="sub-val" id="valARes">1080p</span>
+          <input type="range" id="inARes" min="0" max="4" step="1" value="3" />
+        </div>
+        <div class="sub-box">
+          <strong>2. Bildfrekvens</strong>
+          <span class="sub-val" id="valAFps">24 FPS</span>
+          <input type="range" id="inAFps" min="0" max="4" step="1" value="1" />
+        </div>
+        <div class="sub-box">
+          <strong>3. Komprimering</strong>
+          <span class="sub-val" id="valAComp">Normal (50%)</span>
+          <input type="range" id="inAComp" min="5" max="100" step="5" value="50" />
         </div>
       </div>
 
-      <div class="fps-strip">
-        <div class="pulse-light" id="pulse-a"></div>
-        <span>Bildpuls:</span>
-        <div class="timeline-ticks" id="ticks-a"></div>
-        <span id="a-fps-text">24 bildrutor/s</span>
-      </div>
-
-      <div class="monitor-controls-grid">
-        <!-- Res A -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">1. Skärmupplösning</span>
-              <span class="sub-card-val" id="a-res-val">1080p</span>
-            </div>
-            <input type="range" id="a-res" min="0" max="6" step="1" value="4" oninput="updateMonitor('a')" />
-          </div>
-          <div class="sub-meta" id="a-res-meta">1920×1080 px (2,07 MP). Standard för HD-TV och YouTube.</div>
-        </div>
-
-        <!-- FPS A -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">2. Bildfrekvens (FPS)</span>
-              <span class="sub-card-val" id="a-fps-val">24 FPS</span>
-            </div>
-            <input type="range" id="a-fps" min="0" max="6" step="1" value="2" oninput="updateMonitor('a')" />
-          </div>
-          <div class="sub-meta" id="a-fps-meta">180°-slutare: <strong>1/48 s</strong>. Klassisk biokänsla med mjuk rörelse.</div>
-        </div>
-
-        <!-- Compression A -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">3. Komprimering</span>
-              <span class="sub-card-val" id="a-comp-val">Normal (45%)</span>
-            </div>
-            <div class="comp-quick">
-              <button onclick="setMonitorComp('a', 10)">Tung</button>
-              <button onclick="setMonitorComp('a', 45)">Normal</button>
-              <button onclick="setMonitorComp('a', 92)">ProRes</button>
-            </div>
-            <input type="range" id="a-comp" min="0" max="100" step="5" value="45" oninput="updateMonitor('a')" />
-            <div class="meter-bar"><div class="meter-fill" id="a-comp-meter" style="width:45%; background:#22d3ee;"></div></div>
-          </div>
-          <div class="sub-meta" id="a-comp-meta">H.264 (4:2:0) • Sparar <strong>98,5%</strong> rådata. Bra balans för webb.</div>
-        </div>
-      </div>
-
-      <div class="monitor-footer">
-        <div class="data-readout" id="a-data-readout">
-          <span>Bitrate: <strong>12 Mbps</strong></span>
-          <span>1 min fil: <strong>90 MB</strong></span>
-        </div>
-        <button onclick="copyMonitor('a', 'b')">Kopiera A → B</button>
-      </div>
+      <div class="stats-bar" id="statsA">Bitrate: 12.0 Mbps | 1 min: 90 MB</div>
     </div>
 
-    <!-- SCREEN B -->
-    <div class="monitor-card screen-b">
-      <div class="monitor-top">
-        <div class="monitor-title"><span class="dot"></span> Skärm B (Referens)</div>
-        <div class="monitor-badges">
-          <span class="badge-stat" id="b-badge-res">4K UHD • 60 FPS</span>
-          <span class="badge-stat badge-scale-up" id="b-badge-scale">Uppskalad från 1080p</span>
+    <!-- SKÄRM B -->
+    <div class="monitor b">
+      <div class="mon-head">
+        <span>🟠 Skärm B</span>
+        <span class="pill" id="badgeB" style="color:#f59e0b;">4K UHD • 60 FPS</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="canvasB" width="640" height="360"></canvas>
+        <div class="hud">
+          <span id="hudBLeft">KÄLLA: 1080p → 4K UHD</span>
+          <span id="hudBRight">SLUTARE: 1/120s</span>
         </div>
       </div>
 
-      <div class="canvas-wrapper">
-        <canvas id="canvas-b" width="800" height="450"></canvas>
-        <div class="hud-overlay">
-          <span class="hud-tag" id="hud-b-left">KÄLLA: 1080p → SKÄRM: 4K UHD</span>
-          <span class="hud-tag" id="hud-b-right">SLUTARE: 1/120s</span>
+      <div class="sub-grid">
+        <div class="sub-box">
+          <strong>1. Upplösning</strong>
+          <span class="sub-val" id="valBRes">4K UHD</span>
+          <input type="range" id="inBRes" min="0" max="4" step="1" value="4" />
+        </div>
+        <div class="sub-box">
+          <strong>2. Bildfrekvens</strong>
+          <span class="sub-val" id="valBFps">60 FPS</span>
+          <input type="range" id="inBFps" min="0" max="4" step="1" value="4" />
+        </div>
+        <div class="sub-box">
+          <strong>3. Komprimering</strong>
+          <span class="sub-val" id="valBComp">ProRes (95%)</span>
+          <input type="range" id="inBComp" min="5" max="100" step="5" value="95" />
         </div>
       </div>
 
-      <div class="fps-strip">
-        <div class="pulse-light" id="pulse-b"></div>
-        <span>Bildpuls:</span>
-        <div class="timeline-ticks" id="ticks-b"></div>
-        <span id="b-fps-text">60 bildrutor/s</span>
-      </div>
-
-      <div class="monitor-controls-grid">
-        <!-- Res B -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">1. Skärmupplösning</span>
-              <span class="sub-card-val" id="b-res-val">4K UHD</span>
-            </div>
-            <input type="range" id="b-res" min="0" max="6" step="1" value="6" oninput="updateMonitor('b')" />
-          </div>
-          <div class="sub-meta" id="b-res-meta">3840×2160 px (8,29 MP). Fyra gånger fler pixlar än 1080p.</div>
-        </div>
-
-        <!-- FPS B -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">2. Bildfrekvens (FPS)</span>
-              <span class="sub-card-val" id="b-fps-val">60 FPS</span>
-            </div>
-            <input type="range" id="b-fps" min="0" max="6" step="1" value="5" oninput="updateMonitor('b')" />
-          </div>
-          <div class="sub-meta" id="b-fps-meta">180°-slutare: <strong>1/120 s</strong>. Silkeslent för sport, spel & slowmotion.</div>
-        </div>
-
-        <!-- Compression B -->
-        <div class="sub-card">
-          <div>
-            <div class="sub-card-head">
-              <span class="sub-card-title">3. Komprimering</span>
-              <span class="sub-card-val" id="b-comp-val">ProRes (92%)</span>
-            </div>
-            <div class="comp-quick">
-              <button onclick="setMonitorComp('b', 10)">Tung</button>
-              <button onclick="setMonitorComp('b', 45)">Normal</button>
-              <button onclick="setMonitorComp('b', 92)">ProRes</button>
-            </div>
-            <input type="range" id="b-comp" min="0" max="100" step="5" value="92" oninput="updateMonitor('b')" />
-            <div class="meter-bar"><div class="meter-fill" id="b-comp-meter" style="width:92%; background:#f59e0b;"></div></div>
-          </div>
-          <div class="sub-meta" id="b-comp-meta">ProRes 422 • Sparar <strong>82%</strong> rådata. Redigeringsvänligt proffsformat.</div>
-        </div>
-      </div>
-
-      <div class="monitor-footer">
-        <div class="data-readout" id="b-data-readout">
-          <span>Bitrate: <strong>588 Mbps</strong></span>
-          <span>1 min fil: <strong>4,4 GB</strong></span>
-        </div>
-        <button onclick="copyMonitor('b', 'a')">Kopiera B → A</button>
-      </div>
+      <div class="stats-bar" id="statsB">Bitrate: 588 Mbps | 1 min: 4.4 GB</div>
     </div>
   </section>
+</div>
 
-  <!-- EDUCATIONAL TOOLBOX -->
-  <section class="edu-section">
-    <h2>📚 Medieproducentens Verktygslåda & Teori</h2>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('tab-scan', this)">Progressive (p) vs. Interlace (i)</button>
-      <button class="tab-btn" onclick="openTab('tab-slowmo', this)">Slowmotion-kalkylator</button>
-      <button class="tab-btn" onclick="openTab('tab-codecs', this)">Codecs, Bitrate & 4:2:0 vs 4:2:2</button>
-      <button class="tab-btn" onclick="openTab('tab-quiz', this)">Snabbquiz (4 frågor)</button>
-    </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const SRC_LEVELS = [
+    { name: '480p', w: 854, h: 480, simW: 240, simH: 135 },
+    { name: '720p', w: 1280, h: 720, simW: 400, simH: 225 },
+    { name: '1080p', w: 1920, h: 1080, simW: 560, simH: 315 },
+    { name: '4K', w: 3840, h: 2160, simW: 640, simH: 360 }
+  ];
 
-    <!-- TAB 1: P vs I -->
-    <div id="tab-scan" class="tab-panel active">
-      <div class="info-grid">
-        <div class="info-card">
-          <h3>Progressive Scan (t.ex. 1080p)</h3>
-          <p>Varje bildruta målas upp komplett från översta raden till nedersta raden på en gång. Det ger skarpa rörelser utan linjefel och är standard för all modern webbvideo, bio och mobilfilmning.</p>
-        </div>
-        <div class="info-card">
-          <h3>Interlace Scan (t.ex. 1080i)</h3>
-          <p>En äldre sändningsteknik där varje bildruta delas upp i två <strong>delbilder (fields)</strong>: först ritas alla udda linjer (1, 3, 5...) och 1/50 sekund senare ritas alla jämna linjer (2, 4, 6...). När något rör sig snabbt uppstår horisontella "kamränder" (combing) om inte skärmen kör <em>deinterlacing</em>.</p>
-        </div>
-        <div class="info-card">
-          <h3>Varför källupplösningen styr</h3>
-          <p>Om du filmar i <strong>480p</strong> och spelar upp på en <strong>4K-skärm</strong> kan skärmen inte uppfinna detaljer som aldrig fångades av kamerasensorn. Om du däremot filmar i <strong>4K eller 6K</strong> och exporterar i <strong>1080p</strong> kan du beskära (zooma in 200%) i redigeringen utan kvalitetsförlust.</p>
-        </div>
-      </div>
-    </div>
+  const SCR_LEVELS = [
+    { name: '144p', w: 256, h: 144, simW: 120, simH: 68 },
+    { name: '480p', w: 854, h: 480, simW: 260, simH: 146 },
+    { name: '720p', w: 1280, h: 720, simW: 420, simH: 236 },
+    { name: '1080p', w: 1920, h: 1080, simW: 560, simH: 315 },
+    { name: '4K UHD', w: 3840, h: 2160, simW: 640, simH: 360 }
+  ];
 
-    <!-- TAB 2: SLOWMOTION -->
-    <div id="tab-slowmo" class="tab-panel">
-      <div class="info-card">
-        <h3>Räkna ut Slowmotion i Premiere Pro / DaVinci Resolve</h3>
-        <div class="calc-row">
-          <label>Inspelnings-FPS (kamera):
-            <select id="calc-rec" onchange="calcSlowmo()">
-              <option value="24">24 FPS</option>
-              <option value="25">25 FPS</option>
-              <option value="50">50 FPS</option>
+  const FPS_LEVELS = [6, 24, 30, 50, 60];
+
+  const state = {
+    playing: true,
+    scene: 'race',
+    scan: 'p',
+    simTime: 0,
+    lastNow: performance.now(),
+    srcIdx: 2,
+    speed: 1.0,
+    blur: 50,
+    zoom: 1.0,
+    a: { resIdx: 3, fpsIdx: 1, comp: 50, lastTick: -1, heldTime: 0 },
+    b: { resIdx: 4, fpsIdx: 4, comp: 95, lastTick: -1, heldTime: 0 }
+  };
+
+  const canvasA = document.getElementById('canvasA');
+  const canvasB = document.getElementById('canvasB');
+  const ctxA = canvasA.getContext('2d');
+  const ctxB = canvasB.getContext('2d');
+
+  const offA = document.createElement('canvas');
+  const offB = document.createElement('canvas');
+  const oCtxA = offA.getContext('2d');
+  const oCtxB = offB.getContext('2d');
+
+  const particles = [];
+  for (let i = 0; i < 45; i++) {
+    particles.push({
+      x: (i * 67) % 640,
+      y: (i * 37) % 240,
+      s: 4 + (i % 4),
+      vx: 90 + (i % 6) * 25,
+      vy: 30 + (i % 5) * 15,
+      c: ['#22d3ee', '#f59e0b', '#f43f5e', '#10b981', '#a855f7'][i % 5]
+    });
+  }
+
+  function updateUI() {
+    const src = SRC_LEVELS[state.srcIdx];
+    const modeName = state.scan === 'p' ? 'Progressive' : 'Interlace';
+    document.getElementById('lblSource').textContent = src.name.replace('p', state.scan);
+    document.getElementById('descSource').innerHTML =
+      state.scan === 'p'
+        ? `<strong>Bild & Data:</strong> ${src.name} (${modeName}) ritar hela bildrutan på en gång utan linjefel.`
+        : `<strong>Bild & Data:</strong> ${src.name.replace('p', 'i')} (${modeName}) delar bilden i udda/jämna linjer, vilket ger kamränder vid rörelse.`;
+
+    document.getElementById('lblSpeed').textContent = state.speed.toFixed(1) + '×';
+    document.getElementById('lblBlur').textContent = state.blur + '%';
+    document.getElementById('lblZoom').textContent = state.zoom.toFixed(1) + '×';
+
+    ['a', 'b'].forEach(key => {
+      const m = state[key];
+      const upper = key.toUpperCase();
+      const scr = SCR_LEVELS[m.resIdx];
+      const fps = FPS_LEVELS[m.fpsIdx];
+      const shutter = fps * 2;
+
+      document.getElementById(`val${upper}Res`).textContent = scr.name;
+      document.getElementById(`val${upper}Fps`).textContent = fps + ' FPS';
+      document.getElementById(`badge${upper}`).textContent = `${scr.name} • ${fps} FPS`;
+      document.getElementById(`hud${upper}Left`).textContent = `KÄLLA: ${src.name.replace('p', state.scan)} → ${scr.name}`;
+      document.getElementById(`hud${upper}Right`).textContent = `SLUTARE: 1/${shutter}s`;
+
+      let compText = `Normal (${m.comp}%)`;
+      if (m.comp <= 25) compText = `Tung (${m.comp}%)`;
+      else if (m.comp >= 80) compText = `ProRes (${m.comp}%)`;
+      document.getElementById(`val${upper}Comp`).textContent = compText;
+
+      const rawMbps = (scr.w * scr.h * 24 * fps) / 1000000;
+      const ratio = 0.002 + Math.pow(m.comp / 100, 2) * 0.16;
+      const mbps = Math.max(0.2, rawMbps * ratio);
+      const mbMin = (mbps * 60) / 8;
+      const sizeText = mbMin >= 1024 ? (mbMin / 1024).toFixed(2) + ' GB' : mbMin.toFixed(1) + ' MB';
+
+      document.getElementById(`stats${upper}`).textContent =
+        `Bitrate: ${mbps.toFixed(1)} Mbps | 1 min fil: ${sizeText}`;
+    });
+  }
+
+  function drawScene(ctx, t) {
+    const w = 640;
+    const h = 360;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, h);
+
+    // Rutnät
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    if (state.scene === 'race') {
+      // Väg
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 245, w, 115);
+
+      ctx.fillStyle = '#f8fafc';
+      const offset = (t * 420) % 100;
+      for (let x = -100; x < w + 100; x += 100) {
+        ctx.fillRect(x - offset, 296, 54, 5);
+      }
+
+      // Konfetti
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const px = ((p.x + t * p.vx) % (w + 20)) - 10;
+        const py = ((p.y + t * p.vy) % 245);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(px, py, p.s, p.s);
+      }
+
+      // Racerbil (med vanlig fillRect & arc för maximal kompatibilitet)
+      const carX = ((t * 310) % (w + 220)) - 150;
+      const carY = 212;
+
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(carX, carY + 14, 130, 24);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(carX + 30, carY, 62, 16);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(carX + 38, carY + 3, 42, 10);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(carX - 6, carY + 2, 10, 14);
+
+      // Hjul
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.arc(carX + 26, carY + 38, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(carX + 104, carY + 38, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(carX + 26, carY + 38, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(carX + 104, carY + 38, 13, 0, Math.PI * 2); ctx.stroke();
+
+    } else {
+      // Pendel & Skärpetest
+      const cx = w / 2;
+      const topY = 30;
+      const len = 220;
+      const angle = Math.sin(t * 3.0) * 0.75;
+      const bx = cx + Math.sin(angle) * len;
+      const by = topY + Math.cos(angle) * len;
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(bx, by, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#f8fafc' : '#0f172a';
+        ctx.fillRect(30 + i * 5, 290, 5, 36);
+      }
+    }
+  }
+
+  function renderOneMonitor(key, targetCtx, offCanvas, offCtx) {
+    const m = state[key];
+    const src = SRC_LEVELS[state.srcIdx];
+    const scr = SCR_LEVELS[m.resIdx];
+    const fps = FPS_LEVELS[m.fpsIdx];
+
+    const effW = Math.min(src.simW, scr.simW);
+    const effH = Math.min(src.simH, scr.simH);
+
+    const compFactor = m.comp < 40 ? (0.25 + (m.comp / 40) * 0.75) : 1.0;
+    const rw = Math.max(40, Math.round(effW * compFactor));
+    const rh = Math.max(22, Math.round(effH * compFactor));
+
+    offCanvas.width = rw;
+    offCanvas.height = rh;
+
+    offCtx.save();
+    offCtx.scale(rw / 640, rh / 360);
+
+    // Rörelseoskärpa (180-graders slutare)
+    const steps = state.blur > 0 ? 3 : 1;
+    const span = (state.blur / 100) * (1 / fps) * state.speed;
+    for (let s = 0; s < steps; s++) {
+      offCtx.globalAlpha = s === 0 ? 1 : 0.35;
+      drawScene(offCtx, Math.max(0, m.heldTime - (s / steps) * span));
+    }
+    offCtx.globalAlpha = 1;
+
+    // Interlace-ränder vid 'i'
+    if (state.scan === 'i') {
+      offCtx.save();
+      offCtx.beginPath();
+      for (let y = 0; y < 360; y += 4) {
+        offCtx.rect(0, y, 640, 2);
+      }
+      offCtx.clip();
+      offCtx.translate(6 * state.speed, 0);
+      drawScene(offCtx, Math.max(0, m.heldTime - (0.5 / fps) * state.speed));
+      offCtx.restore();
+    }
+
+    offCtx.restore();
+
+    targetCtx.clearRect(0, 0, 640, 360);
+    targetCtx.imageSmoothingEnabled = (rw >= 400 && m.comp >= 35);
+
+    const z = state.zoom;
+    const cropW = rw / z;
+    const cropH = rh / z;
+    const cropX = (rw - cropW) / 2;
+    const cropY = (rh - cropH) / 2;
+
+    targetCtx.drawImage(offCanvas, cropX, cropY, cropW, cropH, 0, 0, 640, 360);
+  }
+
+  function renderAll(force) {
+    ['a', 'b'].forEach(key => {
+      const m = state[key];
+      const fps = FPS_LEVELS[m.fpsIdx];
+      const interval = 1 / fps;
+      if (force || state.simTime - m.lastTick >= interval) {
+        m.lastTick = state.simTime;
+        m.heldTime = state.simTime;
+      }
+    });
+    renderOneMonitor('a', ctxA, offA, oCtxA);
+    renderOneMonitor('b', ctxB, offB, oCtxB);
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - state.lastNow) / 1000);
+    state.lastNow = now;
+    if (state.playing) {
+      state.simTime += dt * state.speed;
+      renderAll(false);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Event listeners
+  document.getElementById('btnPlay').addEventListener('click', function () {
+    state.playing = !state.playing;
+    this.textContent = state.playing ? '⏸ Pausa' : '▶ Spela';
+    state.lastNow = performance.now();
+  });
+
+  document.getElementById('btnStep').addEventListener('click', function () {
+    state.playing = false;
+    document.getElementById('btnPlay').textContent = '▶ Spela';
+    state.simTime += (1 / 24) * state.speed;
+    renderAll(true);
+  });
+
+  document.getElementById('sceneRace').addEventListener('click', function () {
+    state.scene = 'race';
+    this.classList.add('active');
+    document.getElementById('scenePendulum').classList.remove('active');
+    renderAll(true);
+  });
+
+  document.getElementById('scenePendulum').addEventListener('click', function () {
+    state.scene = 'pendulum';
+    this.classList.add('active');
+    document.getElementById('sceneRace').classList.remove('active');
+    renderAll(true);
+  });
+
+  document.getElementById('scanP').addEventListener('click', function () {
+    state.scan = 'p';
+    this.classList.add('active');
+    document.getElementById('scanI').classList.remove('active');
+    updateUI();
+    renderAll(true);
+  });
+
+  document.getElementById('scanI').addEventListener('click', function () {
+    state.scan = 'i';
+    this.classList.add('active');
+    document.getElementById('scanP').classList.remove('active');
+    updateUI();
+    renderAll(true);
+  });
+
+  document.getElementById('inSource').addEventListener('input', function () {
+    state.srcIdx = parseInt(this.value, 10);
+    updateUI();
+    renderAll(true);
+  });
+
+  document.getElementById('inSpeed').addEventListener('input', function () {
+    state.speed = parseFloat(this.value);
+    updateUI();
+  });
+
+  document.getElementById('inBlur').addEventListener('input', function () {
+    state.blur = parseInt(this.value, 10);
+    updateUI();
+    renderAll(true);
+  });
+
+  document.getElementById('inZoom').addEventListener('input', function () {
+    state.zoom = parseFloat(this.value);
+    updateUI();
+    renderAll(true);
+  });
+
+  ['a', 'b'].forEach(key => {
+    const upper = key.toUpperCase();
+    document.getElementById(`in${upper}Res`).addEventListener('input', function () {
+      state[key].resIdx = parseInt(this.value, 10);
+      updateUI();
+      renderAll(true);
+    });
+    document.getElementById(`in${upper}Fps`).addEventListener('input', function () {
+      state[key].fpsIdx = parseInt(this.value, 10);
+      updateUI();
+      renderAll(true);
+    });
+    document.getElementById(`in${upper}Comp`).addEventListener('input', function () {
+      state[key].comp = parseInt(this.value, 10);
+      updateUI();
+      renderAll(true);
+    });
+  });
+
+  // Starta direkt
+  updateUI();
+  renderAll(true);
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
