@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skärpedjupslabbet – Interaktiv Kamerasimulator</title>
+    <!-- Ladda Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ladda Google Fonts: Inter & JetBrains Mono för optiska mätvärden -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        camera: {
+                            950: '#0a0b0e',
+                            900: '#111318',
+                            850: '#161920',
+                            800: '#1d212b',
+                            700: '#2a303d',
+                            600: '#3c4456',
+                            accent: '#f59e0b', // Varm bärnsten likt klassiska objektivmarkeringar
+                            emerald: '#10b981', // Skärpedjupszon
+                            cyan: '#06b6d4',    // Fokusplan
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Anpassad styling för kamerareglage (sliders) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #2a303d;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #111318;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            margin-top: -7px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #fbbf24;
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #2a303d;
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #111318;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s ease;
+        }
+        /* Subtil kornighet för kamerahuskänsla */
+        .camera-texture {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+            background-size: 16px 16px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111318;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a303d;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3c4456;
+        }
+    </style>
+</head>
+<body class="bg-camera-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col camera-texture selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Toppnavigation / Kamerahusets övre panel -->
+    <header class="bg-camera-900/90 backdrop-blur-md border-b border-camera-700/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logotyp & Titel -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-camera-800 to-camera-950 border border-camera-600 flex items-center justify-center shadow-inner relative">
+                    <div class="w-6 h-6 rounded-full border-2 border-amber-500/80 flex items-center justify-center">
+                        <div class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Skärpedjupslabbet</h1>
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">FF 35mm</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Interaktiv optik- & kamerasimulator</p>
+                </div>
+            </div>
+
+            <!-- Snabbval / Förinställningar (Presets) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 no-scrollbar">
+                <span class="text-xs text-slate-400 font-medium hidden lg:inline mr-1">Förinställningar:</span>
+                <button onclick="applyPreset('portrait')" id="preset-portrait" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-camera-800 hover:bg-camera-700 text-slate-200 border border-camera-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>Porträtt
+                </button>
+                <button onclick="applyPreset('landscape')" id="preset-landscape" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-camera-800 hover:bg-camera-700 text-slate-200 border border-camera-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Landskap
+                </button>
+                <button onclick="applyPreset('street')" id="preset-street" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-camera-800 hover:bg-camera-700 text-slate-200 border border-camera-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Gatufoto
+                </button>
+                <button onclick="applyPreset('macro')" id="preset-macro" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-camera-800 hover:bg-camera-700 text-slate-200 border border-camera-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-purple-400"></span>Närbild
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Huvudinnehåll -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+
+        <!-- Övre sektion: Kamerasökare (Vänster/Större) & Kontrollpanel (Höger) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- VÄNSTER KOLUMN: Live Viewfinder + Toppvy (7 kolumner på desktop) -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+
+                <!-- 1. KAMERASÖKARE / RESULTATBILD -->
+                <section class="bg-camera-900 rounded-2xl border border-camera-700/80 shadow-2xl overflow-hidden flex flex-col">
+                    <!-- Sökarens topp-HUD -->
+                    <div class="px-4 py-2.5 bg-camera-950/90 border-b border-camera-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                LIVE VIEW
+                            </span>
+                            <span class="text-slate-500">|</span>
+                            <span id="hud-aperture" class="text-amber-400 font-bold">f/2.8</span>
+                            <span id="hud-focal" class="text-slate-200">50 mm</span>
+                            <span id="hud-focus" class="text-cyan-400">Fokus: 2.50 m</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <!-- Ljusinsläpp / Exponeringsindikator -->
+                            <div class="flex items-center gap-1.5" title="Relativt ljusinsläpp baserat på bländare">
+                                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <span class="text-slate-400">Ljus:</span>
+                                <div class="w-16 h-2 bg-camera-800 rounded-full overflow-hidden border border-camera-700">
+                                    <div id="light-meter-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-300 transition-all duration-200" style="width: 75%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas-behållare med Sökarmarkeringar & Bländar-overlay -->
+                    <div class="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden select-none group">
+                        <canvas id="viewfinderCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- Subtila sökarkors & ramlinjer (SVG overlay) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45" viewBox="0 0 800 500" preserveAspectRatio="none">
+                            <!-- Tredjedelsregeln (subtila linjer) -->
+                            <line x1="266.6" y1="0" x2="266.6" y2="500" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="4 4" opacity="0.35"/>
+                            <line x1="533.3" y1="0" x2="533.3" y2="500" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="4 4" opacity="0.35"/>
+                            <line x1="0" y1="166.6" x2="800" y2="166.6" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="4 4" opacity="0.35"/>
+                            <line x1="0" y1="333.3" x2="800" y2="333.3" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="4 4" opacity="0.35"/>
+                            <!-- Hörnmarkeringar -->
+                            <path d="M 24 44 L 24 24 L 44 24" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+                            <path d="M 756 24 L 776 24 L 776 44" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+                            <path d="M 24 456 L 24 476 L 44 476" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+                            <path d="M 756 476 L 776 476 L 776 456" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+                        </svg>
+
+                        <!-- Bländariris-overlay (Litet fönster i övre högra hörnet av sökaren) -->
+                        <div class="absolute top-3 right-3 bg-camera-950/85 backdrop-blur-md border border-camera-700/90 rounded-xl p-2 flex flex-col items-center shadow-lg pointer-events-none">
+                            <svg id="aperture-iris-svg" width="52" height="52" viewBox="0 0 100 100" class="overflow-visible">
+                                <defs>
+                                    <clipPath id="lensClip">
+                                        <circle cx="50" cy="50" r="44" />
+                                    </clipPath>
+                                </defs>
+                                <!-- Yttre objektivring -->
+                                <circle cx="50" cy="50" r="47" fill="#0f1115" stroke="#3c4456" stroke-width="2"/>
+                                <circle cx="50" cy="50" r="44" fill="#060709" />
+                                <!-- Bländarblad ritas dynamiskt via JS -->
+                                <g id="iris-blades-group" clip-path="url(#lensClip)"></g>
+                                <!-- Ljusreflex på glaset -->
+                                <path d="M 22 25 A 36 36 0 0 1 65 18" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                            <span id="iris-label" class="text-[10px] font-mono font-semibold text-amber-400 mt-1">f/2.8</span>
+                        </div>
+
+                        <!-- Snabbknapp i sökaren för att klicka på objekt och fokusera -->
+                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                            <span class="text-[11px] bg-camera-950/80 backdrop-blur-sm text-slate-300 px-2.5 py-1 rounded-lg border border-camera-700/70">
+                                💡 Tips: Klicka på ett objekt i bilden för att fokusera på det
+                            </span>
+                            <span id="fov-badge" class="text-[11px] font-mono bg-camera-950/80 backdrop-blur-sm text-slate-300 px-2.5 py-1 rounded-lg border border-camera-700/70">
+                                Bildvinkel: 46.8°
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. OPTISK TOPPVY / AVSTÅNDSSKALA -->
+                <section class="bg-camera-900 rounded-2xl border border-camera-700/80 shadow-xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-2.5 bg-camera-950/70 border-b border-camera-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                            <h2 class="text-xs sm:text-sm font-semibold text-white tracking-wide uppercase">Optisk Toppvy & Skärpedjupszon</h2>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px]">
+                            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-400 inline-block"></span> Skärpedjup</span>
+                            <span class="flex items-center gap-1 text-cyan-400"><span class="w-3 h-0.5 border-t-2 border-dashed border-cyan-400 inline-block"></span> Fokusplan</span>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-44 sm:h-48 bg-camera-950">
+                        <canvas id="topDownCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- HÖGER KOLUMN: Kamerareglage, Mätvärden & Pedagogisk Analys (5 kolumner på desktop) -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+
+                <!-- 3. KONTROLLPANEL (REGLAGE) -->
+                <section class="bg-camera-900 rounded-2xl border border-camera-700/80 p-5 shadow-xl flex flex-col gap-5">
+                    <div class="flex items-center justify-between border-b border-camera-800 pb-3">
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                            Kamerainställningar
+                        </h2>
+                        <span class="text-xs text-slate-400">Fullformat (36×24 mm)</span>
+                    </div>
+
+                    <!-- REGLAGE 1: BLÄNDARE (Aperture) -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <label for="aperture-slider" class="text-sm font-medium text-slate-200 flex items-center gap-1.5">
+                                <span>1. Bländare (f-tal)</span>
+                            </label>
+                            <span id="aperture-value" class="font-mono text-base font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-md border border-amber-500/30">f/2.8</span>
+                        </div>
+                        <input type="range" id="aperture-slider" min="0" max="8" step="1" value="2" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 px-0.5">
+                            <span>f/1.4</span>
+                            <span>f/2</span>
+                            <span>f/2.8</span>
+                            <span>f/4</span>
+                            <span>f/5.6</span>
+                            <span>f/8</span>
+                            <span>f/11</span>
+                            <span>f/16</span>
+                            <span>f/22</span>
+                        </div>
+                        <p class="text-xs text-slate-400 flex justify-between">
+                            <span>← Stor öppning (kort skärpedjup)</span>
+                            <span>Liten öppning (långt) →</span>
+                        </p>
+                    </div>
+
+                    <!-- REGLAGE 2: BRÄNNVIDD / ZOOM (Focal Length) -->
+                    <div class="flex flex-col gap-2 pt-2 border-t border-camera-800/80">
+                        <div class="flex items-center justify-between">
+                            <label for="focal-slider" class="text-sm font-medium text-slate-200">
+                                2. Brännvidd / Zoom
+                            </label>
+                            <span id="focal-value" class="font-mono text-base font-bold text-white bg-camera-800 px-2.5 py-0.5 rounded-md border border-camera-600">50 mm</span>
+                        </div>
+                        <input type="range" id="focal-slider" min="18" max="200" step="1" value="50" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 px-0.5">
+                            <span>18mm</span>
+                            <span>35mm</span>
+                            <span>50mm</span>
+                            <span>85mm</span>
+                            <span>135mm</span>
+                            <span>200mm</span>
+                        </div>
+                        <p class="text-xs text-slate-400 flex justify-between">
+                            <span>← Vidvinkel (brett utsnitt)</span>
+                            <span>Telefoto (komprimerat) →</span>
+                        </p>
+                    </div>
+
+                    <!-- REGLAGE 3: FOKUSAVSTÅND (Focus Distance) -->
+                    <div class="flex flex-col gap-2 pt-2 border-t border-camera-800/80">
+                        <div class="flex items-center justify-between">
+                            <label for="focus-slider" class="text-sm font-medium text-slate-200">
+                                3. Fokusavstånd
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="focusOnSubject()" class="text-xs bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 px-2.5 py-1 rounded-md transition font-medium flex items-center gap-1" title="Ställ skärpan exakt på huvudmotivet">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    Fokusera på huvudmotiv
+                                </button>
+                                <span id="focus-value" class="font-mono text-base font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-0.5 rounded-md border border-cyan-500/30">2.50 m</span>
+                            </div>
+                        </div>
+                        <input type="range" id="focus-slider" min="0.5" max="15.0" step="0.05" value="2.5" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 px-0.5">
+                            <span>0.5 m</span>
+                            <span>1.0 m (Kopp)</span>
+                            <span>2.5 m (Motiv)</span>
+                            <span>5.0 m (Träd)</span>
+                            <span>15.0 m</span>
+                        </div>
+                    </div>
+
+                    <!-- EXTRA KONTROLL: FLYTTA HUVUDMOTIVETS AVSTÅND -->
+                    <div class="pt-3 border-t border-camera-800/80 flex items-center justify-between gap-3 bg-camera-950/60 p-3 rounded-xl border border-camera-800">
+                        <div>
+                            <span class="text-xs font-medium text-slate-300 block">Huvudmotivets position</span>
+                            <span class="text-[11px] text-slate-400">Flytta modellen närmare eller längre bort</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setSubjectDistance(1.5)" class="subj-dist-btn px-2 py-1 text-xs font-mono rounded bg-camera-800 hover:bg-camera-700 border border-camera-700 text-slate-300" data-dist="1.5">1.5m</button>
+                            <button onclick="setSubjectDistance(2.5)" class="subj-dist-btn px-2 py-1 text-xs font-mono rounded bg-amber-500/20 border border-amber-500/50 text-amber-300" data-dist="2.5">2.5m</button>
+                            <button onclick="setSubjectDistance(4.0)" class="subj-dist-btn px-2 py-1 text-xs font-mono rounded bg-camera-800 hover:bg-camera-700 border border-camera-700 text-slate-300" data-dist="4.0">4.0m</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. REALTIDSDATA & OPTISKA BERÄKNINGAR -->
+                <section class="bg-camera-900 rounded-2xl border border-camera-700/80 p-5 shadow-xl">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        Beräknade optiska värden
+                    </h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono">
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Totalt skärpedjup</span>
+                            <span id="stat-dof" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5 block">0.32 m</span>
+                        </div>
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Närgräns (skärpa)</span>
+                            <span id="stat-near" class="text-base sm:text-lg font-semibold text-slate-200 mt-0.5 block">2.35 m</span>
+                        </div>
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Fjärrgräns (skärpa)</span>
+                            <span id="stat-far" class="text-base sm:text-lg font-semibold text-slate-200 mt-0.5 block">2.67 m</span>
+                        </div>
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Hyperfokalavstånd</span>
+                            <span id="stat-hyperfocal" class="text-sm sm:text-base font-semibold text-amber-400 mt-0.5 block">29.8 m</span>
+                        </div>
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Horisontell bildvinkel</span>
+                            <span id="stat-fov" class="text-sm sm:text-base font-semibold text-slate-200 mt-0.5 block">39.6°</span>
+                        </div>
+                        <div class="bg-camera-950/90 p-3 rounded-xl border border-camera-800">
+                            <span class="text-[11px] font-sans text-slate-400 block">Framför / Bakom</span>
+                            <span id="stat-ratio" class="text-sm sm:text-base font-semibold text-cyan-400 mt-0.5 block">47% / 53%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. DYNAMISK PEDAGOGISK FÖRKLARING -->
+                <section class="bg-gradient-to-br from-camera-900 to-camera-850 rounded-2xl border border-amber-500/30 p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5 text-amber-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <h3 class="text-sm font-semibold text-amber-300">Vad händer optiskt just nu?</h3>
+                            <p id="pedagogical-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Laddar optisk analys...
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Sidfot -->
+    <footer class="border-t border-camera-800/80 bg-camera-950/80 py-4 px-4 text-center text-xs text-slate-500">
+        Skärpedjupslabbet — Fysikalisk simulering baserad på fullformatssensor (36 × 24 mm, oskärpecirkel CoC = 0,030 mm).
+    </footer>
+
+    <script>
+        /**
+         * SKÄRPEDJUPSLABBET - Optisk Simulator & Renderingsmotor
+         * Beräknar verkliga optiska formler för skärpedjup (DoF), Circle of Confusion (CoC),
+         * bildvinkel (FOV) och ritar en flerskiktsscen med realistisk bokeh.
+         */
+
+        // Standard bländarsteg (hela steg)
+        const APERTURE_STOPS = [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0, 22.0];
+        
+        // Fysikaliska konstanter för en 35mm fullformatssensor
+        const SENSOR_WIDTH_MM = 36.0;
+        const COC_LIMIT_MM = 0.030; // Standard Circle of Confusion för fullformat (0.03 mm)
+
+        // Applikationens tillstånd (State)
+        const state = {
+            apertureIndex: 2,     // f/2.8
+            aperture: 2.8,
+            focalLength: 50,      // 50 mm
+            focusDistance: 2.5,   // 2.50 m
+            subjectDistance: 2.5, // Huvudmotivets avstånd i meter
+            foregroundDistance: 1.0, // Kaffekopp på bord i förgrunden
+            midgroundDistance: 5.5,  // Träd & parkbänk i mellangrunden
+            backgroundDistance: 18.0 // Berg, stad & bokeh-ljus i bakgrunden
+        };
+
+        // DOM-referenser
+        const apertureSlider = document.getElementById('aperture-slider');
+        const focalSlider = document.getElementById('focal-slider');
+        const focusSlider = document.getElementById('focus-slider');
+
+        const viewfinderCanvas = document.getElementById('viewfinderCanvas');
+        const vfCtx = viewfinderCanvas.getContext('2d');
+        const topDownCanvas = document.getElementById('topDownCanvas');
+        const tdCtx = topDownCanvas.getContext('2d');
+
+        // Generera statiska bokeh-ljuspunkter och stjärnor/stadsljus för bakgrunden
+        const bokehLights = [];
+        const bokehColors = [
+            'rgba(255, 200, 100, 0.85)', // Varm gatlykta
+            'rgba(255, 140, 60, 0.8)',   // Bärnsten
+            'rgba(100, 210, 255, 0.75)', // Kall neon/blå
+            'rgba(255, 240, 200, 0.9)',  // Varmvit
+            'rgba(244, 114, 182, 0.7)'   // Rosa/magenta stadsljus
+        ];
+        for (let i = 0; i < 42; i++) {
+            bokehLights.push({
+                xNorm: (Math.sin(i * 78.233) * 0.5 + 0.5) * 1.6 - 0.3, // Spridning -0.3 till 1.3
+                yNorm: 0.18 + (Math.cos(i * 45.164) * 0.5 + 0.5) * 0.48,
+                baseSize: 2.5 + (i % 4) * 1.2,
+                color: bokehColors[i % bokehColors.length]
+            });
+        }
+
+        /**
+         * Beräknar optiska värden baserat på aktuellt tillstånd
+         */
+        function calculateOptics() {
+            const f = state.focalLength; // mm
+            const N = state.aperture;    // f-tal
+            const s = state.focusDistance * 1000; // konvertera meter till mm
+            const c = COC_LIMIT_MM;      // mm
+
+            // 1. Hyperfokalavstånd H (i mm): H = (f^2 / (N * c)) + f
+            const H_mm = (f * f) / (N * c) + f;
+            const H_m = H_mm / 1000;
+
+            // 2. Närgräns Dn (i mm): Dn = (s * (H - f)) / (H + s - 2f)
+            const near_mm = (s * (H_mm - f)) / (H_mm + s - 2 * f);
+            const near_m = Math.max(0.1, near_mm / 1000);
+
+            // 3. Fjärrgräns Df (i mm): Df = (s * (H - f)) / (H - s)
+            let far_m = Infinity;
+            if (s < H_mm) {
+                const far_mm = (s * (H_mm - f)) / (H_mm - s);
+                far_m = far_mm / 1000;
+            }
+
+            // 4. Totalt skärpedjup DoF (i meter)
+            const dof_m = far_m === Infinity ? Infinity : (far_m - near_m);
+
+            // 5. Horisontell bildvinkel (FOV i grader) för 36mm fullformat
+            const fovRad = 2 * Math.atan(SENSOR_WIDTH_MM / (2 * f));
+            const fovDeg = fovRad * (180 / Math.PI);
+
+            return {
+                hyperfocal: H_m,
+                near: near_m,
+                far: far_m,
+                dof: dof_m,
+                fovDeg: fovDeg,
+                fovRad: fovRad
+            };
+        }
+
+        /**
+         * Beräknar Circle of Confusion (oskärpediameter i pixlar) för ett objekt på avståndet `dist_m`
+         */
+        function getBlurRadiusPx(dist_m, canvasWidth) {
+            const f = state.focalLength; // mm
+            const N = state.aperture;    // f-tal
+            const S1 = state.focusDistance * 1000; // fokusavstånd i mm
+            const S2 = dist_m * 1000;              // objektavstånd i mm
+
+            if (S1 <= f || S2 <= f) return 0;
+
+            // Fysikalisk formel för oskärpecirkelns diameter på sensorn (mm):
+            // c = (|S2 - S1| / S2) * (f^2 / (N * (S1 - f)))
+            const coc_mm = (Math.abs(S2 - S1) / S2) * ((f * f) / (N * (S1 - f)));
+
+            // Konvertera mm på en 36mm sensor till pixlar på canvasen
+            const coc_px = (coc_mm / SENSOR_WIDTH_MM) * canvasWidth;
+
+            // Skala något för tydlig pedagogisk visualisering och begränsa max blur för prestanda
+            return Math.min(48, coc_px * 0.65);
+        }
+
+        /**
+         * Uppdaterar SVG-bländaririsen så bladen öppnas och stängs realistiskt
+         */
+        function updateApertureIris() {
+            const group = document.getElementById('iris-blades-group');
+            const label = document.getElementById('iris-label');
+            label.textContent = `f/${state.aperture}`;
+
+            // Beräkna öppningsradie: f/1.4 -> stor öppning (r=38), f/22 -> liten öppning (r=7)
+            const minAperture = 1.4;
+            const maxAperture = 22.0;
+            // Logaritmisk skala motsvarar bländarsteg
+            const t = Math.log(state.aperture / minAperture) / Math.log(maxAperture / minAperture);
+            const openRadius = 38 * (1 - t) + 6.5 * t;
+
+            const numBlades = 9; // 9 rundade bländarblad för fin bokeh
+            let svgContent = '';
+
+            // Rita en mörk ring och individuella överlappande blad
+            for (let i = 0; i < numBlades; i++) {
+                const angle1 = (i / numBlades) * Math.PI * 2;
+                const angle2 = ((i + 1) / numBlades) * Math.PI * 2;
+                const angleMid = angle1 + 0.45;
+
+                const x1 = 50 + Math.cos(angle1) * openRadius;
+                const y1 = 50 + Math.sin(angle1) * openRadius;
+                const x2 = 50 + Math.cos(angle2) * openRadius;
+                const y2 = 50 + Math.sin(angle2) * openRadius;
+
+                const outerX1 = 50 + Math.cos(angle1 - 0.3) * 52;
+                const outerY1 = 50 + Math.sin(angle1 - 0.3) * 52;
+                const outerX2 = 50 + Math.cos(angle2 + 0.5) * 52;
+                const outerY2 = 50 + Math.sin(angle2 + 0.5) * 52;
+
+                const shade = i % 2 === 0 ? '#1d222b' : '#252b36';
+                svgContent += `<polygon points="${x1},${y1} ${x2},${y2} ${outerX2},${outerY2} ${outerX1},${outerY1}" fill="${shade}" stroke="#0d1015" stroke-width="1"/>`;
+            }
+
+            group.innerHTML = svgContent;
+        }
+
+        /**
+         * Ritar en flersidig bländarformad bokeh-cirkel (nonagon / 9-kantig)
+         */
+        function drawBokehPolygon(ctx, x, y, radius, color) {
+            const sides = 9;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
+                const px = Math.cos(a) * radius;
+                const py = Math.sin(a) * radius;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+
+            // Mjuk fyllning med en karakteristisk något ljusare kant (sfärisk aberration)
+            ctx.fillStyle = color;
+            ctx.globalAlpha = Math.max(0.14, Math.min(0.85, 14 / (radius + 6)));
+            ctx.fill();
+
+            if (radius > 5) {
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Ritar hela kamerasökaren (Live Viewfinder) med perspektivkompression & realistisk oskärpa
+         */
+        function renderViewfinder() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = viewfinderCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            viewfinderCanvas.width = rect.width * dpr;
+            viewfinderCanvas.height = rect.height * dpr;
+
+            const w = rect.width;
+            const h = rect.height;
+
+            vfCtx.save();
+            vfCtx.scale(dpr, dpr);
+
+            // Beräkna perspektivskalning baserat på brännvidd (relativt 50mm normalobjektiv)
+            // Vid telefoto (t.ex. 200mm) förstoras avlägsna objekt dramatiskt (perspektivkompression)
+            const zoomFactor = state.focalLength / 50;
+
+            // Beräkna oskärperadie (blur i px) för varje avståndslager
+            const blurBg = getBlurRadiusPx(state.backgroundDistance, w);
+            const blurMid = getBlurRadiusPx(state.midgroundDistance, w);
+            const blurSubj = getBlurRadiusPx(state.subjectDistance, w);
+            const blurFg = getBlurRadiusPx(state.foregroundDistance, w);
+
+            // ==========================================
+            // LAGER 1: BAKGRUND (Himmel, berg, stad & bokeh-ljus på 18m+)
+            // ==========================================
+            vfCtx.save();
+            if (blurBg > 0.4) vfCtx.filter = `blur(${blurBg.toFixed(1)}px)`;
+
+            // Himmel i skymning/gyllene timmen
+            const skyGrad = vfCtx.createLinearGradient(0, 0, 0, h * 0.72);
+            skyGrad.addColorStop(0, '#0f172a');
+            skyGrad.addColorStop(0.45, '#1e293b');
+            skyGrad.addColorStop(0.8, '#47364f');
+            skyGrad.addColorStop(1, '#9a5b4a');
+            vfCtx.fillStyle = skyGrad;
+            vfCtx.fillRect(-50, -50, w + 100, h + 100);
+
+            // Bakgrundens skala styrs av zoomFactor (telefoto drar bakgrunden närmare)
+            const bgScale = 0.55 + 0.45 * zoomFactor;
+            vfCtx.save();
+            vfCtx.translate(w / 2, h * 0.65);
+            vfCtx.scale(bgScale, bgScale);
+            vfCtx.translate(-w / 2, -h * 0.65);
+
+            // Avlägsna bergskedjor
+            vfCtx.fillStyle = '#1b2234';
+            vfCtx.beginPath();
+            vfCtx.moveTo(-w * 0.5, h * 0.68);
+            vfCtx.lineTo(w * 0.1, h * 0.42);
+            vfCtx.lineTo(w * 0.38, h * 0.54);
+            vfCtx.lineTo(w * 0.72, h * 0.36);
+            vfCtx.lineTo(w * 1.15, h * 0.52);
+            vfCtx.lineTo(w * 1.5, h * 0.68);
+            vfCtx.closePath();
+            vfCtx.fill();
+
+            // Stadssiluett i fjärran
+            vfCtx.fillStyle = '#121622';
+            const buildings = [
+                {x: 0.05, w: 0.06, h: 0.14}, {x: 0.12, w: 0.05, h: 0.20},
+                {x: 0.18, w: 0.08, h: 0.12}, {x: 0.28, w: 0.05, h: 0.24},
+                {x: 0.35, w: 0.07, h: 0.16}, {x: 0.62, w: 0.06, h: 0.22},
+                {x: 0.70, w: 0.08, h: 0.15}, {x: 0.80, w: 0.05, h: 0.19},
+                {x: 0.87, w: 0.07, h: 0.13}
+            ];
+            buildings.forEach(b => {
+                vfCtx.fillRect(w * b.x, h * (0.66 - b.h), w * b.w, h * b.h);
+            });
+
+            // Markplan i bakgrunden
+            vfCtx.fillStyle = '#141a24';
+            vfCtx.fillRect(-w * 0.5, h * 0.65, w * 2, h * 0.5);
+            vfCtx.restore();
+            vfCtx.restore(); // Återställ filter innan bokeh ritas (bokeh ritas som skarpa optiska skivor!)
+
+            // Rita optiska bokeh-cirklar från bakgrundens ljuskällor
+            // Ju större blurBg är, desto större expanderar ljuspunkterna till vackra bländarformade bokeh-skivor!
+            vfCtx.save();
+            vfCtx.translate(w / 2, h * 0.62);
+            vfCtx.scale(bgScale, bgScale);
+            vfCtx.translate(-w / 2, -h * 0.62);
+
+            bokehLights.forEach(light => {
+                const lx = light.xNorm * w;
+                const ly = light.yNorm * h;
+                // Bokeh-radien är direkt proportionell mot oskärpecirkeln
+                const bokehRadius = Math.max(light.baseSize * 0.6, blurBg * 0.85 + light.baseSize * 0.4);
+                drawBokehPolygon(vfCtx, lx, ly, bokehRadius, light.color);
+            });
+            vfCtx.restore();
+
+            // ==========================================
+            // LAGER 2: MELLANGRUND (Träd & Parkbänk på 5.5 m)
+            // ==========================================
+            vfCtx.save();
+            if (blurMid > 0.4) vfCtx.filter = `blur(${blurMid.toFixed(1)}px)`;
+
+            // Perspektivskalning för mellangrund (5.5 m)
+            const midScale = (2.5 / state.midgroundDistance) * Math.pow(zoomFactor, 0.85) * 1.45;
+            const midGroundY = h * 0.73;
+
+            // Mark / Promenadstråk
+            const groundGrad = vfCtx.createLinearGradient(0, h * 0.65, 0, h);
+            groundGrad.addColorStop(0, '#18202c');
+            groundGrad.addColorStop(0.5, '#1f2937');
+            groundGrad.addColorStop(1, '#111827');
+            vfCtx.fillStyle = groundGrad;
+            vfCtx.fillRect(0, h * 0.65, w, h * 0.35);
+
+            // Rita ett stiliserat träd till vänster i mellangrunden
+            vfCtx.save();
+            vfCtx.translate(w * 0.22, midGroundY);
+            vfCtx.scale(midScale, midScale);
+
+            // Trädstam
+            vfCtx.fillStyle = '#2d241e';
+            vfCtx.fillRect(-10, -140, 20, 140);
+            // Trädkrona (flera lager lövverk)
+            vfCtx.fillStyle = '#1b4332';
+            vfCtx.beginPath();
+            vfCtx.arc(0, -160, 65, 0, Math.PI * 2);
+            vfCtx.arc(-40, -135, 48, 0, Math.PI * 2);
+            vfCtx.arc(42, -135, 50, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            vfCtx.fillStyle = '#2d6a4f';
+            vfCtx.beginPath();
+            vfCtx.arc(-15, -170, 45, 0, Math.PI * 2);
+            vfCtx.arc(25, -155, 40, 0, Math.PI * 2);
+            vfCtx.fill();
+            vfCtx.restore();
+
+            // Rita en parkbänk till höger i mellangrunden
+            vfCtx.save();
+            vfCtx.translate(w * 0.78, midGroundY + 8);
+            vfCtx.scale(midScale, midScale);
+            vfCtx.fillStyle = '#3f2e21';
+            vfCtx.fillRect(-55, -28, 110, 8);
+            vfCtx.fillRect(-55, -42, 110, 8);
+            vfCtx.fillStyle = '#1f242d';
+            vfCtx.fillRect(-48, -45, 6, 45);
+            vfCtx.fillRect(42, -45, 6, 45);
+            vfCtx.restore();
+
+            vfCtx.restore();
+
+            // ==========================================
+            // LAGER 3: HUVUDMOTIV (Porträttmodell på `state.subjectDistance`)
+            // ==========================================
+            vfCtx.save();
+            if (blurSubj > 0.4) vfCtx.filter = `blur(${blurSubj.toFixed(1)}px)`;
+
+            // Utsnittsstorlek beror på (Brännvidd / Avstånd)
+            const subjScale = (state.focalLength / 50) * (2.5 / state.subjectDistance);
+            const subjX = w * 0.50;
+            const subjY = h * 0.88;
+
+            vfCtx.save();
+            vfCtx.translate(subjX, subjY);
+            vfCtx.scale(subjScale, subjScale);
+
+            // Skugga på marken
+            vfCtx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            vfCtx.beginPath();
+            vfCtx.ellipse(0, 0, 65, 12, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Överkropp / Jacka
+            const coatGrad = vfCtx.createLinearGradient(-60, -160, 60, 0);
+            coatGrad.addColorStop(0, '#d97706'); // Varm senapsgul/bärnstensfärgad jacka som poppar mot bakgrunden
+            coatGrad.addColorStop(1, '#92400e');
+            vfCtx.fillStyle = coatGrad;
+            vfCtx.beginPath();
+            vfCtx.moveTo(-62, 0);
+            vfCtx.quadraticCurveTo(-65, -115, -32, -130);
+            vfCtx.lineTo(32, -130);
+            vfCtx.quadraticCurveTo(65, -115, 62, 0);
+            vfCtx.closePath();
+            vfCtx.fill();
+
+            // Halsduk / Krage
+            vfCtx.fillStyle = '#1e293b';
+            vfCtx.beginPath();
+            vfCtx.ellipse(0, -128, 30, 14, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Hals
+            vfCtx.fillStyle = '#e0ac8b';
+            vfCtx.fillRect(-13, -155, 26, 30);
+
+            // Huvud
+            vfCtx.fillStyle = '#f1c29b';
+            vfCtx.beginPath();
+            vfCtx.ellipse(0, -182, 34, 42, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Hår
+            vfCtx.fillStyle = '#1e1b18';
+            vfCtx.beginPath();
+            vfCtx.arc(0, -190, 37, Math.PI * 0.92, Math.PI * 2.08);
+            vfCtx.quadraticCurveTo(40, -165, 32, -155);
+            vfCtx.quadraticCurveTo(25, -185, 0, -188);
+            vfCtx.quadraticCurveTo(-25, -185, -32, -155);
+            vfCtx.quadraticCurveTo(-40, -165, -37, -190);
+            vfCtx.fill();
+
+            // Ögon (viktigt för att bedöma skärpa i porträtt!)
+            vfCtx.fillStyle = '#ffffff';
+            vfCtx.beginPath();
+            vfCtx.ellipse(-13, -182, 6, 3.8, 0, 0, Math.PI * 2);
+            vfCtx.ellipse(13, -182, 6, 3.8, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            vfCtx.fillStyle = '#1e293b';
+            vfCtx.beginPath();
+            vfCtx.arc(-13, -182, 2.8, 0, Math.PI * 2);
+            vfCtx.arc(13, -182, 2.8, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Ljusreflex (catchlight) i ögonen
+            vfCtx.fillStyle = '#ffffff';
+            vfCtx.beginPath();
+            vfCtx.arc(-14, -183, 1, 0, Math.PI * 2);
+            vfCtx.arc(12, -183, 1, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Leende
+            vfCtx.strokeStyle = '#9f5848';
+            vfCtx.lineWidth = 2.2;
+            vfCtx.lineCap = 'round';
+            vfCtx.beginPath();
+            vfCtx.arc(0, -168, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+            vfCtx.stroke();
+
+            // Kamera runt halsen på modellen (detalj för skärpetest)
+            vfCtx.strokeStyle = '#0f172a';
+            vfCtx.lineWidth = 3;
+            vfCtx.beginPath();
+            vfCtx.moveTo(-22, -125);
+            vfCtx.lineTo(-14, -65);
+            vfCtx.moveTo(22, -125);
+            vfCtx.lineTo(14, -65);
+            vfCtx.stroke();
+
+            vfCtx.fillStyle = '#1e293b';
+            vfCtx.fillRect(-20, -70, 40, 24);
+            vfCtx.fillStyle = '#94a3b8';
+            vfCtx.beginPath();
+            vfCtx.arc(0, -58, 9, 0, Math.PI * 2);
+            vfCtx.fill();
+            vfCtx.fillStyle = '#0284c7';
+            vfCtx.beginPath();
+            vfCtx.arc(0, -58, 5, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            vfCtx.restore();
+            vfCtx.restore();
+
+            // ==========================================
+            // LAGER 4: FÖRGRUND (Cafébord & Kaffekopp på 1.0 m)
+            // ==========================================
+            vfCtx.save();
+            if (blurFg > 0.4) vfCtx.filter = `blur(${blurFg.toFixed(1)}px)`;
+
+            // Förgrunden (1.0 m) skalas kraftigt vid zoom
+            const fgScale = (state.focalLength / 50) * 1.05;
+            vfCtx.save();
+            vfCtx.translate(w * 0.16, h * 0.98);
+            vfCtx.scale(fgScale, fgScale);
+
+            // Bordskant i förgrunden
+            vfCtx.fillStyle = '#291d16';
+            vfCtx.beginPath();
+            vfCtx.ellipse(0, 15, 135, 38, -0.08, 0, Math.PI * 2);
+            vfCtx.fill();
+            vfCtx.strokeStyle = '#453226';
+            vfCtx.lineWidth = 3;
+            vfCtx.stroke();
+
+            // Kaffekopp & fat
+            vfCtx.fillStyle = '#cbd5e1';
+            vfCtx.beginPath();
+            vfCtx.ellipse(10, -8, 36, 10, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Själva koppen
+            vfCtx.fillStyle = '#f8fafc';
+            vfCtx.beginPath();
+            vfCtx.moveTo(-14, -44);
+            vfCtx.lineTo(34, -44);
+            vfCtx.quadraticCurveTo(30, -8, 10, -8);
+            vfCtx.quadraticCurveTo(-10, -8, -14, -44);
+            vfCtx.fill();
+
+            // Kaffe inuti
+            vfCtx.fillStyle = '#451a03';
+            vfCtx.beginPath();
+            vfCtx.ellipse(10, -44, 23, 6, 0, 0, Math.PI * 2);
+            vfCtx.fill();
+
+            // Öra på koppen
+            vfCtx.strokeStyle = '#f8fafc';
+            vfCtx.lineWidth = 5;
+            vfCtx.beginPath();
+            vfCtx.arc(34, -28, 10, -Math.PI / 2, Math.PI / 2);
+            vfCtx.stroke();
+
+            vfCtx.restore();
+            vfCtx.restore();
+
+            // ==========================================
+            // FOKUSPUNKTS-INDIKATOR I SÖKAREN
+            // ==========================================
+            // Visar en liten grön AF-ruta på huvudmotivet om motivet är skarpt, annars vit/amber
+            const isSubjSharp = blurSubj < 1.2;
+            const afColor = isSubjSharp ? '#10b981' : '#f59e0b';
+            const afBoxSize = Math.max(28, Math.min(70, 44 * subjScale));
+            const afX = subjX - afBoxSize / 2;
+            const afY = (subjY - 182 * subjScale) - afBoxSize / 2;
+
+            if (afY > 10 && afY < h - 10) {
+                vfCtx.save();
+                vfCtx.strokeStyle = afColor;
+                vfCtx.lineWidth = 1.8;
+                const corner = 8;
+                // Rita 4 hörn för autofokus-rutan runt ansiktet
+                vfCtx.beginPath();
+                vfCtx.moveTo(afX, afY + corner); vfCtx.lineTo(afX, afY); vfCtx.lineTo(afX + corner, afY);
+                vfCtx.moveTo(afX + afBoxSize - corner, afY); vfCtx.lineTo(afX + afBoxSize, afY); vfCtx.lineTo(afX + afBoxSize, afY + corner);
+                vfCtx.moveTo(afX, afY + afBoxSize - corner); vfCtx.lineTo(afX, afY + afBoxSize); vfCtx.lineTo(afX + corner, afY + afBoxSize);
+                vfCtx.moveTo(afX + afBoxSize - corner, afY + afBoxSize); vfCtx.lineTo(afX + afBoxSize, afY + afBoxSize); vfCtx.lineTo(afX + afBoxSize, afY + afBoxSize - corner);
+                vfCtx.stroke();
+                vfCtx.restore();
+            }
+
+            vfCtx.restore();
+        }
+
+        /**
+         * Ritar det optiska toppdiagrammet (Top-Down Optical Diagram)
+         */
+        function renderTopDown(optics) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = topDownCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            topDownCanvas.width = rect.width * dpr;
+            topDownCanvas.height = rect.height * dpr;
+
+            const w = rect.width;
+            const h = rect.height;
+
+            tdCtx.save();
+            tdCtx.scale(dpr, dpr);
+
+            // Bakgrundsrutnät
+            tdCtx.fillStyle = '#0a0b0e';
+            tdCtx.fillRect(0, 0, w, h);
+
+            const leftPad = 56;
+            const rightPad = 28;
+            const plotW = w - leftPad - rightPad;
+            const centerY = h * 0.50;
+            const maxDistM = 16.0; // Skala från 0 m till 16 m
+
+            // Hjälpfunktion: omvandla meter till X-koordinat
+            const mToX = (m) => leftPad + (Math.min(maxDistM, Math.max(0, m)) / maxDistM) * plotW;
+
+            // Rita avståndslinjer (meter-markeringar)
+            tdCtx.font = '10px "JetBrains Mono", monospace';
+            tdCtx.textAlign = 'center';
+            for (let m = 0; m <= 16; m += 2) {
+                const x = mToX(m);
+                tdCtx.strokeStyle = '#1e2430';
+                tdCtx.lineWidth = 1;
+                tdCtx.beginPath();
+                tdCtx.moveTo(x, 14);
+                tdCtx.lineTo(x, h - 22);
+                tdCtx.stroke();
+
+                tdCtx.fillStyle = '#64748b';
+                tdCtx.fillText(`${m}m`, x, h - 7);
+            }
+
+            // Rita kamerans bildvinkel-kon (Field of View cone)
+            const camX = leftPad;
+            const coneEndX = w - rightPad;
+            const coneLength = coneEndX - camX;
+            // Begränsa halva konvinkeln visuellt så den ryms i canvasen
+            const halfAngle = Math.min(Math.PI * 0.36, optics.fovRad / 2);
+            const coneHalfH = Math.tan(halfAngle) * coneLength * 0.55;
+
+            tdCtx.save();
+            tdCtx.beginPath();
+            tdCtx.moveTo(camX, centerY);
+            tdCtx.lineTo(coneEndX, Math.max(12, centerY - coneHalfH));
+            tdCtx.lineTo(coneEndX, Math.min(h - 22, centerY + coneHalfH));
+            tdCtx.closePath();
+
+            const coneGrad = tdCtx.createLinearGradient(camX, 0, coneEndX, 0);
+            coneGrad.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
+            coneGrad.addColorStop(1, 'rgba(148, 163, 184, 0.03)');
+            tdCtx.fillStyle = coneGrad;
+            tdCtx.fill();
+
+            tdCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            tdCtx.lineWidth = 1;
+            tdCtx.stroke();
+            tdCtx.restore();
+
+            // Rita SKÄRPEDJUPSZONEN (från Near limit till Far limit)
+            const nearX = mToX(optics.near);
+            const farX = optics.far === Infinity ? mToX(maxDistM) : mToX(optics.far);
+            const dofW = Math.max(3, farX - nearX);
+
+            tdCtx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+            tdCtx.fillRect(nearX, 16, dofW, h - 38);
+
+            // Kanter på skärpedjupszonen
+            tdCtx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+            tdCtx.lineWidth = 1.5;
+            tdCtx.beginPath();
+            tdCtx.moveTo(nearX, 16);
+            tdCtx.lineTo(nearX, h - 22);
+            if (optics.far !== Infinity && optics.far <= maxDistM) {
+                tdCtx.moveTo(farX, 16);
+                tdCtx.lineTo(farX, h - 22);
+            }
+            tdCtx.stroke();
+
+            // Rita FOKUSPLANET (streckad cyan-linje)
+            const focusX = mToX(state.focusDistance);
+            tdCtx.save();
+            tdCtx.strokeStyle = '#06b6d4';
+            tdCtx.lineWidth = 2;
+            tdCtx.setLineDash([5, 4]);
+            tdCtx.beginPath();
+            tdCtx.moveTo(focusX, 12);
+            tdCtx.lineTo(focusX, h - 20);
+            tdCtx.stroke();
+            tdCtx.restore();
+
+            // Rita scenens 4 objekt längs optiska axeln
+            const sceneObjects = [
+                { dist: state.foregroundDistance, label: 'Kopp (1m)', color: '#94a3b8', yOff: -24 },
+                { dist: state.subjectDistance, label: `Motiv (${state.subjectDistance}m)`, color: '#f59e0b', yOff: 0, isMain: true },
+                { dist: state.midgroundDistance, label: 'Träd (5.5m)', color: '#34d399', yOff: 24 },
+                { dist: 15.2, label: 'Bakgrund (18m+)', color: '#a78bfa', yOff: -14 }
+            ];
+
+            sceneObjects.forEach(obj => {
+                const ox = mToX(obj.dist);
+                const oy = centerY + obj.yOff;
+                const isInFocus = obj.dist >= optics.near && obj.dist <= optics.far;
+
+                // Glow om objektet är i fokus
+                if (isInFocus) {
+                    tdCtx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+                    tdCtx.beginPath();
+                    tdCtx.arc(ox, oy, obj.isMain ? 11 : 8, 0, Math.PI * 2);
+                    tdCtx.fill();
+                }
+
+                tdCtx.fillStyle = obj.color;
+                tdCtx.beginPath();
+                tdCtx.arc(ox, oy, obj.isMain ? 6.5 : 4.5, 0, Math.PI * 2);
+                tdCtx.fill();
+                tdCtx.strokeStyle = '#0a0b0e';
+                tdCtx.lineWidth = 1.5;
+                tdCtx.stroke();
+
+                // Etikett
+                tdCtx.font = obj.isMain ? 'bold 10px Inter, sans-serif' : '10px Inter, sans-serif';
+                tdCtx.fillStyle = isInFocus ? '#ecfdf5' : '#94a3b8';
+                tdCtx.textAlign = obj.dist > 14 ? 'right' : 'center';
+                tdCtx.fillText(obj.label, obj.dist > 14 ? ox - 8 : ox, oy - 9);
+            });
+
+            // Rita kamerahus-ikon till vänster (vid 0 m)
+            tdCtx.fillStyle = '#334155';
+            tdCtx.strokeStyle = '#94a3b8';
+            tdCtx.lineWidth = 1.5;
+            tdCtx.beginPath();
+            tdCtx.roundRect(14, centerY - 14, 24, 28, 4);
+            tdCtx.fill();
+            tdCtx.stroke();
+
+            // Objektivpipa som växer med brännvidden!
+            const lensLen = 8 + ((state.focalLength - 18) / 182) * 16;
+            tdCtx.fillStyle = '#f59e0b';
+            tdCtx.fillRect(38, centerY - 8, lensLen, 16);
+
+            tdCtx.restore();
+        }
+
+        /**
+         * Uppdaterar siffror, mätvärden och pedagogisk förklaringstext i UI:t
+         */
+        function updateUI(optics) {
+            // Uppdatera reglage-etiketter & HUD
+            document.getElementById('aperture-value').textContent = `f/${state.aperture}`;
+            document.getElementById('hud-aperture').textContent = `f/${state.aperture}`;
+
+            document.getElementById('focal-value').textContent = `${state.focalLength} mm`;
+            document.getElementById('hud-focal').textContent = `${state.focalLength} mm`;
+
+            document.getElementById('focus-value').textContent = `${state.focusDistance.toFixed(2)} m`;
+            document.getElementById('hud-focus').textContent = `Fokus: ${state.focusDistance.toFixed(2)} m`;
+
+            document.getElementById('fov-badge').textContent = `Bildvinkel: ${optics.fovDeg.toFixed(1)}°`;
+            document.getElementById('stat-fov').textContent = `${optics.fovDeg.toFixed(1)}°`;
+
+            // Ljusinsläpp-mätare (f/1.4 = 100%, f/22 = ~8%)
+            const lightPercent = Math.max(8, Math.min(100, ((1.4 / state.aperture) ** 0.85) * 100));
+            document.getElementById('light-meter-bar').style.width = `${lightPercent}%`;
+
+            // Formatera skärpedjup & gränser
+            const formatDist = (m) => {
+                if (m === Infinity) return '∞';
+                if (m < 1.0) return `${(m * 100).toFixed(0)} cm`;
+                if (m < 10.0) return `${m.toFixed(2)} m`;
+                return `${m.toFixed(1)} m`;
+            };
+
+            document.getElementById('stat-dof').textContent = optics.dof === Infinity ? 'Oändligt (∞)' : formatDist(optics.dof);
+            document.getElementById('stat-near').textContent = formatDist(optics.near);
+            document.getElementById('stat-far').textContent = formatDist(optics.far);
+            document.getElementById('stat-hyperfocal').textContent = formatDist(optics.hyperfocal);
+
+            // Fördelning framför/bakom fokusplanet
+            if (optics.dof === Infinity) {
+                document.getElementById('stat-ratio').textContent = 'Fram till ∞';
+            } else {
+                const front = state.focusDistance - optics.near;
+                const back = optics.far - state.focusDistance;
+                const frontPct = Math.round((front / optics.dof) * 100);
+                const backPct = 100 - frontPct;
+                document.getElementById('stat-ratio').textContent = `${frontPct}% / ${backPct}%`;
+            }
+
+            // Generera intelligent pedagogisk förklaring på svenska
+            updatePedagogicalText(optics);
+        }
+
+        function updatePedagogicalText(optics) {
+            const el = document.getElementById('pedagogical-text');
+            const parts = [];
+
+            // 1. Analys av bländare och skärpedjup
+            if (state.aperture <= 2.8) {
+                parts.push(`Med en <strong>stor bländaröppning (f/${state.aperture})</strong> släpps mycket ljus in och skärpedjupet blir kort, vilket isolerar motivet med mjuk bakgrundsoskärpa (bokeh).`);
+            } else if (state.aperture >= 11) {
+                parts.push(`Med en <strong>liten bländaröppning (f/${state.aperture})</strong> stramas ljusstrålarna åt, vilket ger ett mycket djupt skärpedjup där både förgrund och bakgrund blir skarpare.`);
+            } else {
+                parts.push(`En <strong>mellanstor bländare (f/${state.aperture})</strong> ger en balanserad kompromiss mellan ljusinsläpp och skärpedjup.`);
+            }
+
+            // 2. Analys av brännvidd
+            if (state.focalLength >= 85) {
+                parts.push(`Den långa brännvidden (<strong>${state.focalLength} mm telefoto</strong>) snävar in bildvinkeln och förstorar bakgrunden relativt motivet, vilket förstärker bokeh-cirklarna ytterligare.`);
+            } else if (state.focalLength <= 28) {
+                parts.push(`Vidvinkeln (<strong>${state.focalLength} mm</strong>) fångar en bred miljö och gör skärpedjupet naturligt stort.`);
+            }
+
+            // 3. Analys av om huvudmotivet är i fokus
+            const distDiff = Math.abs(state.focusDistance - state.subjectDistance);
+            if (distDiff > 0.25 && (state.subjectDistance < optics.near || state.subjectDistance > optics.far)) {
+                parts.push(`<span class="text-amber-400 font-medium">Observera:</span> Fokus ligger just nu på ${state.focusDistance.toFixed(2)} m medan huvudmotivet står på ${state.subjectDistance.toFixed(1)} m, så modellen hamnar utanför skärpeplanet.`);
+            } else if (optics.far === Infinity) {
+                parts.push(`Fokusavståndet är nära eller bortom hyperfokalavståndet (${optics.hyperfocal.toFixed(1)} m) – allt från ${optics.near.toFixed(2)} m till horisonten är skarpt!`);
+            }
+
+            el.innerHTML = parts.join(' ');
+        }
+
+        /**
+         * Huvudfunktion som körs vid varje ändring av reglage eller fönsterstorlek
+         */
+        function updateSimulation() {
+            const optics = calculateOptics();
+            updateApertureIris();
+            updateUI(optics);
+            renderViewfinder();
+            renderTopDown(optics);
+        }
+
+        /**
+         * Förinställningar (Presets)
+         */
+        function applyPreset(presetName) {
+            if (presetName === 'portrait') {
+                state.apertureIndex = 1; // f/2.0
+                state.focalLength = 85;
+                state.subjectDistance = 2.5;
+                state.focusDistance = 2.5;
+            } else if (presetName === 'landscape') {
+                state.apertureIndex = 6; // f/11
+                state.focalLength = 24;
+                state.subjectDistance = 2.5;
+                state.focusDistance = 3.2;
+            } else if (presetName === 'street') {
+                state.apertureIndex = 4; // f/5.6
+                state.focalLength = 35;
+                state.subjectDistance = 2.5;
+                state.focusDistance = 2.5;
+            } else if (presetName === 'macro') {
+                state.apertureIndex = 0; // f/1.4
+                state.focalLength = 100;
+                state.subjectDistance = 1.5;
+                state.focusDistance = 1.0; // Fokusera på kaffekoppen i förgrunden
+            }
+
+            state.aperture = APERTURE_STOPS[state.apertureIndex];
+
+            // Synka HTML-sliders
+            apertureSlider.value = state.apertureIndex;
+            focalSlider.value = state.focalLength;
+            focusSlider.value = state.focusDistance;
+
+            updateSubjectDistanceButtons();
+            updateSimulation();
+        }
+
+        function focusOnSubject() {
+            state.focusDistance = state.subjectDistance;
+            focusSlider.value = state.focusDistance;
+            updateSimulation();
+        }
+
+        function setSubjectDistance(dist) {
+            state.subjectDistance = dist;
+            updateSubjectDistanceButtons();
+            updateSimulation();
+        }
+
+        function updateSubjectDistanceButtons() {
+            document.querySelectorAll('.subj-dist-btn').forEach(btn => {
+                const d = parseFloat(btn.dataset.dist);
+                if (Math.abs(d - state.subjectDistance) < 0.05) {
+                    btn.className = 'subj-dist-btn px-2 py-1 text-xs font-mono rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-semibold';
+                } else {
+                    btn.className = 'subj-dist-btn px-2 py-1 text-xs font-mono rounded bg-camera-800 hover:bg-camera-700 border border-camera-700 text-slate-300';
+                }
+            });
+        }
+
+        // Händelselyssnare för reglage
+        apertureSlider.addEventListener('input', (e) => {
+            state.apertureIndex = parseInt(e.target.value, 10);
+            state.aperture = APERTURE_STOPS[state.apertureIndex];
+            updateSimulation();
+        });
+
+        focalSlider.addEventListener('input', (e) => {
+            state.focalLength = parseInt(e.target.value, 10);
+            updateSimulation();
+        });
+
+        focusSlider.addEventListener('input', (e) => {
+            state.focusDistance = parseFloat(e.target.value);
+            updateSimulation();
+        });
+
+        // Klicka direkt i sökaren för att fokusera på förgrund, huvudmotiv, mellangrund eller bakgrund
+        viewfinderCanvas.addEventListener('click', (e) => {
+            const rect = viewfinderCanvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) / rect.width;
+            const clickY = (e.clientY - rect.top) / rect.height;
+
+            if (clickX < 0.30 && clickY > 0.72) {
+                // Klick på kaffekoppen i förgrunden
+                state.focusDistance = state.foregroundDistance;
+            } else if (clickX >= 0.35 && clickX <= 0.65 && clickY > 0.32) {
+                // Klick på huvudmotivet
+                state.focusDistance = state.subjectDistance;
+            } else if (clickY > 0.55) {
+                // Klick på mellangrunden (träd / bänk)
+                state.focusDistance = state.midgroundDistance;
+            } else {
+                // Klick på bakgrunden
+                state.focusDistance = 15.0;
+            }
+
+            focusSlider.value = state.focusDistance;
+            updateSimulation();
+        });
+
+        // Responsivitet vid fönsterändring
+        window.addEventListener('resize', () => {
+            updateSimulation();
+        });
+
+        // Initiera applikationen när sidan laddats
+        window.addEventListener('load', () => {
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
