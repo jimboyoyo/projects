@@ -402,7 +402,7 @@ html.reading{overflow:hidden}
       <p class="small" id="relayNote" role="status"></p>
     </details>
     <details class="relay" id="idBox"><summary>Class code and your name</summary>
-      <p class="small">The class code unlocks shared AI features on your relay. Your name, with the class code, lets your notes, bookmarks, word list, quiz progress, illustrations and place in a book follow you to your other devices (Aa has more about syncing).</p>
+      <p class="small">The class code unlocks shared AI features on your relay. Your name, with the class code, lets your notes, bookmarks, word list, quiz progress, comprehension checks, illustrations and place in a book follow you to your other devices (Aa has more about syncing).</p>
       <div class="find"><input type="text" id="sCode2" placeholder="Class code" aria-label="Class code" autocomplete="off" spellcheck="false" maxlength="60"></div>
       <div class="find"><input type="text" id="sSyncName2" placeholder="Your name" aria-label="Your name" autocomplete="name" spellcheck="false" maxlength="60"><div class="seg" id="sSync2"><button data-v="false" type="button">Sync off</button><button data-v="true" type="button">Sync on</button></div></div>
       <p class="small" id="syncNote2" role="status"></p>
@@ -445,7 +445,7 @@ html.reading{overflow:hidden}
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
-<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="wlH" style="margin-top:18px" hidden>Wordlist</h3><span class="wlbtns"><button class="btn" id="wlPractice" type="button" hidden>Practice</button><button class="btn" id="wlCopy" type="button" hidden>Copy list</button></span><ul class="notes" id="wls"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="bmH" style="margin-top:18px" hidden>Bookmarks</h3><ul class="notes" id="bms"></ul><h3 id="notesH" style="margin-top:18px" hidden>Margin notes</h3><ul class="notes" id="notes"></ul></nav>
+<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="wlH" style="margin-top:18px" hidden>Wordlist</h3><span class="wlbtns"><button class="btn" id="wlPractice" type="button" hidden>Practice</button><button class="btn" id="wlCopy" type="button" hidden>Copy list</button></span><ul class="notes" id="wls"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="cqH" style="margin-top:18px" hidden>Comprehension checks</h3><ul class="notes" id="cqs"></ul><h3 id="bmH" style="margin-top:18px" hidden>Bookmarks</h3><ul class="notes" id="bms"></ul><h3 id="notesH" style="margin-top:18px" hidden>Margin notes</h3><ul class="notes" id="notes"></ul></nav>
 <aside class="sheet" id="sheet" hidden aria-label="Reading settings">
   <section class="aa">
   <h3>Reading</h3>
@@ -943,7 +943,7 @@ async function openBook(b){
   $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
   $("tline").textContent=b.title+(b.author?" — "+b.author:"");
   {const sl=$("srcLink");let ok=false;try{ok=!!b.source&&/^https?:$/.test(new URL(b.source).protocol)}catch(e){}sl.hidden=!ok;if(ok)sl.href=b.source}
-  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);buildToc();renderNotes();renderBookmarks();renderWordlist();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
+  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
 }
 function buildToc(){
   const t=$("toc");t.textContent="";
@@ -1836,13 +1836,13 @@ function syncNote(){
   else if(!SY.enabled)txt="Not set up on this relay yet (it needs a D1 database bound as DB — see README, “Syncing across devices”).";
   else if(!syncName())txt="Type your name to turn this on.";
   else if(SY.needsCode&&!classCode())txt="Also needs the class code.";
-  else if(!prefs.sync)txt="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, illustrations and place in a book in step with your other devices.";
+  else if(!prefs.sync)txt="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, comprehension checks, illustrations and place in a book in step with your other devices.";
   else txt=(SY.last?"Last synced "+timeAgo(SY.last)+".":"On. Not synced yet — open a book, or press “Sync now”.")+(SY.lastError?" "+SY.lastError:"");
   ["syncNote","syncNote2"].forEach(id=>{const n=$(id);if(n)n.textContent=txt});
 }
 // What of a book travels: not the chapter text itself, unless the book was an upload with no address to fetch it back from.
 function syncState(b){
-  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0};
+  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0,comp:b.comp||[]};
   if(b.vstyle)s.vstyle=b.vstyle;
   if(b.art)s.art={style:b.art.style,bible:b.art.bible,bibleDone:b.art.bibleDone,cast:b.art.cast};
   if(b.plates&&b.plates.length)s.plates=b.plates.map(p=>({id:p.id,c:p.c,after:p.after,cap:p.cap||"",prompt:p.prompt||"",moment:p.moment||"",text:p.text||"",before:p.before||"",model:p.model||"",t:p.t||0}));
@@ -1850,7 +1850,7 @@ function syncState(b){
   return s;
 }
 function applySyncState(b,s){
-  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};
+  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];
   if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
   if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
   if(s.plates){
@@ -2651,7 +2651,7 @@ function currentPageText(){      // everything shown on the page(s) now on scree
   const i0=firstOnPage(),ids=[];
   for(let i=i0;i<V.sents.length;i++){if(pageOf(V.sents[i].el)>page)break;ids.push(i)}
   if(!ids.length)return null;
-  return {text:ids.map(i=>V.sents[i].el.textContent).join(" ").replace(/\s+/g," ").trim().slice(0,3500)};
+  return {after:i0,text:ids.map(i=>V.sents[i].el.textContent).join(" ").replace(/\s+/g," ").trim().slice(0,3500)};
 }
 async function ensureBible(bk,signal,force){      // Claude writes down how the characters look, from its knowledge of the book
   const art=bk.art||(bk.art={});
@@ -3060,8 +3060,29 @@ function compParse(t){
   if(!q||!a||!b||!c||!/^[ABC]$/.test(right)||!why)return null;
   return {q,opts:{A:a,B:b,C:c},right,why};
 }
-const CQ={busy:false,ctl:null,cur:null,answered:false};
+const CQ={busy:false,ctl:null,cur:null,rec:null,answered:false};
 function compUI(){const b=$("compBtn");if(b)b.hidden=!(book&&!$("reader").hidden&&hasAI())}
+function compOf(){return book.comp||(book.comp=[])}
+function renderComp(){      // every comprehension check made for this book, most recent first, with its result
+  const ul=$("cqs");ul.textContent="";
+  const all=(book&&book.comp||[]).slice().sort((a,b)=>b.t-a.t);
+  $("cqH").hidden=!all.length;$("cqH").textContent="Comprehension checks ("+all.length+")";
+  all.forEach(r=>{
+    const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
+    const q=document.createElement("span");q.className="nq";
+    const tg=document.createElement("span");tg.className="tag";
+    tg.textContent=r.picked==null?"Unanswered":r.ok?"Correct":"Incorrect";
+    tg.style.color=r.picked==null?"":r.ok?"#2e9e5b":"#c2412d";
+    q.append(tg,document.createTextNode(r.q));
+    const a=document.createElement("span");a.className="na";
+    const ch=book.chapters[r.c];
+    a.textContent=(ch?ch.title:"Chapter "+(r.c+1))+" · "+timeAgo(r.t)+(r.picked!=null&&!r.ok?" · right answer: "+r.opts[r.right]:"");
+    go.append(q,a);go.onclick=()=>{closeAll();if(book.pos.c!==r.c)showChapter(r.c,0);const rr=V.sents[r.s];if(rr)goPage(pageOf(rr.el),true)};
+    const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this comprehension check");d.textContent="×";
+    d.onclick=()=>{compOf().splice(compOf().indexOf(r),1);putBook(book);renderComp()};
+    li.append(go,d);ul.append(li);
+  });
+}
 function compNote(title,text){
   const b=$("compBody");b.textContent="";
   if(title)b.append(qzEl("div","qzq",title));
@@ -3082,14 +3103,16 @@ async function compOpen(){
     if(CQ.ctl!==ctl)return;
     const qz=compParse(out);
     if(!qz){compNote("Could not make a question","Try again in a moment, or turn the page and try there.");return}
-    compShow(qz);
+    const rec={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),c:book.pos.c,s:pt.after,q:qz.q,opts:qz.opts,right:qz.right,why:qz.why,picked:null,ok:null,t:Date.now()};
+    compOf().push(rec);putBook(book);renderComp();
+    compShow(qz,rec);
   }catch(e){
     if(CQ.ctl!==ctl||e.name==="AbortError")return;
     compNote("Could not make a question",friendly(e)||e.message);
   }finally{if(CQ.ctl===ctl){CQ.busy=false;CQ.ctl=null;$("compBtn").classList.remove("busy")}}
 }
-function compShow(qz){
-  CQ.cur=qz;CQ.answered=false;
+function compShow(qz,rec){
+  CQ.cur=qz;CQ.rec=rec||null;CQ.answered=false;
   const b=$("compBody");b.textContent="";
   b.append(qzEl("div","qzq","Based on this page"),qzEl("div","qzd",qz.q));
   const o=qzEl("div","qzo");o.setAttribute("role","group");
@@ -3107,10 +3130,11 @@ function compPick(k){
   const f=$("compF");f.className="qzf "+(right?"ok":"bad");
   f.textContent=(right?["Correct. ","Yes. ","Right. "][Math.floor(Math.random()*3)]:"Not quite. ")+qz.why;
   $("compX").focus();   // the picked option is now disabled and can't hold focus; keep focus inside the dialog so Escape still works
+  if(CQ.rec){CQ.rec.picked=k;CQ.rec.ok=right;CQ.rec.at=Date.now();putBook(book);renderComp()}
 }
 function compClose(){
   if(CQ.ctl){try{CQ.ctl.abort()}catch(e){}CQ.ctl=null}
-  CQ.busy=false;CQ.cur=null;$("compBtn").classList.remove("busy");
+  CQ.busy=false;CQ.cur=null;CQ.rec=null;$("compBtn").classList.remove("busy");
   $("compBox").hidden=true;$("compBody").textContent="";
 }
 $("compBtn").onclick=compOpen;$("compX").onclick=compClose;
@@ -3163,7 +3187,7 @@ setTimeout(()=>{classCode();keyNote();syncNote()},600);setTimeout(()=>{classCode
 keyNote();refreshRelayAI();
 addEventListener("resize",()=>bubClose());
 function closeAll(){$("drawer").hidden=true;$("sheet").hidden=true;$("scrim").hidden=true}
-$("tocBtn").onclick=()=>{closeAll();renderPictures();$("drawer").hidden=false;$("scrim").hidden=false};
+$("tocBtn").onclick=()=>{closeAll();renderPictures();renderComp();$("drawer").hidden=false;$("scrim").hidden=false};
 $("setBtn").onclick=()=>{const was=!$("sheet").hidden;closeAll();if(!was){$("sheet").hidden=false;$("scrim").hidden=false}};
 $("scrim").onclick=closeAll;
 function applyPrefs(){

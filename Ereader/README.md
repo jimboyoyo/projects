@@ -79,6 +79,14 @@ Answers are written for teenage students: simple words, short sentences, and any
 
 The magnifying-glass button in the header searches the whole book, not just the page on screen — useful for relocating a passage before a quiz or a discussion. Matches show as a snippet with the hit highlighted and the chapter it's in; clicking one jumps straight to that page. It runs entirely in the browser, with no AI call involved, so it works offline and for any book, including ones without AI access configured.
 
+## Comprehension checks
+
+The "?" button in the header (needs AI access — your own key, or the class relay) writes one short multiple-choice question about the page currently on screen, with three options and a one-line explanation of the right answer once you pick one.
+
+Every one made is saved to the book — right alongside the page it was about — so it can be reviewed later: the Contents drawer gets a **Comprehension checks** section listing each one with its question, which chapter it's from, and its result (Correct, Incorrect with the right answer shown, or Unanswered if the dialog was closed before picking). Clicking one jumps back to that page; the × removes it. This history travels with the rest of a book's state when syncing across devices is on.
+
+Pressing the button again on the same page always writes a brand new question — earlier attempts for that page are kept, not replaced, so a student (or a teacher looking over their shoulder) can see every attempt, not just the latest.
+
 ## Wordlist
 
 Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The Contents drawer compiles every saved word with its definition in alphabetical order, with a **Copy list** button. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in Contents).
@@ -159,7 +167,7 @@ In Doomscroll, the most recently generated illustration for the book sits behind
 
 ## Syncing across devices
 
-By default, everything (reading position, notes, bookmarks, the word list, quiz progress, illustrations) stays in one browser on one device. Aa, under **Syncing across devices**, lets a student carry all of that to another device instead, through your relay.
+By default, everything (reading position, notes, bookmarks, the word list, quiz progress, comprehension checks, illustrations) stays in one browser on one device. Aa, under **Syncing across devices**, lets a student carry all of that to another device instead, through your relay.
 
 A student is identified by the **class code** (above, in Lookup) plus the **name they type** — not a password, so it trusts students to type their own name consistently. Nothing else is needed to identify them: no accounts, no email addresses.
 
