@@ -87,6 +87,8 @@ Every one made is saved to the book — right alongside the page it was about �
 
 Pressing the button again on the same page always writes a brand new question — earlier attempts for that page are kept, not replaced, so a student (or a teacher looking over their shoulder) can see every attempt, not just the latest.
 
+The Aa panel has a **Comprehension checks** section with an Easy / Medium / Hard difficulty tab. Easy questions stick close to one plainly stated fact on the page; Hard ones ask the reader to connect two details or notice something implied rather than spelled out. It only changes the next question generated — each saved attempt in the drawer shows the difficulty it was made at, so a changed setting never relabels old history. This is a per-device reading preference, like text size, so it does not sync across devices.
+
 ## Wordlist
 
 Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The Contents drawer compiles every saved word with its definition in alphabetical order, with a **Copy list** button. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in Contents).
