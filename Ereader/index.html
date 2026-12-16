@@ -58,6 +58,17 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 #nbAssignBody{padding:14px;display:grid;gap:12px}
 #nbAssignQuote{font-style:italic;font-size:.9rem;color:var(--muted);margin:0;border-left:3px solid var(--accent);padding-left:10px}
 #nbAssignBody input[type=text],#nbAssignBody textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:.85rem;color:var(--fg);resize:vertical}
+.nbTimeline{display:grid;grid-template-columns:min(30%,110px) 1fr;gap:10px 8px;align-items:center}
+.nbLaneLabel{font-size:.85rem;display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbLaneLabel .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.nbTrack{position:relative;height:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.nbTick{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.nbDot{all:unset;position:absolute;top:50%;width:11px;height:11px;margin-left:-5.5px;margin-top:-5.5px;border-radius:50%;cursor:pointer;border:2px solid var(--bg);box-sizing:border-box}
+.nbDot:hover,.nbDot:focus-visible{width:15px;height:15px;margin-left:-7.5px;margin-top:-7.5px}
+.nbAxis{position:relative;height:16px;font-size:.7rem;color:var(--muted);grid-column:2}
+.nbAxis span{position:absolute;transform:translateX(-50%)}
+.nbAxis span:first-child{transform:none}
+.nbAxis span:last-child{transform:translateX(-100%)}
 #plateBtn.busy,#compBtn.busy{animation:platepulse 1.1s ease-in-out infinite}
 @keyframes platepulse{50%{opacity:.35}}
 :is(#flow,.fclone) figure.plate{break-before:column;break-after:column;break-inside:avoid;margin:0;height:calc(var(--ph,400px) - 2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;text-indent:0;user-select:none;-webkit-user-select:none;position:relative}
@@ -562,8 +573,9 @@ html.reading{overflow:hidden}
   <div class="lbs" id="srchStatus" role="status"></div>
   <ul class="notes" id="srchResults"></ul>
 </div></div>
-<div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:min(560px,100%)">
+<div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:min(640px,100%)">
   <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
+  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button></div>
   <div id="nbBody"></div>
 </div></div>
 <div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
@@ -2362,7 +2374,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null};
+const NB={pending:null,view:"chars"};
 function openNbAssign(info){
   if(!info.anchor){toast("Could not save that selection");return}
   NB.pending=info;
@@ -2402,7 +2414,13 @@ $("nbAssignSave").onclick=()=>{
   putBook(book);refreshMarks();renderNb();
   toast("Saved to "+entry.name);
 };
-function renderNb(){
+function renderNb(){NB.view==="timeline"?renderNbTimeline():renderNbChars()}
+function nbSetView(v){
+  NB.view=v;
+  $("nbTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  renderNb();
+}
+function renderNbChars(){
   const box=$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   if(!chars.length){box.append(qzEl("p","note","Select a passage in the book and choose “Character” to save it here, to an existing character or a new one."));return}
@@ -2436,15 +2454,68 @@ function renderNb(){
     card.append(head,ul);box.append(card);
   });
 }
+/* timeline: one lane per character, dots placed by how far into the book (by word count) each saved passage falls */
+let NBPCT={id:null,counts:null};
+function chapterSentTotals(bk){
+  if(NBPCT.id===bk.id&&NBPCT.counts)return NBPCT.counts;
+  const counts=new Array(bk.chapters.length).fill(1);
+  bookSearchIndex(bk).forEach(r=>{counts[r.c]=Math.max(counts[r.c],r.s+1)});
+  NBPCT={id:bk.id,counts};
+  return counts;
+}
+function nbNotePct(n){
+  if(!book||!book.wc||!book.total)return 0;
+  const counts=chapterSentTotals(book);
+  let before=0;for(let i=0;i<n.c;i++)before+=(book.wc[i]||0);
+  const tot=counts[n.c]||1,frac=tot>1?Math.min(1,Math.max(0,(n.a0?n.a0.s0:0)/tot)):0;
+  return Math.max(0,Math.min(1,(before+(book.wc[n.c]||0)*frac)/(book.total||1)));
+}
+function chapterBoundaryPcts(){
+  if(!book||!book.wc||!book.total)return [];
+  const pcts=[];let before=0;
+  for(let i=1;i<book.chapters.length;i++){before+=book.wc[i-1]||0;pcts.push(before/book.total)}
+  return pcts;
+}
+function nbJumpTo(n){$("nbBox").hidden=true;closeAll();if(book.pos.c!==n.c)showChapter(n.c,0);const rr=V.sents[n.a0.s0];if(rr)goPage(pageOf(rr.el),true)}
+function renderNbTimeline(){
+  const box=$("nbBody");box.textContent="";
+  const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const withNotes=chars.filter(ch=>nbNotesFor(ch.id).length);
+  if(!withNotes.length){box.append(qzEl("p","note","Once a passage is saved to a character, it shows up here as a dot placed where it falls in the book."));return}
+  const wrap=document.createElement("div");wrap.className="nbTimeline";
+  const bounds=chapterBoundaryPcts();
+  const axisLbl=document.createElement("div");wrap.append(axisLbl);   // keeps the label column's width consistent with the lanes below
+  const axis=document.createElement("div");axis.className="nbAxis";
+  [0,25,50,75,100].forEach(p=>{const s=document.createElement("span");s.style.left=p+"%";s.textContent=p+"%";axis.append(s)});
+  wrap.append(axis);
+  withNotes.forEach((ch,ci)=>{
+    const color=TABCOL[ci%TABCOL.length];
+    const label=document.createElement("div");label.className="nbLaneLabel";
+    const dot=document.createElement("span");dot.className="dot";dot.style.background=color;
+    label.append(dot,document.createTextNode(ch.name));
+    const track=document.createElement("div");track.className="nbTrack";
+    bounds.forEach(p=>{const t=document.createElement("span");t.className="nbTick";t.style.left=(p*100)+"%";track.append(t)});
+    nbNotesFor(ch.id).forEach(n=>{
+      const d=document.createElement("button");d.type="button";d.className="nbDot";
+      d.style.left=(nbNotePct(n)*100)+"%";d.style.background=color;
+      d.title=(book.chapters[n.c]?book.chapters[n.c].title:"Chapter "+(n.c+1))+" · “"+(n.q.length>80?n.q.slice(0,80)+"…":n.q)+"”"+(n.note?" — "+n.note:"");
+      d.onclick=()=>nbJumpTo(n);
+      track.append(d);
+    });
+    wrap.append(label,track);
+  });
+  box.append(wrap);
+}
 function openNbMark(mk){
   const id=mk.dataset.id,n=nbNotesOf().find(x=>String(x.id)===String(id));if(!n)return;
-  closeAll();renderNb();$("nbBox").hidden=false;
+  closeAll();nbSetView("chars");$("nbBox").hidden=false;
   requestAnimationFrame(()=>{
     const card=$("nbBody").querySelector('.nbChar[data-id="'+n.entryId+'"]');
     if(card){card.scrollIntoView({block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200)}
   });
 }
 $("nbBtn").onclick=()=>{closeAll();renderNb();$("nbBox").hidden=false};
+$("nbTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nbSetView(b.dataset.v)});
 $("nbX").onclick=()=>{$("nbBox").hidden=true};
 $("nbBox").addEventListener("mousedown",e=>{if(e.target===$("nbBox"))$("nbBox").hidden=true});
 $("nbBox").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();$("nbBox").hidden=true}});
