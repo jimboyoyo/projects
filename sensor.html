@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive CMOS Camera Sensor Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #090d16;
+            --bg-panel: #0f172a;
+            --bg-card: #1e293b;
+            --accent-cyan: #38bdf8;
+            --accent-amber: #fbbf24;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            border: 2px solid #ffffff;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .layer-pill-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.12));
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+
+        .status-dot {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Optical Lab Header -->
+    <header class="border-b border-slate-800/90 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CMOS Image Sensor Architecture</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-tech font-medium bg-sky-500/10 text-sky-400 border border-sky-500/25">
+                            OPTICAL LAB v2.4
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Interactive Photon-to-Pixel Physics & Signal Pipeline Simulator</p>
+                </div>
+            </div>
+
+            <!-- Architecture Quick Switch & Telemetry Badge -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" role="group" aria-label="Sensor Architecture">
+                    <button id="btn-arch-bsi" onclick="setArchitecture('BSI')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm">
+                        BSI (Back-Side Illuminated)
+                    </button>
+                    <button id="btn-arch-fsi" onclick="setArchitecture('FSI')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                        FSI (Front-Side Illuminated)
+                    </button>
+                </div>
+
+                <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-mono-tech">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot"></span>
+                    <span class="text-slate-400">QE:</span>
+                    <span id="header-qe-readout" class="text-emerald-400 font-semibold">~88%</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-slate-400">BIT DEPTH:</span>
+                    <span class="text-sky-400 font-semibold">14-BIT</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- LEFT / CENTER COLUMN: Interactive Cross-Section Simulation + Controls (7 cols on lg) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- Layer Step Selector Pills -->
+            <div class="glass-panel rounded-2xl p-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+                <div id="layer-pills-container" class="flex items-center gap-1.5 min-w-max">
+                    <!-- Populated dynamically via JS -->
+                </div>
+                <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-800">
+                    <button onclick="stepComponent(-1)" title="Previous Layer" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                    <button onclick="stepComponent(1)" title="Next Layer" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Cross-Section Canvas Container -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 relative flex flex-col shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono-tech uppercase tracking-wider text-sky-400 font-semibold">Cross-Section Optical & Silicon Stack</span>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">• Click any layer to inspect</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- CFA Pattern Toggle -->
+                        <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[11px]">
+                            <button id="btn-cfa-bayer" onclick="setCfaMode('BAYER')" class="px-2.5 py-1 rounded-md font-medium bg-slate-700 text-white transition">Bayer RGGB</button>
+                            <button id="btn-cfa-xtrans" onclick="setCfaMode('XTRANS')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">X-Trans</button>
+                            <button id="btn-cfa-mono" onclick="setCfaMode('MONO')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Monochrome</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Responsive Canvas Wrapper -->
+                <div id="canvas-wrapper" class="relative w-full h-[430px] sm:h-[490px] rounded-xl overflow-hidden bg-[#060911] border border-slate-800/90 cursor-pointer select-none">
+                    <canvas id="sensorCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Floating Overexposure / Clipping Alert Banner -->
+                    <div id="clipping-warning" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/60 backdrop-blur-md text-rose-200 text-xs font-medium flex items-center gap-2 shadow-lg pointer-events-none">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                        <span>FULL-WELL CAPACITY EXCEEDED — Highlight Clipping Occurring!</span>
+                    </div>
+
+                    <!-- Floating Cycle Phase Indicator -->
+                    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800/90 backdrop-blur-md flex items-center gap-2 text-xs">
+                            <span class="text-slate-400 font-mono-tech">PIPELINE STATE:</span>
+                            <span id="pipeline-status-text" class="font-mono-tech font-semibold text-amber-400">CONTINUOUS PHOTON STREAM</span>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800/90 backdrop-blur-md text-[11px] text-slate-300 font-mono-tech">
+                            <span id="hover-hint">Hover or click any layer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Physics & Exposure Control Deck -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
+                    <div>
+                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                            Sensor Physics & Exposure Controls
+                        </h2>
+                        <p class="text-xs text-slate-400">Adjust light flux, exposure duration, and analog gain to observe signal-to-noise behavior</p>
+                    </div>
+
+                    <!-- Shutter / Stream Action Buttons -->
+                    <div class="flex items-center gap-2">
+                        <button id="btn-toggle-stream" onclick="toggleStreamMode()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5">
+                            <span id="stream-indicator" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            <span id="stream-btn-label">Live Stream: ON</span>
+                        </button>
+                        <button id="btn-trigger-shutter" onclick="triggerSingleExposure()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 3l3.5 9M21 12l-9 3.5M12 21l-3.5-9M3 12l9-3.5"/></svg>
+                            Trigger Shutter Cycle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Sliders Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Slider 1: Light Intensity -->
+                    <div class="bg-slate-900/75 rounded-xl p-3.5 border border-slate-800/90">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="slider-light" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                Light Intensity
+                            </label>
+                            <span id="val-light" class="text-xs font-mono-tech font-semibold text-amber-400">55% (Daylight)</span>
+                        </div>
+                        <input id="slider-light" type="range" min="5" max="100" value="55" oninput="updateControls()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
+                            <span>Starlight</span>
+                            <span>Indoor</span>
+                            <span>Direct Sun</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 2: Shutter Speed / Integration Time -->
+                    <div class="bg-slate-900/75 rounded-xl p-3.5 border border-slate-800/90">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="slider-shutter" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                Shutter Speed
+                            </label>
+                            <span id="val-shutter" class="text-xs font-mono-tech font-semibold text-sky-400">1/125s</span>
+                        </div>
+                        <input id="slider-shutter" type="range" min="1" max="100" value="45" oninput="updateControls()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
+                            <span>1/4000s (Fast)</span>
+                            <span>1/125s</span>
+                            <span>1/4s (Long)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 3: ISO Gain -->
+                    <div class="bg-slate-900/75 rounded-xl p-3.5 border border-slate-800/90">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="slider-iso" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                ISO Amplification
+                            </label>
+                            <span id="val-iso" class="text-xs font-mono-tech font-semibold text-purple-400">ISO 400</span>
+                        </div>
+                        <input id="slider-iso" type="range" min="1" max="100" value="25" oninput="updateControls()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
+                            <span>ISO 100 (Clean)</span>
+                            <span>ISO 1600</span>
+                            <span>ISO 25600 (Noisy)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Component Inspector & Live Bayer-to-RGB Output Visualizer (5 cols on lg) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Component Deep-Dive Inspector Card -->
+            <div class="glass-panel rounded-2xl p-5 flex-1 flex flex-col justify-between border-t-2 border-t-sky-500/60">
+                <div>
+                    <!-- Top Step Badge & Category -->
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span id="inspector-step-badge" class="px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            LAYER 01 OF 06 • OPTICAL STAGE
+                        </span>
+                        <span id="inspector-metric-tag" class="text-xs font-mono-tech text-slate-400">
+                            Focus Efficiency: 96%
+                        </span>
+                    </div>
+
+                    <!-- Component Title & Subtitle -->
+                    <h2 id="inspector-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight mb-1">
+                        Microlens Array
+                    </h2>
+                    <p id="inspector-role" class="text-xs sm:text-sm font-medium text-sky-400 mb-4">
+                        On-Chip Refractive Light Concentrator
+                    </p>
+
+                    <!-- Structured Engineering Breakdown -->
+                    <div class="space-y-3.5 text-sm leading-relaxed">
+                        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/90">
+                            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                                How It Works (Physics & Engineering)
+                            </h3>
+                            <p id="inspector-physics" class="text-slate-200 text-xs sm:text-[13px] leading-relaxed">
+                                Microscopic convex polymer lenses—one positioned directly above every individual pixel—bend incoming oblique light rays inward toward the active silicon photodiode below, preventing photons from striking non-sensitive pixel boundaries.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/90">
+                            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                Impact on Image Quality
+                            </h3>
+                            <p id="inspector-impact" class="text-slate-300 text-xs sm:text-[13px] leading-relaxed">
+                                Dramatically improves Quantum Efficiency (QE) and corner brightness, especially with wide-angle lenses where light hits the sensor at steep angles. Without microlenses, up to 40–60% of photons would be lost between photosites.
+                            </p>
+                        </div>
+
+                        <!-- Dynamic Live Telemetry Box for Selected Layer -->
+                        <div class="bg-gradient-to-r from-slate-900 to-slate-800/70 rounded-xl p-3.5 border border-sky-500/20">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-mono-tech uppercase tracking-wider text-sky-400">Live Simulation Telemetry</span>
+                                <span id="inspector-live-status" class="text-[11px] font-mono-tech text-emerald-400">ACTIVE</span>
+                            </div>
+                            <p id="inspector-live-note" class="text-xs text-slate-300 font-mono-tech">
+                                Focusing ~55% photon flux onto 4 primary photosites with minimal crosstalk.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Quick Navigation Footer inside Inspector -->
+                <div class="mt-5 pt-3.5 border-t border-slate-800/80 flex items-center justify-between">
+                    <button onclick="stepComponent(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1">
+                        ← Previous Stage
+                    </button>
+                    <div id="inspector-dots" class="flex items-center gap-1.5">
+                        <!-- Dots populated via JS -->
+                    </div>
+                    <button onclick="stepComponent(1)" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-semibold text-sky-300 transition flex items-center gap-1">
+                        Next Stage →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Output Preview Mini-Visualizer (Bayer RAW vs Demosaiced RGB) -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                            Live 6×6 Pixel Output Visualizer
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Subject: Warm Sunset Gradient • Compare Raw Sensor Data vs ISP Output</p>
+                    </div>
+                    <span id="snr-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        SNR: 38.4 dB
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <!-- Grid 1: Raw CFA Mosaic Capture -->
+                    <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                        <div class="text-[11px] font-mono-tech text-slate-300 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-sm bg-rose-500"></span>
+                            1. Raw CFA Capture
+                        </div>
+                        <div id="raw-pixel-grid" class="grid grid-cols-6 gap-1 w-full max-w-[168px] aspect-square">
+                            <!-- 36 cells generated via JS -->
+                        </div>
+                        <span class="text-[10px] text-slate-500 mt-2 text-center">Single luminance value per photosite</span>
+                    </div>
+
+                    <!-- Grid 2: Demosaiced Full-Color RGB Image -->
+                    <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                        <div class="text-[11px] font-mono-tech text-slate-300 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-sm bg-sky-400"></span>
+                            2. Demosaiced RGB
+                        </div>
+                        <div id="rgb-pixel-grid" class="grid grid-cols-6 gap-1 w-full max-w-[168px] aspect-square">
+                            <!-- 36 cells generated via JS -->
+                        </div>
+                        <span class="text-[10px] text-slate-500 mt-2 text-center">Interpolated RGB + ISO noise</span>
+                    </div>
+                </div>
+
+                <!-- Signal Metrics Bar -->
+                <div class="mt-3.5 pt-3 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center font-mono-tech">
+                    <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
+                        <div class="text-[10px] text-slate-400">WELL FILL</div>
+                        <div id="metric-well-fill" class="text-xs font-bold text-amber-400">52%</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
+                        <div class="text-[10px] text-slate-400">READ NOISE</div>
+                        <div id="metric-noise" class="text-xs font-bold text-purple-400">Low (1.8e⁻)</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
+                        <div class="text-[10px] text-slate-400">ADC OUTPUT</div>
+                        <div id="metric-adc" class="text-xs font-bold text-sky-400">8,519 DN</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EDUCATIONAL COMPONENT DATA (6 CORE CMOS SENSOR LAYERS)
+        // =========================================================================
+        const SENSOR_LAYERS = [
+            {
+                id: 'microlens',
+                shortName: '1. Microlens',
+                stepBadge: 'LAYER 01 OF 06 • OPTICAL CONCENTRATION',
+                title: 'Microlens Array',
+                role: 'On-Chip Refractive Light Concentrator',
+                physics: 'Microscopic plano-convex polymer lenses—one molded directly above every pixel—refract incoming light rays inward toward the active silicon photodiode core. This bends steep off-axis rays away from opaque pixel borders and circuit traces.',
+                impact: 'Dramatically increases Quantum Efficiency (QE) and prevents vignetting or color shading in the corners of wide-angle lenses. Modern sensors use gapless microlenses to capture nearly 100% of incident surface area.',
+                getTelemetry: (state) => {
+                    const eff = state.architecture === 'BSI' ? '97%' : '84%';
+                    return `Refracting ${state.light}% photon flux into 4 photosite wells (Collection Efficiency: ${eff}).`;
+                },
+                getMetricTag: (state) => state.architecture === 'BSI' ? 'Collection Eff: 97%' : 'Collection Eff: 84%'
+            },
+            {
+                id: 'cfa',
+                shortName: '2. Color Filter',
+                stepBadge: 'LAYER 02 OF 06 • WAVELENGTH SEPARATION',
+                title: 'Color Filter Array (CFA)',
+                role: 'Spectral Wavelength Gatekeeper (Bayer RGGB / X-Trans)',
+                physics: 'Silicon photodiodes are color-blind—they only count total photons. A microscopic mosaic of organic dyes sits beneath the microlenses, allowing only Red (~650nm), Green (~530nm), or Blue (~460nm) wavelengths to pass into each photosite. Bayer arrays use 50% Green, 25% Red, and 25% Blue to mimic human luminance sensitivity.',
+                impact: 'Determines color accuracy, light sensitivity, and susceptibility to moiré artifacts. Removing the CFA (Monochrome mode) boosts light sensitivity by ~2.5× since no photons are absorbed by color dyes.',
+                getTelemetry: (state) => {
+                    if (state.cfaMode === 'MONO') return 'Monochrome Mode: 100% broadband photons pass unfiltered (+1.4 EV light gain).';
+                    if (state.cfaMode === 'XTRANS') return 'Fujifilm X-Trans 6×6 aperiodic RGB filter active — suppresses moiré without an OLPF.';
+                    return 'RGGB Bayer Mosaic filtering white light into discrete Red, Green, and Blue channels.';
+                },
+                getMetricTag: (state) => state.cfaMode === 'MONO' ? 'Transmission: ~98%' : 'Transmission: ~38%'
+            },
+            {
+                id: 'wiring',
+                shortName: '3. Metal Wiring',
+                stepBadge: 'LAYER 03 OF 06 • INTERCONNECT TOPOLOGY',
+                title: 'Metal Wiring & Interconnect Layer',
+                role: 'Pixel Bus Lines, Clocking & Control Traces',
+                physics: 'Ultra-thin copper or aluminum pathways carry power, reset pulses, and row-select signals across millions of pixels. In traditional Front-Side Illuminated (FSI) sensors, these opaque wires sit above the photodiode, blocking oblique light. In Back-Side Illuminated (BSI) sensors, the silicon wafer is flipped and thinned so wiring sits behind the photodiode.',
+                impact: 'Switching from FSI to BSI removes optical obstruction, boosting low-light sensitivity by +30% to +60%, reducing optical crosstalk between adjacent pixels, and allowing wider lens apertures.',
+                getTelemetry: (state) => {
+                    return state.architecture === 'BSI'
+                        ? 'BSI Active: Wiring relocated beneath photodiode — unobstructed 100% aperture light path!'
+                        : 'FSI Active: Front wiring tunnel shadows ~25% of incoming oblique photons.';
+                },
+                getMetricTag: (state) => state.architecture === 'BSI' ? 'Topology: Back-Illuminated' : 'Topology: Front-Illuminated'
+            },
+            {
+                id: 'photodiode',
+                shortName: '4. Photodiode',
+                stepBadge: 'LAYER 04 OF 06 • PHOTOELECTRIC CONVERSION',
+                title: 'Photodiode (Silicon Photosite Well)',
+                role: 'Photon-to-Electron Quantum Transducer',
+                physics: 'When a photon enters the P-N junction of crystalline silicon, it transfers energy to an electron, knocking it free via the Photoelectric Effect. These liberated photoelectrons accumulate inside an electrostatic potential well during the exposure window.',
+                impact: 'Full-Well Capacity (FWC)—the maximum number of electrons a pixel can hold before overflowing—governs Dynamic Range and highlight retention. Larger pixels (e.g., Full-Frame vs. Smartphone) hold more electrons, yielding cleaner gradients and higher dynamic range.',
+                getTelemetry: (state) => {
+                    const avgFill = Math.round(state.wellFill * 100);
+                    return avgFill >= 98
+                        ? `SATURATION WARNING: Electron wells at ${avgFill}% capacity — excess charge blooming/clipping!`
+                        : `Accumulating photoelectrons: Wells at ${avgFill}% of ~65,000 e⁻ Full-Well Capacity.`;
+                },
+                getMetricTag: (state) => `Well Fill: ${Math.round(state.wellFill * 100)}%`
+            },
+            {
+                id: 'readout',
+                shortName: '5. Readout & Amp',
+                stepBadge: 'LAYER 05 OF 06 • CHARGE-TO-VOLTAGE',
+                title: 'Floating Diffusion & Source Follower Amp',
+                role: 'Charge-to-Voltage Conversion & ISO Gain Stage',
+                physics: 'At the end of exposure, a Transfer Gate (TG) shifts accumulated electrons from the photodiode into a tiny Floating Diffusion capacitor, converting charge (Q) into an analog voltage (V = Q/C). A Source Follower transistor buffers this voltage, and a Programmable Gain Amplifier (PGA) scales it according to your ISO setting.',
+                impact: 'Increasing ISO does not make the silicon more sensitive to light—it amplifies the tiny analog voltage after capture. High ISO boosts weak signals in dark scenes, but equally amplifies inherent thermal and electronic read noise.',
+                getTelemetry: (state) => {
+                    return `ISO ${state.isoValue} Gain (${state.isoGain.toFixed(1)}×): Amplifying analog signal + ${state.readNoiseElectrons.toFixed(1)}e⁻ read noise floor.`;
+                },
+                getMetricTag: (state) => `Analog Gain: ${state.isoGain.toFixed(1)}×`
+            },
+            {
+                id: 'adc',
+                shortName: '6. ADC & ISP',
+                stepBadge: 'LAYER 06 OF 06 • DIGITIZATION & DEMOSAIC',
+                title: 'Column ADC & Image Signal Processor (ISP)',
+                role: '14-Bit Analog-to-Digital Conversion & Demosaicing',
+                physics: 'High-speed column-parallel Analog-to-Digital Converters (ADCs) sample the amplified analog voltage and quantize it into discrete binary numbers (0 to 16,383 in 14-bit RAW). Next, the ISP executes Demosaicing—interpolating missing Red, Green, and Blue values for each pixel by analyzing neighboring pixels.',
+                impact: 'Higher bit depth (14-bit vs 10-bit) prevents color banding in smooth skies. Advanced ISP demosaicing algorithms reconstruct razor-sharp edges while suppressing chroma noise and false color moiré.',
+                getTelemetry: (state) => {
+                    const dn = Math.min(16383, Math.round(state.finalSignal * 16383));
+                    return `14-Bit Quantization: Outputting ${dn.toLocaleString()} DN (Digital Number) to ISP Demosaic engine.`;
+                },
+                getMetricTag: (state) => `SNR: ${state.snrDb.toFixed(1)} dB`
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION SIMULATION STATE
+        // =========================================================================
+        const state = {
+            selectedLayerIndex: 0,
+            hoveredLayerIndex: -1,
+            architecture: 'BSI', // 'BSI' or 'FSI'
+            cfaMode: 'BAYER',    // 'BAYER', 'XTRANS', or 'MONO'
+            light: 55,           // 5 to 100
+            shutter: 45,         // 1 to 100
+            isoSlider: 25,       // 1 to 100
+            isoValue: 400,
+            isoGain: 4.0,
+            isStreaming: true,
+            // Single-shot exposure cycle state machine
+            cycleMode: 'STREAM', // 'STREAM' | 'EXPOSE' | 'TRANSFER' | 'AMPLIFY' | 'DIGITIZE'
+            cycleProgress: 0,
+            // Simulated 4 cross-section pixels: [Red, Green1, Blue, Green2]
+            pixelCharges: [0.58, 0.52, 0.36, 0.54],
+            wellFill: 0.52,
+            readNoiseElectrons: 1.8,
+            finalSignal: 0.52,
+            snrDb: 38.4,
+            photons: [],
+            electrons: [],
+            dataPulses: [],
+            layerHitboxes: [],
+            lastTimestamp: 0
+        };
+
+        // =========================================================================
+        // 3. DOM & UI INITIALIZATION
+        // =========================================================================
+        const canvas = document.getElementById('sensorCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function initUI() {
+            const pillsContainer = document.getElementById('layer-pills-container');
+            const dotsContainer = document.getElementById('inspector-dots');
+
+            pillsContainer.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            SENSOR_LAYERS.forEach((layer, idx) => {
+                // Top navigation pill
+                const btn = document.createElement('button');
+                btn.id = `pill-${idx}`;
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-800 bg-slate-900/80 text-slate-300 hover:text-white hover:border-slate-600 transition-all whitespace-nowrap`;
+                btn.textContent = layer.shortName;
+                btn.onclick = () => selectLayer(idx);
+                pillsContainer.appendChild(btn);
+
+                // Inspector bottom dot
+                const dot = document.createElement('button');
+                dot.id = `dot-${idx}`;
+                dot.className = `w-2 h-2 rounded-full transition-all bg-slate-700 hover:bg-slate-500`;
+                dot.title = layer.title;
+                dot.onclick = () => selectLayer(idx);
+                dotsContainer.appendChild(dot);
+            });
+
+            // Initialize 6x6 Pixel Grids
+            const rawGrid = document.getElementById('raw-pixel-grid');
+            const rgbGrid = document.getElementById('rgb-pixel-grid');
+            for (let i = 0; i < 36; i++) {
+                const rawCell = document.createElement('div');
+                rawCell.id = `raw-cell-${i}`;
+                rawCell.className = 'rounded-[3px] transition-colors duration-150 flex items-center justify-center text-[8px] font-mono-tech font-bold text-white/70';
+                rawGrid.appendChild(rawCell);
+
+                const rgbCell = document.createElement('div');
+                rgbCell.id = `rgb-cell-${i}`;
+                rgbCell.className = 'rounded-[3px] transition-colors duration-150';
+                rgbGrid.appendChild(rgbCell);
+            }
+
+            setupCanvasEvents();
+            updateControls();
+            selectLayer(0);
+        }
+
+        function selectLayer(index) {
+            state.selectedLayerIndex = index;
+            const layer = SENSOR_LAYERS[index];
+
+            // Update pills
+            SENSOR_LAYERS.forEach((_, idx) => {
+                const pill = document.getElementById(`pill-${idx}`);
+                const dot = document.getElementById(`dot-${idx}`);
+                if (idx === index) {
+                    pill.classList.add('layer-pill-active');
+                    dot.className = 'w-5 h-2 rounded-full transition-all bg-sky-400';
+                } else {
+                    pill.classList.remove('layer-pill-active');
+                    dot.className = 'w-2 h-2 rounded-full transition-all bg-slate-700 hover:bg-slate-500';
+                }
+            });
+
+            // Populate Inspector Panel
+            document.getElementById('inspector-step-badge').textContent = layer.stepBadge;
+            document.getElementById('inspector-title').textContent = layer.title;
+            document.getElementById('inspector-role').textContent = layer.role;
+            document.getElementById('inspector-physics').textContent = layer.physics;
+            document.getElementById('inspector-impact').textContent = layer.impact;
+            refreshDynamicInspectorTelemetry();
+        }
+
+        function stepComponent(delta) {
+            const next = (state.selectedLayerIndex + delta + SENSOR_LAYERS.length) % SENSOR_LAYERS.length;
+            selectLayer(next);
+        }
+
+        function refreshDynamicInspectorTelemetry() {
+            const layer = SENSOR_LAYERS[state.selectedLayerIndex];
+            document.getElementById('inspector-live-note').textContent = layer.getTelemetry(state);
+            document.getElementById('inspector-metric-tag').textContent = layer.getMetricTag(state);
+        }
+
+        // =========================================================================
+        // 4. CONTROL HANDLERS & PHYSICS CALCULATIONS
+        // =========================================================================
+        function setArchitecture(arch) {
+            state.architecture = arch;
+            const btnBsi = document.getElementById('btn-arch-bsi');
+            const btnFsi = document.getElementById('btn-arch-fsi');
+            const headerQe = document.getElementById('header-qe-readout');
+
+            if (arch === 'BSI') {
+                btnBsi.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm';
+                btnFsi.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                headerQe.textContent = '~88%';
+                headerQe.className = 'text-emerald-400 font-semibold';
+            } else {
+                btnFsi.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500 text-slate-950 shadow-sm';
+                btnBsi.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                headerQe.textContent = '~62%';
+                headerQe.className = 'text-amber-400 font-semibold';
+            }
+            updateControls();
+        }
+
+        function setCfaMode(mode) {
+            state.cfaMode = mode;
+            ['BAYER', 'XTRANS', 'MONO'].forEach(m => {
+                const btn = document.getElementById(`btn-cfa-${m.toLowerCase()}`);
+                if (m === mode) {
+                    btn.className = 'px-2.5 py-1 rounded-md font-medium bg-sky-500 text-slate-950 font-semibold transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition';
+                }
+            });
+            updateControls();
+        }
+
+        function toggleStreamMode() {
+            state.isStreaming = !state.isStreaming;
+            state.cycleMode = state.isStreaming ? 'STREAM' : 'IDLE';
+            const label = document.getElementById('stream-btn-label');
+            const dot = document.getElementById('stream-indicator');
+            const statusText = document.getElementById('pipeline-status-text');
+
+            if (state.isStreaming) {
+                label.textContent = 'Live Stream: ON';
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+                statusText.textContent = 'CONTINUOUS PHOTON STREAM';
+                statusText.className = 'font-mono-tech font-semibold text-amber-400';
+            } else {
+                label.textContent = 'Live Stream: PAUSED';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                statusText.textContent = 'STANDBY — CLICK TRIGGER SHUTTER';
+                statusText.className = 'font-mono-tech font-semibold text-slate-400';
+            }
+        }
+
+        function triggerSingleExposure() {
+            state.isStreaming = false;
+            document.getElementById('stream-btn-label').textContent = 'Live Stream: PAUSED';
+            document.getElementById('stream-indicator').className = 'w-2 h-2 rounded-full bg-slate-500';
+
+            // Reset wells for clean shutter integration animation
+            state.pixelCharges = [0, 0, 0, 0];
+            state.cycleMode = 'EXPOSE';
+            state.cycleProgress = 0;
+        }
+
+        function updateControls() {
+            state.light = parseInt(document.getElementById('slider-light').value, 10);
+            state.shutter = parseInt(document.getElementById('slider-shutter').value, 10);
+            state.isoSlider = parseInt(document.getElementById('slider-iso').value, 10);
+
+            // Human-readable Light label
+            let lightDesc = 'Overcast';
+            if (state.light < 20) lightDesc = 'Low Light';
+            else if (state.light < 45) lightDesc = 'Indoor';
+            else if (state.light < 75) lightDesc = 'Daylight';
+            else lightDesc = 'Bright Sun';
+            document.getElementById('val-light').textContent = `${state.light}% (${lightDesc})`;
+
+            // Shutter speed mapping (1 -> 1/4000s, 100 -> 1/4s)
+            const shutterStops = ['1/4000s', '1/2000s', '1/1000s', '1/500s', '1/250s', '1/125s', '1/60s', '1/30s', '1/15s', '1/8s', '1/4s'];
+            const sIdx = Math.min(shutterStops.length - 1, Math.floor((state.shutter / 101) * shutterStops.length));
+            document.getElementById('val-shutter').textContent = shutterStops[sIdx];
+
+            // ISO exponential mapping (100 to 25600)
+            const isoStops = [100, 160, 200, 320, 400, 640, 800, 1250, 1600, 3200, 6400, 12800, 25600];
+            const iIdx = Math.min(isoStops.length - 1, Math.floor((state.isoSlider / 101) * isoStops.length));
+            state.isoValue = isoStops[iIdx];
+            state.isoGain = state.isoValue / 100;
+            document.getElementById('val-iso').textContent = `ISO ${state.isoValue}`;
+
+            // Physics calculation for equilibrium well fill & signal
+            const archMultiplier = state.architecture === 'BSI' ? 1.0 : 0.70;
+            const cfaMultiplier = state.cfaMode === 'MONO' ? 1.45 : 1.0;
+            const exposureFactor = (state.light / 100) * (0.25 + (state.shutter / 100) * 1.35) * archMultiplier * cfaMultiplier;
+
+            state.wellFill = Math.min(1.15, exposureFactor);
+            state.finalSignal = Math.min(1.2, state.wellFill * (0.55 + Math.log2(state.isoGain + 1) * 0.22));
+            state.readNoiseElectrons = 1.2 + Math.pow(state.isoSlider / 100, 1.8) * 14.5;
+
+            // Signal-to-Noise Ratio (dB) approximation
+            const signalElectrons = Math.max(20, Math.min(1, state.wellFill) * 50000);
+            const totalNoise = Math.sqrt(signalElectrons + Math.pow(state.readNoiseElectrons * state.isoGain * 0.8, 2));
+            state.snrDb = Math.max(8.5, Math.min(46.5, 20 * Math.log10(signalElectrons / totalNoise)));
+
+            // Overexposure Warning
+            const clipBanner = document.getElementById('clipping-warning');
+            if (state.finalSignal >= 0.99 || state.wellFill >= 0.99) {
+                clipBanner.classList.remove('hidden');
+            } else {
+                clipBanner.classList.add('hidden');
+            }
+
+            // Update bottom telemetry badges
+            const clampedFill = Math.min(100, Math.round(state.wellFill * 100));
+            document.getElementById('metric-well-fill').textContent = clampedFill >= 100 ? '100% (CLIP)' : `${clampedFill}%`;
+            document.getElementById('metric-well-fill').className = clampedFill >= 98 ? 'text-xs font-bold text-rose-400' : 'text-xs font-bold text-amber-400';
+
+            const noiseTier = state.isoValue <= 400 ? 'Low' : state.isoValue <= 3200 ? 'Moderate' : 'High';
+            document.getElementById('metric-noise').textContent = `${noiseTier} (${state.readNoiseElectrons.toFixed(1)}e⁻)`;
+
+            const adcVal = Math.min(16383, Math.round(state.finalSignal * 16383));
+            document.getElementById('metric-adc').textContent = `${adcVal.toLocaleString()} DN`;
+
+            const snrBadge = document.getElementById('snr-badge');
+            snrBadge.textContent = `SNR: ${state.snrDb.toFixed(1)} dB`;
+            if (state.snrDb > 32) {
+                snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            } else if (state.snrDb > 20) {
+                snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+            } else {
+                snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+            }
+
+            refreshDynamicInspectorTelemetry();
+            updatePixelPreviewGrids();
+        }
+
+        // =========================================================================
+        // 5. LIVE 6x6 BAYER RAW VS DEMOSAICED RGB PREVIEW GRID
+        // =========================================================================
+        // Deterministic pseudo-noise table so pixels shimmer organically with ISO
+        const noiseSeeds = Array.from({ length: 36 }, (_, i) => ({
+            r: Math.sin(i * 12.9898) * 43758.5453 % 1,
+            g: Math.sin(i * 78.233) * 29413.123 % 1,
+            b: Math.sin(i * 39.425) * 19283.912 % 1
+        }));
+
+        function getCfaColorAt(row, col) {
+            if (state.cfaMode === 'MONO') return 'M';
+            if (state.cfaMode === 'XTRANS') {
+                const xtrans6x6 = [
+                    ['G', 'B', 'R', 'G', 'R', 'B'],
+                    ['R', 'G', 'G', 'B', 'G', 'G'],
+                    ['B', 'G', 'G', 'R', 'G', 'G'],
+                    ['G', 'R', 'B', 'G', 'B', 'R'],
+                    ['B', 'G', 'G', 'R', 'G', 'G'],
+                    ['R', 'G', 'G', 'B', 'G', 'G']
+                ];
+                return xtrans6x6[row % 6][col % 6];
+            }
+            // Standard RGGB Bayer
+            if (row % 2 === 0) return col % 2 === 0 ? 'R' : 'G';
+            return col % 2 === 0 ? 'G' : 'B';
+        }
+
+        function updatePixelPreviewGrids(timePhase = 0) {
+            const noiseAmp = Math.pow(state.isoSlider / 100, 1.75) * 0.34;
+            const exposureGain = state.finalSignal * 1.15;
+
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 6; c++) {
+                    const idx = r * 6 + c;
+                    // Simulated warm sunset scene gradient across the 6x6 patch
+                    const tY = r / 5;
+                    const tX = c / 5;
+                    const baseR = (0.95 - tY * 0.35 + tX * 0.1) * exposureGain;
+                    const baseG = (0.58 - tY * 0.28 + (1 - tX) * 0.12) * exposureGain;
+                    const baseB = (0.28 + tY * 0.42) * exposureGain;
+
+                    // Dynamic animated grain proportional to ISO
+                    const nR = Math.sin(timePhase * 6 + idx * 1.7) * noiseAmp;
+                    const nG = Math.cos(timePhase * 5.3 + idx * 2.3) * noiseAmp * 0.85;
+                    const nB = Math.sin(timePhase * 6.8 + idx * 3.1) * noiseAmp * 1.15;
+
+                    const finalR = Math.max(0, Math.min(255, Math.round((baseR + nR) * 255)));
+                    const finalG = Math.max(0, Math.min(255, Math.round((baseG + nG) * 255)));
+                    const finalB = Math.max(0, Math.min(255, Math.round((baseB + nB) * 255)));
+
+                    // 1. Raw CFA Cell
+                    const cfa = getCfaColorAt(r, c);
+                    const rawCell = document.getElementById(`raw-cell-${idx}`);
+                    if (cfa === 'R') {
+                        rawCell.style.backgroundColor = `rgb(${finalR}, 12, 18)`;
+                        rawCell.textContent = 'R';
+                    } else if (cfa === 'G') {
+                        rawCell.style.backgroundColor = `rgb(12, ${finalG}, 22)`;
+                        rawCell.textContent = 'G';
+                    } else if (cfa === 'B') {
+                        rawCell.style.backgroundColor = `rgb(16, 30, ${finalB})`;
+                        rawCell.textContent = 'B';
+                    } else {
+                        const lum = Math.min(255, Math.round((finalR * 0.3 + finalG * 0.59 + finalB * 0.11) * 1.25));
+                        rawCell.style.backgroundColor = `rgb(${lum}, ${lum}, ${lum})`;
+                        rawCell.textContent = '';
+                    }
+
+                    // 2. Demosaiced Full-Color Cell
+                    const rgbCell = document.getElementById(`rgb-cell-${idx}`);
+                    if (state.cfaMode === 'MONO') {
+                        const lum = Math.min(255, Math.round((finalR * 0.3 + finalG * 0.59 + finalB * 0.11) * 1.25));
+                        rgbCell.style.backgroundColor = `rgb(${lum}, ${lum}, ${lum})`;
+                    } else {
+                        rgbCell.style.backgroundColor = `rgb(${finalR}, ${finalG}, ${finalB})`;
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 6. INTERACTIVE CANVAS CROSS-SECTION RENDERER & PARTICLE PHYSICS
+        // =========================================================================
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function setupCanvasEvents() {
+            resizeCanvas();
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                let found = -1;
+                for (let i = 0; i < state.layerHitboxes.length; i++) {
+                    const box = state.layerHitboxes[i];
+                    if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
+                        found = i;
+                        break;
+                    }
+                }
+                state.hoveredLayerIndex = found;
+                const hint = document.getElementById('hover-hint');
+                if (found !== -1) {
+                    hint.textContent = `Click to inspect: ${SENSOR_LAYERS[found].title}`;
+                    hint.className = 'text-sky-300 font-semibold';
+                } else {
+                    hint.textContent = 'Hover or click any layer';
+                    hint.className = 'text-slate-300';
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                state.hoveredLayerIndex = -1;
+            });
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                for (let i = 0; i < state.layerHitboxes.length; i++) {
+                    const box = state.layerHitboxes[i];
+                    if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
+                        selectLayer(i);
+                        break;
+                    }
+                }
+            });
+        }
+
+        // Photon Particle Spawning & Physics
+        function updateSimulationParticles(dt, layout) {
+            const { sensorLeft, sensorWidth, colWidth, lensTopY, cfaTopY, cfaBottomY, wiringY, pdTopY, pdBottomY, readoutY, adcY } = layout;
+
+            // Handle single-shot shutter state machine
+            if (!state.isStreaming && state.cycleMode !== 'IDLE') {
+                const statusEl = document.getElementById('pipeline-status-text');
+                const phaseSpeed = 0.65;
+                state.cycleProgress += dt * phaseSpeed;
+
+                if (state.cycleMode === 'EXPOSE') {
+                    statusEl.textContent = '1/4 SHUTTER OPEN — INTEGRATING PHOTONS...';
+                    statusEl.className = 'font-mono-tech font-semibold text-amber-400';
+                    if (state.cycleProgress >= 1.2) {
+                        state.cycleMode = 'TRANSFER';
+                        state.cycleProgress = 0;
+                    }
+                } else if (state.cycleMode === 'TRANSFER') {
+                    statusEl.textContent = '2/4 CHARGE TRANSFER — SHIFTING ELECTRONS...';
+                    statusEl.className = 'font-mono-tech font-semibold text-sky-400';
+                    if (state.cycleProgress >= 0.9) {
+                        state.cycleMode = 'AMPLIFY';
+                        state.cycleProgress = 0;
+                    }
+                } else if (state.cycleMode === 'AMPLIFY') {
+                    statusEl.textContent = `3/4 ANALOG AMPLIFIER — ISO ${state.isoValue} GAIN...`;
+                    statusEl.className = 'font-mono-tech font-semibold text-purple-400';
+                    if (state.cycleProgress >= 0.9) {
+                        state.cycleMode = 'DIGITIZE';
+                        state.cycleProgress = 0;
+                    }
+                } else if (state.cycleMode === 'DIGITIZE') {
+                    statusEl.textContent = '4/4 14-BIT ADC & DEMOSAIC COMPLETE';
+                    statusEl.className = 'font-mono-tech font-semibold text-emerald-400';
+                    if (state.cycleProgress >= 1.1) {
+                        state.cycleMode = 'IDLE';
+                    }
+                }
+            }
+
+            // Spawn incoming photons when streaming or in EXPOSE phase
+            const canEmitPhotons = state.isStreaming || state.cycleMode === 'EXPOSE';
+            if (canEmitPhotons) {
+                const spawnRate = (state.light / 100) * 28; // photons per second
+                if (Math.random() < spawnRate * dt) {
+                    const col = Math.floor(Math.random() * 4);
+                    const colCenter = sensorLeft + (col + 0.5) * colWidth;
+                    const offsetFromCenter = (Math.random() - 0.5) * (colWidth * 0.82);
+                    state.photons.push({
+                        x: colCenter + offsetFromCenter,
+                        y: 12,
+                        col: col,
+                        targetX: colCenter + offsetFromCenter * 0.28, // Microlens focuses inward!
+                        vy: 155 + Math.random() * 45,
+                        wavelength: 'WHITE', // turns into R/G/B after CFA
+                        alpha: 1,
+                        blocked: false
+                    });
+                }
+            }
+
+            // Determine column filter types for the 4 cross-section columns
+            const colFilters = getCrossSectionFilters();
+
+            // Update Photons
+            for (let i = state.photons.length - 1; i >= 0; i--) {
+                const p = state.photons[i];
+                p.y += p.vy * dt;
+
+                // 1. Microlens Refraction
+                if (p.y > lensTopY && p.y < cfaTopY) {
+                    p.x += (p.targetX - p.x) * 6 * dt;
+                }
+
+                // 2. Color Filter Array Filtering
+                if (p.y >= cfaTopY && p.wavelength === 'WHITE') {
+                    const filterType = colFilters[p.col];
+                    if (filterType === 'MONO') {
+                        p.wavelength = 'MONO';
+                    } else {
+                        // White light contains R, G, B; 62% of mismatched wavelengths absorbed by dye
+                        const photonColor = ['R', 'G', 'B'][Math.floor(Math.random() * 3)];
+                        if (photonColor !== filterType && Math.random() < 0.72) {
+                            p.blocked = true;
+                            p.wavelength = photonColor;
+                        } else {
+                            p.wavelength = filterType;
+                        }
+                    }
+                }
+
+                if (p.blocked) {
+                    p.alpha -= dt * 4.5;
+                    if (p.alpha <= 0) {
+                        state.photons.splice(i, 1);
+                    }
+                    continue;
+                }
+
+                // 3. FSI Metal Wiring Obstruction check
+                if (state.architecture === 'FSI' && Math.abs(p.y - wiringY) < 8) {
+                    const colCenter = sensorLeft + (p.col + 0.5) * colWidth;
+                    const distFromCenter = Math.abs(p.x - colCenter);
+                    // Wires sit at edges of each pixel column in FSI
+                    if (distFromCenter > colWidth * 0.25 && Math.random() < 0.35) {
+                        // Deflected / absorbed by front wiring!
+                        p.blocked = true;
+                        continue;
+                    }
+                }
+
+                // 4. Photodiode Absorption -> Converts Photon into Electron!
+                if (p.y >= pdTopY + 14) {
+                    // Add electron inside photodiode potential well
+                    const chargeIncrement = 0.035 * (0.4 + (state.shutter / 100) * 0.9);
+                    state.pixelCharges[p.col] = Math.min(1.12, state.pixelCharges[p.col] + chargeIncrement);
+
+                    if (state.electrons.length < 75) {
+                        const colCenter = sensorLeft + (p.col + 0.5) * colWidth;
+                        state.electrons.push({
+                            col: p.col,
+                            x: colCenter + (Math.random() - 0.5) * (colWidth * 0.45),
+                            y: pdTopY + 20 + Math.random() * (pdBottomY - pdTopY - 30),
+                            vx: (Math.random() - 0.5) * 28,
+                            vy: (Math.random() - 0.5) * 22,
+                            life: 2.2
+                        });
+                    }
+                    state.photons.splice(i, 1);
+                }
+            }
+
+            // Smoothly relax pixel charges toward target equilibrium when streaming
+            if (state.isStreaming) {
+                const target = state.wellFill;
+                for (let c = 0; c < 4; c++) {
+                    const filterBias = colFilters[c] === 'R' ? 1.06 : colFilters[c] === 'B' ? 0.78 : 0.96;
+                    const colTarget = Math.min(1.12, target * filterBias);
+                    state.pixelCharges[c] += (colTarget - state.pixelCharges[c]) * 2.5 * dt;
+                }
+            }
+
+            // Update Electrons inside Photodiode Wells
+            for (let i = state.electrons.length - 1; i >= 0; i--) {
+                const e = state.electrons[i];
+                const colCenter = sensorLeft + (e.col + 0.5) * colWidth;
+                const halfW = colWidth * 0.28;
+
+                // If in TRANSFER cycle phase, pull electrons down into readout circuit
+                if (state.cycleMode === 'TRANSFER') {
+                    e.y += 95 * dt;
+                    e.x += (colCenter - e.x) * 5 * dt;
+                } else {
+                    e.x += e.vx * dt;
+                    e.y += e.vy * dt;
+                    if (e.x < colCenter - halfW || e.x > colCenter + halfW) e.vx *= -1;
+                    if (e.y < pdTopY + 14 || e.y > pdBottomY - 10) e.vy *= -1;
+                }
+
+                e.life -= dt;
+                if (e.life <= 0 || e.y > readoutY) {
+                    state.electrons.splice(i, 1);
+                }
+            }
+
+            // Spawn digital readout pulses moving from Readout -> ADC
+            const shouldPulseReadout = state.isStreaming || state.cycleMode === 'AMPLIFY' || state.cycleMode === 'DIGITIZE';
+            if (shouldPulseReadout && Math.random() < 6 * dt) {
+                const col = Math.floor(Math.random() * 4);
+                const colCenter = sensorLeft + (col + 0.5) * colWidth;
+                state.dataPulses.push({
+                    x: colCenter,
+                    y: readoutY + 8,
+                    vy: 85,
+                    col: col,
+                    bitLabel: Math.random() > 0.5 ? '10110' : '01101'
+                });
+            }
+
+            for (let i = state.dataPulses.length - 1; i >= 0; i--) {
+                const dp = state.dataPulses[i];
+                dp.y += dp.vy * dt;
+                if (dp.y > adcY + 28) {
+                    state.dataPulses.splice(i, 1);
+                }
+            }
+        }
+
+        function getCrossSectionFilters() {
+            if (state.cfaMode === 'MONO') return ['MONO', 'MONO', 'MONO', 'MONO'];
+            if (state.cfaMode === 'XTRANS') return ['G', 'B', 'R', 'G'];
+            return ['R', 'G', 'B', 'G']; // Bayer cross-section slice
+        }
+
+        function renderSensorCanvas(timestamp) {
+            const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000 || 0.016);
+            state.lastTimestamp = timestamp;
+
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Subtle technical grid background
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+            ctx.lineWidth = 1;
+            const gridSize = 24;
+            for (let gx = 0; gx < width; gx += gridSize) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke();
+            }
+            for (let gy = 0; gy < height; gy += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke();
+            }
+
+            // Compute responsive layout geometry
+            const leftMargin = width < 520 ? 14 : 26;
+            const labelPanelW = width < 520 ? 105 : 155;
+            const sensorLeft = leftMargin + labelPanelW + 10;
+            const sensorRight = width - (width < 520 ? 14 : 26);
+            const sensorWidth = Math.max(200, sensorRight - sensorLeft);
+            const colWidth = sensorWidth / 4;
+
+            // Vertical stack coordinates (scaled smoothly to canvas height)
+            const topPad = 32;
+            const usableH = height - 76;
+
+            const lensTopY = topPad + usableH * 0.02;
+            const lensH = usableH * 0.11;
+
+            const cfaTopY = lensTopY + lensH + 6;
+            const cfaH = usableH * 0.10;
+            const cfaBottomY = cfaTopY + cfaH;
+
+            // Wiring position swaps dynamically between FSI (above photodiode) and BSI (below photodiode)!
+            let wiringY, wiringH, pdTopY, pdH, pdBottomY;
+            wiringH = usableH * 0.095;
+            pdH = usableH * 0.27;
+
+            if (state.architecture === 'FSI') {
+                wiringY = cfaBottomY + 6;
+                pdTopY = wiringY + wiringH + 6;
+                pdBottomY = pdTopY + pdH;
+            } else {
+                pdTopY = cfaBottomY + 8;
+                pdBottomY = pdTopY + pdH;
+                wiringY = pdBottomY + 6;
+            }
+
+            const readoutY = Math.max(pdBottomY, wiringY + wiringH) + 8;
+            const readoutH = usableH * 0.13;
+
+            const adcY = readoutY + readoutH + 8;
+            const adcH = usableH * 0.13;
+
+            const layout = {
+                sensorLeft, sensorWidth, colWidth,
+                lensTopY, cfaTopY, cfaBottomY, wiringY, pdTopY, pdBottomY, readoutY, adcY
+            };
+
+            // Update physics particles
+            updateSimulationParticles(dt, layout);
+
+            // Store interactive hitboxes for all 6 layers (in logical order 0..5)
+            state.layerHitboxes = [
+                { x: leftMargin, y: lensTopY - 2, w: sensorRight - leftMargin, h: lensH + 4, label: '1. Microlens Array', sub: 'Focuses light rays' },
+                { x: leftMargin, y: cfaTopY - 2, w: sensorRight - leftMargin, h: cfaH + 4, label: '2. Color Filter', sub: state.cfaMode === 'MONO' ? 'Unfiltered Mono' : 'RGB Mosaic' },
+                { x: leftMargin, y: wiringY - 2, w: sensorRight - leftMargin, h: wiringH + 4, label: '3. Metal Wiring', sub: state.architecture === 'BSI' ? 'BSI (Behind PD)' : 'FSI (In Front)' },
+                { x: leftMargin, y: pdTopY - 2, w: sensorRight - leftMargin, h: pdH + 4, label: '4. Photodiode', sub: 'Photon → Electron' },
+                { x: leftMargin, y: readoutY - 2, w: sensorRight - leftMargin, h: readoutH + 4, label: '5. Readout & Amp', sub: `ISO ${state.isoValue} Gain` },
+                { x: leftMargin, y: adcY - 2, w: sensorRight - leftMargin, h: adcH + 4, label: '6. ADC & ISP', sub: '14-Bit Digital Out' }
+            ];
+
+            // Draw Layer Selection / Hover Highlight Bands
+            state.layerHitboxes.forEach((box, idx) => {
+                const isSelected = state.selectedLayerIndex === idx;
+                const isHovered = state.hoveredLayerIndex === idx;
+
+                if (isSelected || isHovered) {
+                    ctx.save();
+                    ctx.fillStyle = isSelected ? 'rgba(56, 189, 248, 0.11)' : 'rgba(148, 163, 184, 0.06)';
+                    ctx.strokeStyle = isSelected ? 'rgba(56, 189, 248, 0.75)' : 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = isSelected ? 1.5 : 1;
+                    roundRect(ctx, box.x, box.y, box.w, box.h, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw Left Layer Callout Label
+                ctx.save();
+                ctx.font = isSelected ? '600 11.5px Inter, sans-serif' : '500 11px Inter, sans-serif';
+                ctx.fillStyle = isSelected ? '#38bdf8' : '#cbd5e1';
+                ctx.textBaseline = 'middle';
+                const textY = box.y + box.h * 0.42;
+                ctx.fillText(box.label, leftMargin + 8, textY);
+
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = isSelected ? '#7dd3fc' : '#64748b';
+                ctx.fillText(box.sub, leftMargin + 8, textY + 13);
+                ctx.restore();
+            });
+
+            // Draw Light Rays / Optical Cone Guides from top
+            for (let c = 0; c < 4; c++) {
+                const cx = sensorLeft + (c + 0.5) * colWidth;
+                const grad = ctx.createLinearGradient(cx, 0, cx, pdTopY + 15);
+                grad.addColorStop(0, `rgba(253, 224, 71, ${0.03 + (state.light / 100) * 0.12})`);
+                grad.addColorStop(0.5, `rgba(253, 224, 71, ${0.05 + (state.light / 100) * 0.15})`);
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(cx - colWidth * 0.44, 0);
+                ctx.lineTo(cx + colWidth * 0.44, 0);
+                ctx.lineTo(cx + colWidth * 0.18, pdTopY + 10);
+                ctx.lineTo(cx - colWidth * 0.18, pdTopY + 10);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 1: MICROLENS ARRAY (4 Plano-Convex Domes)
+            // -----------------------------------------------------------------
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+                const baseY = lensTopY + lensH;
+
+                const lensGrad = ctx.createLinearGradient(x0, lensTopY, x0, baseY);
+                lensGrad.addColorStop(0, 'rgba(125, 211, 252, 0.42)');
+                lensGrad.addColorStop(1, 'rgba(56, 189, 248, 0.14)');
+
+                ctx.fillStyle = lensGrad;
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+                ctx.lineWidth = 1.4;
+
+                ctx.beginPath();
+                ctx.moveTo(x0, baseY);
+                ctx.quadraticCurveTo(x0 + w * 0.5, lensTopY - lensH * 0.55, x0 + w, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Specular highlight arc on each microlens
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(x0 + w * 0.5, baseY + 6, w * 0.36, Math.PI * 1.25, Math.PI * 1.55);
+                ctx.stroke();
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 2: COLOR FILTER ARRAY (BAYER / X-TRANS / MONO)
+            // -----------------------------------------------------------------
+            const colFilters = getCrossSectionFilters();
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+                const fType = colFilters[c];
+
+                let fill = 'rgba(148, 163, 184, 0.25)';
+                let stroke = 'rgba(203, 213, 225, 0.6)';
+                let label = 'CLEAR';
+
+                if (fType === 'R') {
+                    fill = 'rgba(239, 68, 68, 0.42)';
+                    stroke = 'rgba(248, 113, 113, 0.85)';
+                    label = 'RED';
+                } else if (fType === 'G') {
+                    fill = 'rgba(34, 197, 94, 0.40)';
+                    stroke = 'rgba(74, 222, 128, 0.85)';
+                    label = 'GREEN';
+                } else if (fType === 'B') {
+                    fill = 'rgba(59, 130, 246, 0.44)';
+                    stroke = 'rgba(96, 165, 250, 0.85)';
+                    label = 'BLUE';
+                }
+
+                ctx.fillStyle = fill;
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 1.3;
+                roundRect(ctx, x0, cfaTopY, w, cfaH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, x0 + w / 2, cfaTopY + cfaH / 2);
+                ctx.textAlign = 'left';
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 3: METAL WIRING / INTERCONNECT LAYER (FSI vs BSI)
+            // -----------------------------------------------------------------
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+
+                // Dielectric insulator background
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+                roundRect(ctx, x0, wiringY, w, wiringH, 4);
+                ctx.fill();
+
+                // Copper interconnect blocks on left and right edges of pixel aperture
+                const wireW = Math.max(10, w * 0.17);
+                const wireH = wiringH * 0.68;
+                const wy = wiringY + (wiringH - wireH) / 2;
+
+                ctx.fillStyle = '#d97706'; // Copper gold
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1;
+
+                // Left metal trace
+                roundRect(ctx, x0 + 3, wy, wireW, wireH, 2.5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Right metal trace
+                roundRect(ctx, x0 + w - wireW - 3, wy, wireW, wireH, 2.5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Center aperture label
+                ctx.fillStyle = state.architecture === 'BSI' ? '#38bdf8' : '#fbbf24';
+                ctx.font = '500 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(state.architecture === 'BSI' ? 'REAR BUS' : 'APERTURE', x0 + w / 2, wiringY + wiringH / 2);
+                ctx.textAlign = 'left';
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 4: SILICON PHOTODIODE & ELECTRON POTENTIAL WELLS
+            // -----------------------------------------------------------------
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+                const charge = Math.min(1, state.pixelCharges[c]);
+                const isClipped = state.pixelCharges[c] >= 0.99;
+
+                // Silicon Substrate Container
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = isClipped ? 'rgba(244, 63, 94, 0.85)' : 'rgba(99, 102, 241, 0.55)';
+                ctx.lineWidth = 1.4;
+                roundRect(ctx, x0, pdTopY, w, pdH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Electron Potential Well Fill Level (rises from bottom of photodiode)
+                const innerPad = 4;
+                const maxFillH = pdH - innerPad * 2;
+                const currentFillH = maxFillH * charge;
+
+                if (currentFillH > 1) {
+                    const wellGrad = ctx.createLinearGradient(0, pdBottomY - currentFillH, 0, pdBottomY);
+                    if (isClipped) {
+                        wellGrad.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+                        wellGrad.addColorStop(1, 'rgba(225, 29, 72, 0.30)');
+                    } else {
+                        wellGrad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+                        wellGrad.addColorStop(1, 'rgba(14, 165, 233, 0.16)');
+                    }
+                    ctx.fillStyle = wellGrad;
+                    roundRect(ctx, x0 + innerPad, pdBottomY - innerPad - currentFillH, w - innerPad * 2, currentFillH, 4);
+                    ctx.fill();
+                }
+
+                // Deep Trench Isolation (DTI) vertical barrier line between pixels
+                if (c < 3) {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(sensorLeft + (c + 1) * colWidth, pdTopY);
+                    ctx.lineTo(sensorLeft + (c + 1) * colWidth, pdBottomY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Well fill percentage readout inside top of photodiode
+                ctx.fillStyle = isClipped ? '#fda4af' : '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${Math.round(charge * 100)}% e⁻`, x0 + w / 2, pdTopY + 12);
+                ctx.textAlign = 'left';
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 5: READOUT CIRCUITRY & SOURCE FOLLOWER AMPLIFIER (ISO GAIN)
+            // -----------------------------------------------------------------
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+                const cx = x0 + w / 2;
+                const cy = readoutY + readoutH / 2;
+
+                ctx.fillStyle = 'rgba(30, 27, 75, 0.72)';
+                ctx.strokeStyle = 'rgba(168, 85, 247, 0.55)';
+                ctx.lineWidth = 1.2;
+                roundRect(ctx, x0, readoutY, w, readoutH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw Amplifier Triangle Symbol + Analog Waveform with ISO Noise Jitter
+                const triSize = Math.min(12, readoutH * 0.32);
+                ctx.fillStyle = 'rgba(192, 132, 252, 0.35)';
+                ctx.strokeStyle = '#c084fc';
+                ctx.beginPath();
+                ctx.moveTo(x0 + 10, cy - triSize);
+                ctx.lineTo(x0 + 10, cy + triSize);
+                ctx.lineTo(x0 + 10 + triSize * 1.5, cy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Mini Analog Voltage Waveform (Amplitude = Signal, Jitter = ISO Noise)
+                const waveStart = x0 + 14 + triSize * 1.5;
+                const waveEnd = x0 + w - 8;
+                if (waveEnd > waveStart + 10) {
+                    const jitter = (state.isoSlider / 100) * 5.5;
+                    const amp = Math.min(readoutH * 0.32, state.finalSignal * readoutH * 0.3);
+                    ctx.strokeStyle = '#e879f9';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    for (let wx = waveStart; wx <= waveEnd; wx += 3) {
+                        const phase = (wx * 0.25) + (timestamp * 0.012);
+                        const noise = (Math.sin(wx * 1.9 + timestamp * 0.04) * jitter);
+                        const wy = cy - Math.sin(phase) * amp + noise;
+                        if (wx === waveStart) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 6: COLUMN ADC & ISP DEMOSAIC BUS
+            // -----------------------------------------------------------------
+            ctx.fillStyle = 'rgba(6, 78, 59, 0.45)';
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
+            ctx.lineWidth = 1.4;
+            roundRect(ctx, sensorLeft + 3, adcY, sensorWidth - 6, adcH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Column ADC sub-blocks
+            for (let c = 0; c < 4; c++) {
+                const cx = sensorLeft + (c + 0.5) * colWidth;
+                const cy = adcY + adcH * 0.38;
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`ADC #${c + 1}`, cx, cy);
+
+                const colDn = Math.min(16383, Math.round(state.pixelCharges[c] * (0.55 + Math.log2(state.isoGain + 1) * 0.22) * 16383));
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillText(`${colDn} DN`, cx, cy + 13);
+            }
+            ctx.textAlign = 'left';
+
+            // -----------------------------------------------------------------
+            // RENDER ANIMATED PHOTONS, ELECTRONS & DIGITAL PULSES
+            // -----------------------------------------------------------------
+            // 1. Photons
+            state.photons.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                let pColor = '#fde047'; // Warm white/gold incoming light
+                if (p.wavelength === 'R') pColor = '#f87171';
+                else if (p.wavelength === 'G') pColor = '#4ade80';
+                else if (p.wavelength === 'B') pColor = '#60a5fa';
+                else if (p.wavelength === 'MONO') pColor = '#f8fafc';
+
+                ctx.fillStyle = pColor;
+                ctx.shadowColor = pColor;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 2. Photoelectrons inside Silicon Wells
+            state.electrons.forEach(e => {
+                ctx.save();
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = '#0284c7';
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 3. Digital Bitstream Pulses entering ADC
+            state.dataPulses.forEach(dp => {
+                ctx.save();
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(dp.bitLabel, dp.x, dp.y);
+                ctx.restore();
+            });
+
+            // Animate subtle grain shimmer in the 6x6 output preview
+            if (Math.floor(timestamp / 90) !== Math.floor((timestamp - dt * 1000) / 90)) {
+                updatePixelPreviewGrids(timestamp * 0.004);
+            }
+
+            requestAnimationFrame(renderSensorCanvas);
+        }
+
+        // Helper for crisp rounded rectangles on Canvas
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        // =========================================================================
+        // 7. BOOTSTRAP ON WINDOW LOAD
+        // =========================================================================
+        window.onload = function () {
+            initUI();
+            requestAnimationFrame(renderSensorCanvas);
+        };
+    </script>
+</body>
+</html>
