@@ -91,6 +91,14 @@ The Aa panel has a **Comprehension checks** section with an Easy / Medium / Hard
 
 If the AI gets something wrong — a character's name, a fact from the page, or the interpretation itself — a **Report a mistake** link in the quiz dialog flags that question (click again to undo). A flagged question stays saved and answerable like any other, but its row in the drawer gets a visible **Flagged** tag, so a student or teacher can spot and review AI mistakes later. This travels with the rest of the comprehension-check history when syncing across devices is on.
 
+## Auto-notebook
+
+Select any passage and the selection toolbar's **Character** button lets a student save it to a character they're tracking, with an optional short note on why it matters. Picking "+ New character…" starts a new one by name; picking an existing name adds the passage to that character instead, so the same person's quotes build up in one place as the book goes on. It needs no AI key and no internet — it's just selecting and sorting, done entirely by the student.
+
+The purple-dotted underline under a saved passage marks it in the text; clicking it reopens the notebook with that character's card highlighted. The **notebook icon** in the header opens the **Auto-notebook** itself: a card per character, listing every saved passage (with its note, if any) and which chapter it's from, each with a **Go to** jump-back and a **×** to delete just that passage. A **×** on the character's own header deletes the character along with everything saved under them (after confirming) — an empty character (all its passages removed) stays listed, in case more are coming.
+
+Character is the first category this supports; this travels with the rest of a book's state when syncing across devices is on.
+
 ## Wordlist
 
 Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The Contents drawer compiles every saved word with its definition in alphabetical order, with a **Copy list** button. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in Contents).

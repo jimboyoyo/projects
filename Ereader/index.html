@@ -37,16 +37,27 @@ mark.bm{background:color-mix(in srgb,#FFB020 40%,transparent);color:inherit;bord
 .pill button[data-m=word][hidden]{display:none}
 mark.wl{background:none;color:inherit;border-bottom:1px solid var(--accent);cursor:pointer}
 mark.wl[data-n]::after{content:attr(data-n);font-family:var(--font-ui);font-size:.62em;line-height:0;vertical-align:super;color:var(--accent);margin-left:1px;font-weight:600}
+mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;border-bottom:2px dotted #8a5fd1;border-radius:2px;cursor:pointer}
 #fnBand{position:absolute;pointer-events:none;z-index:2}
 #fnBand .fnp{position:absolute;top:0;bottom:0;border-top:1px solid var(--line);padding-top:.35em;font-family:var(--font-ui);color:var(--muted);line-height:1.3;overflow:hidden}
 #fnBand .fnp div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fnBand .fnp b{color:var(--fg);font-weight:600}
 #fnBand .fnp sup{color:var(--accent);font-weight:600;margin-right:.3em;font-size:.85em}
 #wlCopy{margin:2px 0 6px}
-#printBtn svg,#plateBtn svg,#compBtn svg,#srchBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px}
+#printBtn svg,#plateBtn svg,#compBtn svg,#srchBtn svg,#nbBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px}
 #srchBox .notes{padding:4px 14px 14px;overflow:auto}
 #srchBox mark{background:var(--hl);color:inherit;border-radius:2px}
 #srchBox .na{font-style:italic}
+#nbBody{padding:14px;overflow:auto;display:grid;gap:12px}
+#nbBody>.note{border:0;padding:0}
+.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.nbCharHead{display:flex;align-items:center;gap:8px}
+.nbCharHead b{flex:1;font-size:.95rem}
+.nbCharHead .cnt{font-size:.78rem;color:var(--muted)}
+.nbChar.flash{outline:2px solid #8a5fd1;outline-offset:2px;transition:outline-color .6s}
+#nbAssignBody{padding:14px;display:grid;gap:12px}
+#nbAssignQuote{font-style:italic;font-size:.9rem;color:var(--muted);margin:0;border-left:3px solid var(--accent);padding-left:10px}
+#nbAssignBody input[type=text],#nbAssignBody textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:.85rem;color:var(--fg);resize:vertical}
 #plateBtn.busy,#compBtn.busy{animation:platepulse 1.1s ease-in-out infinite}
 @keyframes platepulse{50%{opacity:.35}}
 :is(#flow,.fclone) figure.plate{break-before:column;break-after:column;break-inside:avoid;margin:0;height:calc(var(--ph,400px) - 2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;text-indent:0;user-select:none;-webkit-user-select:none;position:relative}
@@ -383,6 +394,7 @@ html.reading{overflow:hidden}
   <button class="btn" id="lineBtn" type="button" aria-pressed="false" title="Line focus: highlight the line you are reading" hidden>Line focus</button>
   <button class="btn" id="listenBtn" type="button" aria-pressed="false" hidden>Listen</button>
   <button class="btn" id="srchBtn" type="button" aria-label="Find in this book" title="Find in this book" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+  <button class="btn" id="nbBtn" type="button" aria-label="Auto-notebook" title="Auto-notebook: review passages you've saved to characters" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M5 7.5h4M5 11.5h4M5 15.5h4"/></svg></button>
   <button class="btn" id="tocBtn" type="button" hidden>Contents</button>
   <button class="btn" id="setBtn" type="button">Aa</button>
 </div></header>
@@ -405,7 +417,7 @@ html.reading{overflow:hidden}
       <p class="small" id="relayNote" role="status"></p>
     </details>
     <details class="relay" id="idBox"><summary>Class code and your name</summary>
-      <p class="small">The class code unlocks shared AI features on your relay. Your name, with the class code, lets your notes, bookmarks, word list, quiz progress, comprehension checks, illustrations and place in a book follow you to your other devices (Aa has more about syncing).</p>
+      <p class="small">The class code unlocks shared AI features on your relay. Your name, with the class code, lets your notes, bookmarks, word list, quiz progress, comprehension checks, auto-notebook, illustrations and place in a book follow you to your other devices (Aa has more about syncing).</p>
       <div class="find"><input type="text" id="sCode2" placeholder="Class code" aria-label="Class code" autocomplete="off" spellcheck="false" maxlength="60"></div>
       <div class="find"><input type="text" id="sSyncName2" placeholder="Your name" aria-label="Your name" autocomplete="name" spellcheck="false" maxlength="60"><div class="seg" id="sSync2"><button data-v="false" type="button">Sync off</button><button data-v="true" type="button">Sync on</button></div></div>
       <p class="small" id="syncNote2" role="status"></p>
@@ -515,7 +527,7 @@ html.reading{overflow:hidden}
   </section>
   <section class="aa">
   <h3>Syncing across devices</h3>
-  <p class="note">Keep this book's notes, bookmarks, word list, quiz progress, illustrations and reading position in step with your other devices, through your relay. This is not a password: anyone who types the same name and class code sees the same saved progress.</p>
+  <p class="note">Keep this book's notes, bookmarks, word list, quiz progress, comprehension checks, auto-notebook, illustrations and reading position in step with your other devices, through your relay. This is not a password: anyone who types the same name and class code sees the same saved progress.</p>
   <div class="ctl"><label for="sSyncName">Your name</label><input class="key" id="sSyncName" type="text" autocomplete="name" spellcheck="false" maxlength="60" placeholder="e.g. Alex"></div>
   <div class="ctl"><label>Sync across devices</label><div class="seg" id="sSync"><button data-v="false" type="button">Off</button><button data-v="true" type="button">On</button></div></div>
   <div class="ctl"><div class="seg"><button id="sSyncNow" type="button">Sync now</button></div></div>
@@ -527,7 +539,7 @@ html.reading{overflow:hidden}
   </section>
 </aside>
 
-<div class="pill" id="askPill" role="toolbar" aria-label="Selected text" hidden><button type="button" data-m="ask" title="Ask your own question about this">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify" title="Rewrite this in simpler words">Simplify</button><button type="button" data-m="analysis">Analyse</button><button type="button" data-m="images" title="Look up pictures of this" hidden>Images</button><span class="sep"></span><button type="button" data-m="bookmark" title="Bookmark this passage">Bookmark</button><button type="button" data-m="word" title="Add this word to the wordlist with a footnote" hidden>Add to wordlist</button></div>
+<div class="pill" id="askPill" role="toolbar" aria-label="Selected text" hidden><button type="button" data-m="ask" title="Ask your own question about this">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify" title="Rewrite this in simpler words">Simplify</button><button type="button" data-m="analysis">Analyse</button><button type="button" data-m="images" title="Look up pictures of this" hidden>Images</button><span class="sep"></span><button type="button" data-m="bookmark" title="Bookmark this passage">Bookmark</button><button type="button" data-m="charnote" title="Save this passage to a character in your auto-notebook">Character</button><button type="button" data-m="word" title="Add this word to the wordlist with a footnote" hidden>Add to wordlist</button></div>
 <div class="lb" id="prBox" hidden role="dialog" aria-modal="true" aria-label="Print"><div class="lbc" style="width:min(430px,100%)">
   <div class="lbh"><strong style="flex:1">Print</strong><button class="btn" id="prX" type="button" aria-label="Close">×</button></div>
   <div class="prbody">
@@ -549,6 +561,20 @@ html.reading{overflow:hidden}
   <div class="lbh"><form id="srchForm"><input id="srchQ" type="search" placeholder="Find in this book" aria-label="Find in this book" autocomplete="off"><button class="btn" type="submit">Find</button></form><button class="btn" id="srchX" type="button" aria-label="Close">×</button></div>
   <div class="lbs" id="srchStatus" role="status"></div>
   <ul class="notes" id="srchResults"></ul>
+</div></div>
+<div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:min(560px,100%)">
+  <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
+  <div id="nbBody"></div>
+</div></div>
+<div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
+  <div class="lbh"><strong style="flex:1">Save to notebook</strong><button class="btn" id="nbAssignX" type="button" aria-label="Close">×</button></div>
+  <div id="nbAssignBody">
+    <p id="nbAssignQuote"></p>
+    <div class="ctl"><label for="nbAssignSel">Character</label><select id="nbAssignSel"></select></div>
+    <div class="ctl" id="nbNewRow" hidden><label for="nbNewName">New character's name</label><input id="nbNewName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Atticus Finch"></div>
+    <div class="ctl"><label for="nbNoteText">Note (optional)</label><textarea id="nbNoteText" rows="2" maxlength="300" placeholder="Why does this passage matter?"></textarea></div>
+    <button class="btn primary go" id="nbAssignSave" type="button">Save</button>
+  </div>
 </div></div>
 <div class="lb" id="qzBox" hidden role="dialog" aria-modal="true" aria-label="Word practice"><div class="lbc qz">
   <div class="qzh"><b>Word practice</b><span id="qzCount" aria-live="polite"></span><button class="btn" id="qzX" type="button" aria-label="Close">×</button></div>
@@ -948,10 +974,10 @@ async function openBook(b){
   hydratePlates(b);   // in the background: pictures made on another device are fetched back by their shared-cache key
   book=b;b.opened=Date.now();putBook(b);
   $("lib").hidden=true;$("reader").hidden=false;document.documentElement.classList.add("reading");
-  $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
+  $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("nbBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
   $("tline").textContent=b.title+(b.author?" — "+b.author:"");
   {const sl=$("srcLink");let ok=false;try{ok=!!b.source&&/^https?:$/.test(new URL(b.source).protocol)}catch(e){}sl.hidden=!ok;if(ok)sl.href=b.source}
-  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
+  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
 }
 function buildToc(){
   const t=$("toc");t.textContent="";
@@ -1271,7 +1297,7 @@ stage.addEventListener("click",e=>{
   const sp=e.target.closest&&e.target.closest(".s");
   if(LF.on){lfClick(e);if(V.open&&sp)voiceJump(Number(sp.dataset.i));return}   // in line focus a click locks the line instead of turning the page
   if(V.open){if(sp){voiceJump(Number(sp.dataset.i));return}}
-  else{const mk=e.target.closest&&e.target.closest("mark.pin,mark.bm,mark.wl");if(mk){openMark(mk);return}}
+  else{const mk=e.target.closest&&e.target.closest("mark.pin,mark.bm,mark.wl,mark.nb");if(mk){mk.classList.contains("nb")?openNbMark(mk):openMark(mk);return}}
   if(FEED.on)return;
   if(x<0.3||x>0.7){turnT=setTimeout(()=>{if(!hasSel())x<0.3?prev():next()},V.open?0:230)}   // short wait so a double-click can select a word instead
 });
@@ -1281,7 +1307,7 @@ stage.addEventListener("touchend",e=>{if(tx0==null||FEED.on)return;const dx=e.ch
 // after a mouse or touch click, hand the keyboard back to the page so Space and the arrow keys control reading
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&e.detail>0)b.blur()});
 addEventListener("keydown",e=>{
-  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden)return;
+  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden||!$("nbBox").hidden||!$("nbAssignBox").hidden)return;
   const tag=(e.target||{}).tagName||"";
   if($("reader").hidden||/INPUT|SELECT|TEXTAREA/.test(tag)||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key===" "&&tag==="BUTTON")return;                 // space on a focused button presses it
@@ -1844,13 +1870,13 @@ function syncNote(){
   else if(!SY.enabled)txt="Not set up on this relay yet (it needs a D1 database bound as DB — see README, “Syncing across devices”).";
   else if(!syncName())txt="Type your name to turn this on.";
   else if(SY.needsCode&&!classCode())txt="Also needs the class code.";
-  else if(!prefs.sync)txt="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, comprehension checks, illustrations and place in a book in step with your other devices.";
+  else if(!prefs.sync)txt="Off. Turning it on keeps this device's notes, bookmarks, word list, quiz progress, comprehension checks, auto-notebook, illustrations and place in a book in step with your other devices.";
   else txt=(SY.last?"Last synced "+timeAgo(SY.last)+".":"On. Not synced yet — open a book, or press “Sync now”.")+(SY.lastError?" "+SY.lastError:"");
   ["syncNote","syncNote2"].forEach(id=>{const n=$(id);if(n)n.textContent=txt});
 }
 // What of a book travels: not the chapter text itself, unless the book was an upload with no address to fetch it back from.
 function syncState(b){
-  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0,comp:b.comp||[]};
+  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0,comp:b.comp||[],nbEntries:b.nbEntries||[],nbNotes:b.nbNotes||[]};
   if(b.vstyle)s.vstyle=b.vstyle;
   if(b.art)s.art={style:b.art.style,bible:b.art.bible,bibleDone:b.art.bibleDone,cast:b.art.cast};
   if(b.plates&&b.plates.length)s.plates=b.plates.map(p=>({id:p.id,c:p.c,after:p.after,cap:p.cap||"",prompt:p.prompt||"",moment:p.moment||"",text:p.text||"",before:p.before||"",model:p.model||"",t:p.t||0}));
@@ -1858,7 +1884,7 @@ function syncState(b){
   return s;
 }
 function applySyncState(b,s){
-  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];
+  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];
   if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
   if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
   if(s.plates){
@@ -1988,6 +2014,10 @@ function setBub(o){
 function notesOf(){return book?(book.notes=book.notes||[]):[]}
 function wordsOf(){return book?(book.words=book.words||[]):[]}
 function marksOf(){return book?(book.marks=book.marks||[]):[]}
+function nbEntriesOf(){return book?(book.nbEntries=book.nbEntries||[]):[]}
+function nbNotesOf(){return book?(book.nbNotes=book.nbNotes||[]):[]}
+function nbChars(){return nbEntriesOf().filter(e=>e.cat==="character")}
+function nbNotesFor(entryId){return nbNotesOf().filter(n=>n.entryId===entryId)}
 const sameAnchor=(a,b)=>!!a&&!!b&&a.s0===b.s0&&a.o0===b.o0&&a.s1===b.s1&&a.o1===b.o1;
 function findNote(c,anchor){return notesOf().find(n=>n.c===c&&sameAnchor(n.a0,anchor))}
 function showBub(anchor){
@@ -2032,10 +2062,11 @@ function normNote(n){                      // notes saved before selections were
 function refreshMarks(){
   if(!book)return;
   const parents=new Set();
-  flow.querySelectorAll("mark.pin,mark.bm,mark.wl").forEach(m=>{parents.add(m.parentNode);m.replaceWith(...m.childNodes)});
+  flow.querySelectorAll("mark.pin,mark.bm,mark.wl,mark.nb").forEach(m=>{parents.add(m.parentNode);m.replaceWith(...m.childNodes)});
   parents.forEach(p=>{if(p&&p.normalize)p.normalize()});
   notesOf().forEach(n=>{if(n.c!==book.pos.c)return;if(!n.a0)normNote(n);if(n.a0)wrapAnchor(n.a0,"pin",n.id)});
   marksOf().forEach(b=>{if(b.type==="passage"&&b.c===book.pos.c&&b.a0)wrapAnchor(b.a0,"bm",b.id)});
+  nbNotesOf().forEach(n=>{if(n.c===book.pos.c&&n.a0)wrapAnchor(n.a0,"nb",n.id)});
   wordsOf().filter(x=>x.c===book.pos.c&&x.a0).sort((a,b)=>a.a0.s0-b.a0.s0||a.a0.o0-b.a0.o0).forEach((x,i)=>{
     wrapAnchor(x.a0,"wl",x.id);const m=flow.querySelector('mark.wl[data-id="'+x.id+'"]');if(m)m.dataset.n=i+1});
   bmUpdate();fnRender();feedRefresh();
@@ -2215,7 +2246,7 @@ $("bAskQ").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"
 pill.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const info=selectionInfo();if(!info)return;
-  if(b.dataset.m==="bookmark")addPassageBookmark(info);else if(b.dataset.m==="word")addWord(info);else if(b.dataset.m==="images")openImages(info.text);else runLookup(info,b.dataset.m);
+  if(b.dataset.m==="bookmark")addPassageBookmark(info);else if(b.dataset.m==="charnote")openNbAssign(info);else if(b.dataset.m==="word")addWord(info);else if(b.dataset.m==="images")openImages(info.text);else runLookup(info,b.dataset.m);
 });
 $("bModes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!LK.info)return;runLookup(LK.info,b.dataset.m)});
 function saveKey(v){v=(v||"").trim();if(!v)return false;store.set("marginalia.apikey",v);keyNote();return true}
@@ -2329,6 +2360,94 @@ function renderBookmarks(){
   });
 }
 $("bmBtn").onclick=togglePageBookmark;
+
+/* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
+const NB={pending:null};
+function openNbAssign(info){
+  if(!info.anchor){toast("Could not save that selection");return}
+  NB.pending=info;
+  const sel=$("nbAssignSel");sel.textContent="";
+  nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(ch=>{
+    const o=document.createElement("option");o.value=String(ch.id);o.textContent=ch.name;sel.append(o);
+  });
+  const add=document.createElement("option");add.value="__new__";add.textContent="+ New character…";sel.append(add);
+  sel.value=nbChars().length?sel.options[0].value:"__new__";
+  $("nbNewRow").hidden=sel.value!=="__new__";
+  $("nbNewName").value="";$("nbNoteText").value="";
+  $("nbAssignQuote").textContent="“"+short(info.text)+"”";
+  closeAll();bubClose(false);
+  $("nbAssignBox").hidden=false;
+  (sel.value==="__new__"?$("nbNewName"):sel).focus();
+}
+function nbAssignClose(){$("nbAssignBox").hidden=true;NB.pending=null}
+$("nbAssignSel").onchange=()=>{$("nbNewRow").hidden=$("nbAssignSel").value!=="__new__";if(!$("nbNewRow").hidden)$("nbNewName").focus()};
+$("nbAssignX").onclick=nbAssignClose;
+$("nbAssignBox").addEventListener("mousedown",e=>{if(e.target===$("nbAssignBox"))nbAssignClose()});
+$("nbAssignBox").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();nbAssignClose()}});
+$("nbAssignSave").onclick=()=>{
+  const info=NB.pending;if(!info){nbAssignClose();return}
+  let entry;const selV=$("nbAssignSel").value;
+  if(selV==="__new__"){
+    const name=$("nbNewName").value.trim();
+    if(!name){toast("Type the character's name");$("nbNewName").focus();return}
+    entry=nbChars().find(c=>c.name.toLowerCase()===name.toLowerCase());
+    if(!entry){entry={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),cat:"character",name,t:Date.now()};nbEntriesOf().push(entry)}
+  }else{
+    entry=nbEntriesOf().find(e=>String(e.id)===selV);
+    if(!entry){toast("Could not find that character");return}
+  }
+  nbNotesOf().push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),entryId:entry.id,cat:"character",c:book.pos.c,a0:info.anchor,q:info.text.slice(0,300),note:$("nbNoteText").value.trim().slice(0,300),t:Date.now()});
+  try{getSelection().removeAllRanges()}catch(e){}
+  pill.hidden=true;NB.pending=null;$("nbAssignBox").hidden=true;
+  putBook(book);refreshMarks();renderNb();
+  toast("Saved to "+entry.name);
+};
+function renderNb(){
+  const box=$("nbBody");box.textContent="";
+  const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
+  if(!chars.length){box.append(qzEl("p","note","Select a passage in the book and choose “Character” to save it here, to an existing character or a new one."));return}
+  chars.forEach(ch=>{
+    const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
+    const card=document.createElement("div");card.className="nbChar";card.dataset.id=ch.id;
+    const head=document.createElement("div");head.className="nbCharHead";
+    const nm=document.createElement("b");nm.textContent=ch.name;
+    const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
+    const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name+" and all of its passages");del.textContent="×";
+    del.onclick=()=>{
+      if(!confirm("Delete "+ch.name+" and all "+notes.length+" saved passage(s)?"))return;
+      book.nbNotes=nbNotesOf().filter(n=>n.entryId!==ch.id);
+      book.nbEntries=nbEntriesOf().filter(e=>e.id!==ch.id);
+      putBook(book);refreshMarks();renderNb();
+    };
+    head.append(nm,cnt,del);
+    const ul=document.createElement("ul");ul.className="notes";
+    notes.forEach(n=>{
+      const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
+      const q=document.createElement("span");q.className="nq";
+      q.textContent="“"+(n.q.length>120?n.q.slice(0,120)+"…":n.q)+"”"+(n.note?" — "+n.note:"");
+      const a=document.createElement("span");a.className="na";
+      a.textContent=book.chapters[n.c]?book.chapters[n.c].title:("Chapter "+(n.c+1));
+      go.append(q,a);
+      go.onclick=()=>{$("nbBox").hidden=true;closeAll();if(book.pos.c!==n.c)showChapter(n.c,0);const rr=V.sents[n.a0.s0];if(rr)goPage(pageOf(rr.el),true)};
+      const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this passage");d.textContent="×";
+      d.onclick=()=>{book.nbNotes=nbNotesOf().filter(x=>x.id!==n.id);putBook(book);refreshMarks();renderNb()};
+      li.append(go,d);ul.append(li);
+    });
+    card.append(head,ul);box.append(card);
+  });
+}
+function openNbMark(mk){
+  const id=mk.dataset.id,n=nbNotesOf().find(x=>String(x.id)===String(id));if(!n)return;
+  closeAll();renderNb();$("nbBox").hidden=false;
+  requestAnimationFrame(()=>{
+    const card=$("nbBody").querySelector('.nbChar[data-id="'+n.entryId+'"]');
+    if(card){card.scrollIntoView({block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200)}
+  });
+}
+$("nbBtn").onclick=()=>{closeAll();renderNb();$("nbBox").hidden=false};
+$("nbX").onclick=()=>{$("nbBox").hidden=true};
+$("nbBox").addEventListener("mousedown",e=>{if(e.target===$("nbBox"))$("nbBox").hidden=true});
+$("nbBox").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();$("nbBox").hidden=true}});
 
 /* search: find text anywhere in the book, not just the chapter on screen */
 let SRCH={id:null,idx:null};
