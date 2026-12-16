@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive CMOS Camera Sensor Explorer</title>
+    <title>Så fungerar en kamerasensor – Interaktiv guide</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,32 +122,32 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CMOS Image Sensor Architecture</h1>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Så fungerar kamerans bildsensor</h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-tech font-medium bg-sky-500/10 text-sky-400 border border-sky-500/25">
-                            OPTICAL LAB v2.4
+                            INTERAKTIV GUIDE
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Interactive Photon-to-Pixel Physics & Signal Pipeline Simulator</p>
+                    <p class="text-xs text-slate-400">Följ ljusets väg från objektivet till färdig digital bild</p>
                 </div>
             </div>
 
             <!-- Architecture Quick Switch & Telemetry Badge -->
             <div class="flex items-center gap-3 flex-wrap">
-                <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" role="group" aria-label="Sensor Architecture">
+                <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" role="group" aria-label="Sensortyp">
                     <button id="btn-arch-bsi" onclick="setArchitecture('BSI')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm">
-                        BSI (Back-Side Illuminated)
+                        Bakbelyst sensor (BSI)
                     </button>
                     <button id="btn-arch-fsi" onclick="setArchitecture('FSI')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                        FSI (Front-Side Illuminated)
+                        Framkantsbelyst (FSI)
                     </button>
                 </div>
 
                 <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-mono-tech">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot"></span>
-                    <span class="text-slate-400">QE:</span>
+                    <span class="text-slate-400">LJUSFÅNGST:</span>
                     <span id="header-qe-readout" class="text-emerald-400 font-semibold">~88%</span>
                     <span class="text-slate-600">|</span>
-                    <span class="text-slate-400">BIT DEPTH:</span>
+                    <span class="text-slate-400">FÄRGDJUP:</span>
                     <span class="text-sky-400 font-semibold">14-BIT</span>
                 </div>
             </div>
@@ -166,10 +166,10 @@
                     <!-- Populated dynamically via JS -->
                 </div>
                 <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-800">
-                    <button onclick="stepComponent(-1)" title="Previous Layer" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <button onclick="stepComponent(-1)" title="Föregående lager" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
                     </button>
-                    <button onclick="stepComponent(1)" title="Next Layer" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <button onclick="stepComponent(1)" title="Nästa lager" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                     </button>
                 </div>
@@ -179,15 +179,15 @@
             <div class="glass-panel rounded-2xl p-3 sm:p-4 relative flex flex-col shadow-2xl">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-mono-tech uppercase tracking-wider text-sky-400 font-semibold">Cross-Section Optical & Silicon Stack</span>
-                        <span class="text-[11px] text-slate-400 hidden sm:inline">• Click any layer to inspect</span>
+                        <span class="text-xs font-mono-tech uppercase tracking-wider text-sky-400 font-semibold">Genomskärning av sensorn</span>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">• Klicka på valfritt lager för att läsa mer</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <!-- CFA Pattern Toggle -->
                         <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[11px]">
-                            <button id="btn-cfa-bayer" onclick="setCfaMode('BAYER')" class="px-2.5 py-1 rounded-md font-medium bg-slate-700 text-white transition">Bayer RGGB</button>
+                            <button id="btn-cfa-bayer" onclick="setCfaMode('BAYER')" class="px-2.5 py-1 rounded-md font-medium bg-slate-700 text-white transition">Vanligt (RGGB)</button>
                             <button id="btn-cfa-xtrans" onclick="setCfaMode('XTRANS')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">X-Trans</button>
-                            <button id="btn-cfa-mono" onclick="setCfaMode('MONO')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Monochrome</button>
+                            <button id="btn-cfa-mono" onclick="setCfaMode('MONO')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Svartvit</button>
                         </div>
                     </div>
                 </div>
@@ -199,17 +199,17 @@
                     <!-- Floating Overexposure / Clipping Alert Banner -->
                     <div id="clipping-warning" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/60 backdrop-blur-md text-rose-200 text-xs font-medium flex items-center gap-2 shadow-lg pointer-events-none">
                         <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-                        <span>FULL-WELL CAPACITY EXCEEDED — Highlight Clipping Occurring!</span>
+                        <span>ÖVEREXPONERING — Bildpunkterna är helt fulla, ljusa detaljer fräts ut!</span>
                     </div>
 
                     <!-- Floating Cycle Phase Indicator -->
                     <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                         <div class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800/90 backdrop-blur-md flex items-center gap-2 text-xs">
-                            <span class="text-slate-400 font-mono-tech">PIPELINE STATE:</span>
-                            <span id="pipeline-status-text" class="font-mono-tech font-semibold text-amber-400">CONTINUOUS PHOTON STREAM</span>
+                            <span class="text-slate-400 font-mono-tech">STATUS:</span>
+                            <span id="pipeline-status-text" class="font-mono-tech font-semibold text-amber-400">KONTINUERLIGT LJUSFLÖDE</span>
                         </div>
                         <div class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800/90 backdrop-blur-md text-[11px] text-slate-300 font-mono-tech">
-                            <span id="hover-hint">Hover or click any layer</span>
+                            <span id="hover-hint">Peka eller klicka på ett lager</span>
                         </div>
                     </div>
                 </div>
@@ -221,20 +221,20 @@
                     <div>
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
                             <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
-                            Sensor Physics & Exposure Controls
+                            Kamerans reglage och ljusinställningar
                         </h2>
-                        <p class="text-xs text-slate-400">Adjust light flux, exposure duration, and analog gain to observe signal-to-noise behavior</p>
+                        <p class="text-xs text-slate-400">Justera ljusmängd, slutartid och ISO för att se hur bilden och bruset påverkas</p>
                     </div>
 
                     <!-- Shutter / Stream Action Buttons -->
                     <div class="flex items-center gap-2">
                         <button id="btn-toggle-stream" onclick="toggleStreamMode()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5">
                             <span id="stream-indicator" class="w-2 h-2 rounded-full bg-sky-400"></span>
-                            <span id="stream-btn-label">Live Stream: ON</span>
+                            <span id="stream-btn-label">Liveflöde: PÅ</span>
                         </button>
                         <button id="btn-trigger-shutter" onclick="triggerSingleExposure()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 3l3.5 9M21 12l-9 3.5M12 21l-3.5-9M3 12l9-3.5"/></svg>
-                            Trigger Shutter Cycle
+                            Ta en bild (Slutare)
                         </button>
                     </div>
                 </div>
@@ -246,15 +246,15 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="slider-light" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                Light Intensity
+                                Ljusmängd
                             </label>
-                            <span id="val-light" class="text-xs font-mono-tech font-semibold text-amber-400">55% (Daylight)</span>
+                            <span id="val-light" class="text-xs font-mono-tech font-semibold text-amber-400">55% (Dagsljus)</span>
                         </div>
                         <input id="slider-light" type="range" min="5" max="100" value="55" oninput="updateControls()">
                         <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
-                            <span>Starlight</span>
-                            <span>Indoor</span>
-                            <span>Direct Sun</span>
+                            <span>Skymning</span>
+                            <span>Inomhus</span>
+                            <span>Stark sol</span>
                         </div>
                     </div>
 
@@ -263,15 +263,15 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="slider-shutter" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                                Shutter Speed
+                                Slutartid
                             </label>
                             <span id="val-shutter" class="text-xs font-mono-tech font-semibold text-sky-400">1/125s</span>
                         </div>
                         <input id="slider-shutter" type="range" min="1" max="100" value="45" oninput="updateControls()">
                         <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
-                            <span>1/4000s (Fast)</span>
+                            <span>1/4000s (Snabb)</span>
                             <span>1/125s</span>
-                            <span>1/4s (Long)</span>
+                            <span>1/4s (Lång)</span>
                         </div>
                     </div>
 
@@ -280,15 +280,15 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="slider-iso" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-                                ISO Amplification
+                                ISO (Förstärkning)
                             </label>
                             <span id="val-iso" class="text-xs font-mono-tech font-semibold text-purple-400">ISO 400</span>
                         </div>
                         <input id="slider-iso" type="range" min="1" max="100" value="25" oninput="updateControls()">
                         <div class="flex justify-between text-[10px] text-slate-500 font-mono-tech mt-1.5">
-                            <span>ISO 100 (Clean)</span>
+                            <span>ISO 100 (Rent)</span>
                             <span>ISO 1600</span>
-                            <span>ISO 25600 (Noisy)</span>
+                            <span>ISO 25600 (Brusigt)</span>
                         </div>
                     </div>
                 </div>
@@ -304,19 +304,19 @@
                     <!-- Top Step Badge & Category -->
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <span id="inspector-step-badge" class="px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                            LAYER 01 OF 06 • OPTICAL STAGE
+                            DEL 01 AV 06 • LJUSFÅNGST
                         </span>
                         <span id="inspector-metric-tag" class="text-xs font-mono-tech text-slate-400">
-                            Focus Efficiency: 96%
+                            Ljusfångst: 97%
                         </span>
                     </div>
 
                     <!-- Component Title & Subtitle -->
                     <h2 id="inspector-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight mb-1">
-                        Microlens Array
+                        Mikrolinser
                     </h2>
                     <p id="inspector-role" class="text-xs sm:text-sm font-medium text-sky-400 mb-4">
-                        On-Chip Refractive Light Concentrator
+                        Små linser som styr ljuset rätt
                     </p>
 
                     <!-- Structured Engineering Breakdown -->
@@ -324,31 +324,31 @@
                         <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/90">
                             <h3 class="text-xs font-mono-tech uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-                                How It Works (Physics & Engineering)
+                                Så fungerar den
                             </h3>
                             <p id="inspector-physics" class="text-slate-200 text-xs sm:text-[13px] leading-relaxed">
-                                Microscopic convex polymer lenses—one positioned directly above every individual pixel—bend incoming oblique light rays inward toward the active silicon photodiode below, preventing photons from striking non-sensitive pixel boundaries.
+                                Ovanför varje enskild bildpunkt sitter en mikroskopisk kupig lins. Den böjer inkommande ljusstrålar inåt mot mitten av den ljuskänsliga ytan så att ljuset inte hamnar på döda ytor mellan bildpunkterna.
                             </p>
                         </div>
 
                         <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/90">
                             <h3 class="text-xs font-mono-tech uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                Impact on Image Quality
+                                Vad betyder det för din bild?
                             </h3>
                             <p id="inspector-impact" class="text-slate-300 text-xs sm:text-[13px] leading-relaxed">
-                                Dramatically improves Quantum Efficiency (QE) and corner brightness, especially with wide-angle lenses where light hits the sensor at steep angles. Without microlenses, up to 40–60% of photons would be lost between photosites.
+                                Bilden blir betydligt ljusare och skarpare ända ut i hörnen, särskilt när du fotograferar med vidvinkelobjektiv där ljuset träffar sensorn snett från sidan.
                             </p>
                         </div>
 
                         <!-- Dynamic Live Telemetry Box for Selected Layer -->
                         <div class="bg-gradient-to-r from-slate-900 to-slate-800/70 rounded-xl p-3.5 border border-sky-500/20">
                             <div class="flex items-center justify-between mb-1">
-                                <span class="text-[11px] font-mono-tech uppercase tracking-wider text-sky-400">Live Simulation Telemetry</span>
-                                <span id="inspector-live-status" class="text-[11px] font-mono-tech text-emerald-400">ACTIVE</span>
+                                <span class="text-[11px] font-mono-tech uppercase tracking-wider text-sky-400">Just nu i simuleringen</span>
+                                <span id="inspector-live-status" class="text-[11px] font-mono-tech text-emerald-400">AKTIV</span>
                             </div>
                             <p id="inspector-live-note" class="text-xs text-slate-300 font-mono-tech">
-                                Focusing ~55% photon flux onto 4 primary photosites with minimal crosstalk.
+                                Samlar ihop 55% ljusflöde till 4 bildpunkter.
                             </p>
                         </div>
                     </div>
@@ -357,13 +357,13 @@
                 <!-- Bottom Quick Navigation Footer inside Inspector -->
                 <div class="mt-5 pt-3.5 border-t border-slate-800/80 flex items-center justify-between">
                     <button onclick="stepComponent(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1">
-                        ← Previous Stage
+                        ← Föregående del
                     </button>
                     <div id="inspector-dots" class="flex items-center gap-1.5">
                         <!-- Dots populated via JS -->
                     </div>
                     <button onclick="stepComponent(1)" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-semibold text-sky-300 transition flex items-center gap-1">
-                        Next Stage →
+                        Nästa del →
                     </button>
                 </div>
             </div>
@@ -374,12 +374,12 @@
                     <div>
                         <h3 class="text-sm font-bold text-white flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                            Live 6×6 Pixel Output Visualizer
+                            Förhandsvisning: 6×6 bildpunkter
                         </h3>
-                        <p class="text-[11px] text-slate-400">Subject: Warm Sunset Gradient • Compare Raw Sensor Data vs ISP Output</p>
+                        <p class="text-[11px] text-slate-400">Motiv: Varm solnedgång • Jämför sensorns rådata med färdig bild</p>
                     </div>
                     <span id="snr-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                        SNR: 38.4 dB
+                        Bildrenhet: Hög
                     </span>
                 </div>
 
@@ -388,24 +388,24 @@
                     <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
                         <div class="text-[11px] font-mono-tech text-slate-300 mb-2 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-sm bg-rose-500"></span>
-                            1. Raw CFA Capture
+                            1. Före färgberäkning
                         </div>
                         <div id="raw-pixel-grid" class="grid grid-cols-6 gap-1 w-full max-w-[168px] aspect-square">
                             <!-- 36 cells generated via JS -->
                         </div>
-                        <span class="text-[10px] text-slate-500 mt-2 text-center">Single luminance value per photosite</span>
+                        <span class="text-[10px] text-slate-500 mt-2 text-center">Varje ruta mäter bara en färg</span>
                     </div>
 
                     <!-- Grid 2: Demosaiced Full-Color RGB Image -->
                     <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
                         <div class="text-[11px] font-mono-tech text-slate-300 mb-2 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-sm bg-sky-400"></span>
-                            2. Demosaiced RGB
+                            2. Färdig färgbild
                         </div>
                         <div id="rgb-pixel-grid" class="grid grid-cols-6 gap-1 w-full max-w-[168px] aspect-square">
                             <!-- 36 cells generated via JS -->
                         </div>
-                        <span class="text-[10px] text-slate-500 mt-2 text-center">Interpolated RGB + ISO noise</span>
+                        <span class="text-[10px] text-slate-500 mt-2 text-center">Blandade färger + eventuellt ISO-brus</span>
                     </div>
                 </div>
 
@@ -417,21 +417,21 @@
                                 <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18M5 19V11m4 8V7m4 12v-5m4 5V4" />
                                 </svg>
-                                Live RGB & Luminance Histogram
+                                Histogram (Ljus & Färgfördelning)
                             </h4>
-                            <p class="text-[10px] text-slate-400">Pixel count distribution across brightness (0–255 / 14-bit ADU)</p>
+                            <p class="text-[10px] text-slate-400">Antal bildpunkter från helt svart (0) till helt vitt (255)</p>
                         </div>
 
                         <!-- Histogram Mode & Source Controls -->
                         <div class="flex flex-wrap items-center gap-1.5">
                             <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[10px]">
-                                <button id="btn-hist-rgb" onclick="setHistogramMode('RGB')" class="px-2 py-0.5 rounded font-semibold bg-sky-500 text-slate-950 transition">RGB+Luma</button>
-                                <button id="btn-hist-parade" onclick="setHistogramMode('PARADE')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Parade</button>
-                                <button id="btn-hist-luma" onclick="setHistogramMode('LUMA')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Luma</button>
+                                <button id="btn-hist-rgb" onclick="setHistogramMode('RGB')" class="px-2 py-0.5 rounded font-semibold bg-sky-500 text-slate-950 transition">RGB + Ljus</button>
+                                <button id="btn-hist-parade" onclick="setHistogramMode('PARADE')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Var för sig</button>
+                                <button id="btn-hist-luma" onclick="setHistogramMode('LUMA')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Endast ljus</button>
                             </div>
                             <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[10px]">
-                                <button id="btn-hsrc-rgb" onclick="setHistogramSource('DEMOSAIC')" class="px-2 py-0.5 rounded font-semibold bg-slate-700 text-white transition">ISP RGB</button>
-                                <button id="btn-hsrc-raw" onclick="setHistogramSource('RAW')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">RAW CFA</button>
+                                <button id="btn-hsrc-rgb" onclick="setHistogramSource('DEMOSAIC')" class="px-2 py-0.5 rounded font-semibold bg-slate-700 text-white transition">Färdig bild</button>
+                                <button id="btn-hsrc-raw" onclick="setHistogramSource('RAW')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Rådata</button>
                             </div>
                         </div>
                     </div>
@@ -442,41 +442,41 @@
 
                         <!-- Interactive Scrubber Readout Pill -->
                         <div id="histogram-tooltip" class="hidden absolute top-1.5 left-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/92 border border-slate-700/80 backdrop-blur-md text-[10px] font-mono-tech flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                            <span id="hist-tip-level" class="text-slate-200 font-semibold">LVL 128 (8,224 ADU) • Midtones</span>
+                            <span id="hist-tip-level" class="text-slate-200 font-semibold">Nivå 128 • Mellanregister</span>
                             <div class="flex items-center gap-2">
-                                <span id="hist-tip-r" class="text-rose-400">R: 0%</span>
-                                <span id="hist-tip-g" class="text-emerald-400">G: 0%</span>
-                                <span id="hist-tip-b" class="text-sky-400">B: 0%</span>
-                                <span id="hist-tip-y" class="text-amber-300 font-semibold">Y: 0%</span>
+                                <span id="hist-tip-r" class="text-rose-400">Röd: 0%</span>
+                                <span id="hist-tip-g" class="text-emerald-400">Grön: 0%</span>
+                                <span id="hist-tip-b" class="text-sky-400">Blå: 0%</span>
+                                <span id="hist-tip-y" class="text-amber-300 font-semibold">Ljus: 0%</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Tonal Zone Legend Bar -->
                     <div class="grid grid-cols-5 text-[9px] font-mono-tech text-slate-500 mt-1 px-1 text-center">
-                        <span>BLACKS (0)</span>
-                        <span>SHADOWS</span>
-                        <span>MIDTONES (128)</span>
-                        <span>HIGHLIGHTS</span>
-                        <span>WHITES (255)</span>
+                        <span>SVÄRTA (0)</span>
+                        <span>SKUGGOR</span>
+                        <span>MELLAN (128)</span>
+                        <span>HÖGDAGRAR</span>
+                        <span>VITT (255)</span>
                     </div>
 
                     <!-- Histogram Distribution Telemetry -->
                     <div class="mt-2.5 grid grid-cols-4 gap-1.5 text-center font-mono-tech">
                         <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
-                            <div class="text-[9px] text-slate-400">SHADOW CLIP</div>
+                            <div class="text-[9px] text-slate-400">SVARTA SKUGGOR</div>
                             <div id="hist-shadow-clip" class="text-[11px] font-bold text-sky-400">0.0%</div>
                         </div>
                         <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
-                            <div class="text-[9px] text-slate-400">HIGHLIGHT CLIP</div>
+                            <div class="text-[9px] text-slate-400">UTBRÄNT VITT</div>
                             <div id="hist-highlight-clip" class="text-[11px] font-bold text-rose-400">0.0%</div>
                         </div>
                         <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
-                            <div class="text-[9px] text-slate-400">MEAN LUMA</div>
+                            <div class="text-[9px] text-slate-400">MEDELLJUS</div>
                             <div id="hist-mean-luma" class="text-[11px] font-bold text-slate-200">124 / 255</div>
                         </div>
                         <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
-                            <div class="text-[9px] text-slate-400">DR SPREAD</div>
+                            <div class="text-[9px] text-slate-400">TONOMFÅNG</div>
                             <div id="hist-dr-spread" class="text-[11px] font-bold text-emerald-400">78%</div>
                         </div>
                     </div>
@@ -485,16 +485,16 @@
                 <!-- Signal Metrics Bar -->
                 <div class="mt-3.5 pt-3 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center font-mono-tech">
                     <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
-                        <div class="text-[10px] text-slate-400">WELL FILL</div>
+                        <div class="text-[10px] text-slate-400">LJUSFYLLNAD</div>
                         <div id="metric-well-fill" class="text-xs font-bold text-amber-400">52%</div>
                     </div>
                     <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
-                        <div class="text-[10px] text-slate-400">READ NOISE</div>
-                        <div id="metric-noise" class="text-xs font-bold text-purple-400">Low (1.8e⁻)</div>
+                        <div class="text-[10px] text-slate-400">BILD-BRUS</div>
+                        <div id="metric-noise" class="text-xs font-bold text-purple-400">Lågt</div>
                     </div>
                     <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
-                        <div class="text-[10px] text-slate-400">ADC OUTPUT</div>
-                        <div id="metric-adc" class="text-xs font-bold text-sky-400">8,519 DN</div>
+                        <div class="text-[10px] text-slate-400">LJUSVÄRDE</div>
+                        <div id="metric-adc" class="text-xs font-bold text-sky-400">8 519 / 16 383</div>
                     </div>
                 </div>
             </div>
@@ -504,95 +504,95 @@
 
     <script>
         // =========================================================================
-        // 1. EDUCATIONAL COMPONENT DATA (6 CORE CMOS SENSOR LAYERS)
+        // 1. EDUCATIONAL COMPONENT DATA (6 CORE CMOS SENSOR LAYERS IN SWEDISH)
         // =========================================================================
         const SENSOR_LAYERS = [
             {
                 id: 'microlens',
-                shortName: '1. Microlens',
-                stepBadge: 'LAYER 01 OF 06 • OPTICAL CONCENTRATION',
-                title: 'Microlens Array',
-                role: 'On-Chip Refractive Light Concentrator',
-                physics: 'Microscopic plano-convex polymer lenses—one molded directly above every pixel—refract incoming light rays inward toward the active silicon photodiode core. This bends steep off-axis rays away from opaque pixel borders and circuit traces.',
-                impact: 'Dramatically increases Quantum Efficiency (QE) and prevents vignetting or color shading in the corners of wide-angle lenses. Modern sensors use gapless microlenses to capture nearly 100% of incident surface area.',
+                shortName: '1. Mikrolinser',
+                stepBadge: 'DEL 01 AV 06 • LJUSFÅNGST',
+                title: 'Mikrolinser',
+                role: 'Små linser som styr ljuset rätt',
+                physics: 'Ovanför varje enskild bildpunkt sitter en mikroskopisk kupig lins. Den böjer inkommande ljusstrålar inåt mot mitten av den ljuskänsliga ytan så att ljuset inte hamnar på döda ytor mellan bildpunkterna.',
+                impact: 'Bilden blir betydligt ljusare och skarpare ända ut i hörnen, särskilt när du fotograferar med vidvinkelobjektiv där ljuset träffar sensorn snett från sidan.',
                 getTelemetry: (state) => {
                     const eff = state.architecture === 'BSI' ? '97%' : '84%';
-                    return `Refracting ${state.light}% photon flux into 4 photosite wells (Collection Efficiency: ${eff}).`;
+                    return `Styr in ${state.light}% ljusflöde mot bildpunkterna (träffsäkerhet: ${eff}).`;
                 },
-                getMetricTag: (state) => state.architecture === 'BSI' ? 'Collection Eff: 97%' : 'Collection Eff: 84%'
+                getMetricTag: (state) => state.architecture === 'BSI' ? 'Träffsäkerhet: 97%' : 'Träffsäkerhet: 84%'
             },
             {
                 id: 'cfa',
-                shortName: '2. Color Filter',
-                stepBadge: 'LAYER 02 OF 06 • WAVELENGTH SEPARATION',
-                title: 'Color Filter Array (CFA)',
-                role: 'Spectral Wavelength Gatekeeper (Bayer RGGB / X-Trans)',
-                physics: 'Silicon photodiodes are color-blind—they only count total photons. A microscopic mosaic of organic dyes sits beneath the microlenses, allowing only Red (~650nm), Green (~530nm), or Blue (~460nm) wavelengths to pass into each photosite. Bayer arrays use 50% Green, 25% Red, and 25% Blue to mimic human luminance sensitivity.',
-                impact: 'Determines color accuracy, light sensitivity, and susceptibility to moiré artifacts. Removing the CFA (Monochrome mode) boosts light sensitivity by ~2.5× since no photons are absorbed by color dyes.',
+                shortName: '2. Färgfilter',
+                stepBadge: 'DEL 02 AV 06 • FÄRGUPPDELNING',
+                title: 'Färgfilter',
+                role: 'Sorterar ljuset i rött, grönt och blått',
+                physics: 'Själva bildsensorn är egentligen färgblind och mäter bara hur mycket ljus som träffar den. Därför ligger ett rutmönster av mikroskopiska färgfilter ovanpå sensorns bildpunkter. Varje ruta släpper bara igenom rött, grönt eller blått ljus. Eftersom det mänskliga ögat är extra känsligt för grönt är hälften av rutorna gröna.',
+                impact: 'Avgör hur naturliga färgerna blir. Om man tar bort färgfiltret helt (Svartvitt läge) släpps allt ljus igenom utan att stoppas, vilket gör kameran mer än dubbelt så ljuskänslig i mörker.',
                 getTelemetry: (state) => {
-                    if (state.cfaMode === 'MONO') return 'Monochrome Mode: 100% broadband photons pass unfiltered (+1.4 EV light gain).';
-                    if (state.cfaMode === 'XTRANS') return 'Fujifilm X-Trans 6×6 aperiodic RGB filter active — suppresses moiré without an OLPF.';
-                    return 'RGGB Bayer Mosaic filtering white light into discrete Red, Green, and Blue channels.';
+                    if (state.cfaMode === 'MONO') return 'Svartvitt läge: 100% av ljuset släpps igenom utan färgfilter.';
+                    if (state.cfaMode === 'XTRANS') return 'X-Trans-mönster aktivt: Blandar rött, grönt och blått i ett oregelbundet mönster.';
+                    return 'Vanligt RGGB-mönster: Delar upp vitt ljus i röda, gröna och blå bildpunkter.';
                 },
-                getMetricTag: (state) => state.cfaMode === 'MONO' ? 'Transmission: ~98%' : 'Transmission: ~38%'
+                getMetricTag: (state) => state.cfaMode === 'MONO' ? 'Ljusgenomsläpp: ~98%' : 'Ljusgenomsläpp: ~38%'
             },
             {
                 id: 'wiring',
-                shortName: '3. Metal Wiring',
-                stepBadge: 'LAYER 03 OF 06 • INTERCONNECT TOPOLOGY',
-                title: 'Metal Wiring & Interconnect Layer',
-                role: 'Pixel Bus Lines, Clocking & Control Traces',
-                physics: 'Ultra-thin copper or aluminum pathways carry power, reset pulses, and row-select signals across millions of pixels. In traditional Front-Side Illuminated (FSI) sensors, these opaque wires sit above the photodiode, blocking oblique light. In Back-Side Illuminated (BSI) sensors, the silicon wafer is flipped and thinned so wiring sits behind the photodiode.',
-                impact: 'Switching from FSI to BSI removes optical obstruction, boosting low-light sensitivity by +30% to +60%, reducing optical crosstalk between adjacent pixels, and allowing wider lens apertures.',
+                shortName: '3. Ledningar',
+                stepBadge: 'DEL 03 AV 06 • ELEKTRISKA BANOR',
+                title: 'Kopparledningar',
+                role: 'Tunna kablar som leder ström och signaler',
+                physics: 'Ultratunna kopparledningar förser bildpunkterna med ström och hämtar ut bildsignalen. På äldre framkantsbelysta sensorer (FSI) ligger ledningarna ovanför den ljuskänsliga ytan och skuggar en del av ljuset. På moderna bakbelysta sensorer (BSI) har man vänt på sensorn så att ledningarna ligger gömda på baksidan.',
+                impact: 'En bakbelyst sensor (BSI) fångar upp 30–60% mer ljus eftersom inga kablar är i vägen. Det ger renare bilder i svagt ljus och bättre färger.',
                 getTelemetry: (state) => {
                     return state.architecture === 'BSI'
-                        ? 'BSI Active: Wiring relocated beneath photodiode — unobstructed 100% aperture light path!'
-                        : 'FSI Active: Front wiring tunnel shadows ~25% of incoming oblique photons.';
+                        ? 'Bakbelyst (BSI): Ledningarna ligger bakom ljussensorn — helt fri väg för ljuset!'
+                        : 'Framkantsbelyst (FSI): Ledningarna ovanpå skuggar cirka 25% av ljuset.';
                 },
-                getMetricTag: (state) => state.architecture === 'BSI' ? 'Topology: Back-Illuminated' : 'Topology: Front-Illuminated'
+                getMetricTag: (state) => state.architecture === 'BSI' ? 'Typ: Bakbelyst (BSI)' : 'Typ: Framkantsbelyst'
             },
             {
                 id: 'photodiode',
-                shortName: '4. Photodiode',
-                stepBadge: 'LAYER 04 OF 06 • PHOTOELECTRIC CONVERSION',
-                title: 'Photodiode (Silicon Photosite Well)',
-                role: 'Photon-to-Electron Quantum Transducer',
-                physics: 'When a photon enters the P-N junction of crystalline silicon, it transfers energy to an electron, knocking it free via the Photoelectric Effect. These liberated photoelectrons accumulate inside an electrostatic potential well during the exposure window.',
-                impact: 'Full-Well Capacity (FWC)—the maximum number of electrons a pixel can hold before overflowing—governs Dynamic Range and highlight retention. Larger pixels (e.g., Full-Frame vs. Smartphone) hold more electrons, yielding cleaner gradients and higher dynamic range.',
+                shortName: '4. Ljussensor',
+                stepBadge: 'DEL 04 AV 06 • LJUS TILL ELEKTRICITET',
+                title: 'Ljuskänslig kiselplatta',
+                role: 'Omvandlar ljuspartiklar till elektrisk laddning',
+                physics: 'Varje bildpunkt fungerar som en liten hink som samlar upp ljus. När ljus träffar kislet frigörs elektroner. Ju starkare ljus och ju längre slutartid, desto fler elektroner samlas i bildpunkten under exponeringen.',
+                impact: 'Hur mycket ljus en bildpunkt rymmer innan den svämmar över styr kamerans kontrastomfång. Större bildpunkter (som i en systemkamera jämfört med en mobil) rymmer mer ljus och klarar både mörka skuggor och stark sol bättre.',
                 getTelemetry: (state) => {
                     const avgFill = Math.round(state.wellFill * 100);
                     return avgFill >= 98
-                        ? `SATURATION WARNING: Electron wells at ${avgFill}% capacity — excess charge blooming/clipping!`
-                        : `Accumulating photoelectrons: Wells at ${avgFill}% of ~65,000 e⁻ Full-Well Capacity.`;
+                        ? `VARNING FÖR ÖVEREXPONERING: Bildpunkterna är fyllda till ${avgFill}% — ljusa partier blir helt vita!`
+                        : `Samlar ljus: Bildpunkterna är fyllda till ${avgFill}% av sin maxkapacitet.`;
                 },
-                getMetricTag: (state) => `Well Fill: ${Math.round(state.wellFill * 100)}%`
+                getMetricTag: (state) => `Fyllnadsgrad: ${Math.round(state.wellFill * 100)}%`
             },
             {
                 id: 'readout',
-                shortName: '5. Readout & Amp',
-                stepBadge: 'LAYER 05 OF 06 • CHARGE-TO-VOLTAGE',
-                title: 'Floating Diffusion & Source Follower Amp',
-                role: 'Charge-to-Voltage Conversion & ISO Gain Stage',
-                physics: 'At the end of exposure, a Transfer Gate (TG) shifts accumulated electrons from the photodiode into a tiny Floating Diffusion capacitor, converting charge (Q) into an analog voltage (V = Q/C). A Source Follower transistor buffers this voltage, and a Programmable Gain Amplifier (PGA) scales it according to your ISO setting.',
-                impact: 'Increasing ISO does not make the silicon more sensitive to light—it amplifies the tiny analog voltage after capture. High ISO boosts weak signals in dark scenes, but equally amplifies inherent thermal and electronic read noise.',
+                shortName: '5. Förstärkare',
+                stepBadge: 'DEL 05 AV 06 • SIGNALFÖRSTÄRKNING',
+                title: 'Avläsning och ISO-förstärkare',
+                role: 'Mäter laddningen och höjer ljusstyrkan (ISO)',
+                physics: 'När slutaren stängs mäts den elektriska laddningen i varje bildpunkt som en svag spänning. Om du har höjt kamerans ISO-tal skruvar en förstärkare upp den här signalen så att en mörk bild blir ljusare.',
+                impact: 'Att höja ISO gör inte själva sensorn mer ljuskänslig – det fungerar som att skruva upp volymen på en svag radiosignal. I mörker gör högt ISO bilden ljusare, men samtidigt förstärks också små störningar vilket syns som kornigt bildbrus.',
                 getTelemetry: (state) => {
-                    return `ISO ${state.isoValue} Gain (${state.isoGain.toFixed(1)}×): Amplifying analog signal + ${state.readNoiseElectrons.toFixed(1)}e⁻ read noise floor.`;
+                    return `ISO ${state.isoValue} (${state.isoGain.toFixed(1)}× förstärkning): Förstärker signalen men ökar även bruset.`;
                 },
-                getMetricTag: (state) => `Analog Gain: ${state.isoGain.toFixed(1)}×`
+                getMetricTag: (state) => `Förstärkning: ${state.isoGain.toFixed(1)}×`
             },
             {
                 id: 'adc',
-                shortName: '6. ADC & ISP',
-                stepBadge: 'LAYER 06 OF 06 • DIGITIZATION & DEMOSAIC',
-                title: 'Column ADC & Image Signal Processor (ISP)',
-                role: '14-Bit Analog-to-Digital Conversion, Demosaicing & Histogram Metering',
-                physics: 'High-speed column-parallel Analog-to-Digital Converters (ADCs) sample the amplified analog voltage and quantize it into discrete binary numbers (0 to 16,383 ADUs in 14-bit RAW). Next, the ISP executes Demosaicing—interpolating missing Red, Green, and Blue values for each pixel—and tallies pixel counts per brightness bin to build the live exposure histogram.',
-                impact: 'Higher bit depth (14-bit vs 10-bit) prevents tonal banding in smooth skies. Watching the histogram lets photographers verify that data is neither crushed against the left wall (0 ADU shadow clipping) nor blown out against the right wall (16,383 ADU highlight saturation).',
+                shortName: '6. Bildprocessor',
+                stepBadge: 'DEL 06 AV 06 • DIGITAL BILD & HISTOGRAM',
+                title: 'Omvandlare och bildprocessor',
+                role: 'Skapar siffror, blandar färger och mäter ljuset',
+                physics: 'Först översätts den elektriska signalen till exakta siffror (från 0 för helt svart till 16 383 för helt vitt). Sedan räknar bildprocessorn ut fullständiga färger för varje bildpunkt genom att jämföra med grannrutorna, och ritar upp histogrammet.',
+                impact: 'Med 14-bitars färgdjup blir övergångar i till exempel en blå himmel helt mjuka utan synliga ränder. Histogrammet hjälper dig att se så att bilden varken blir för mörk (tappar detaljer i skuggor) eller utbränd (helt vit).',
                 getTelemetry: (state) => {
                     const dn = Math.min(16383, Math.round(state.finalSignal * 16383));
-                    return `14-Bit Quantization: Outputting ${dn.toLocaleString()} DN • Live Histogram tracking RGB & Luminance bins.`;
+                    return `Skapar bilddata: Ljusvärde ${dn.toLocaleString('sv-SE')} av 16 383 • Uppdaterar histogrammet i realtid.`;
                 },
-                getMetricTag: (state) => `SNR: ${state.snrDb.toFixed(1)} dB`
+                getMetricTag: (state) => state.snrDb > 30 ? 'Bildkvalitet: Mycket ren' : state.snrDb > 20 ? 'Bildkvalitet: Visst brus' : 'Bildkvalitet: Brusig'
             }
         ];
 
@@ -804,21 +804,21 @@
             const statusText = document.getElementById('pipeline-status-text');
 
             if (state.isStreaming) {
-                label.textContent = 'Live Stream: ON';
+                label.textContent = 'Liveflöde: PÅ';
                 dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-                statusText.textContent = 'CONTINUOUS PHOTON STREAM';
+                statusText.textContent = 'KONTINUERLIGT LJUSFLÖDE';
                 statusText.className = 'font-mono-tech font-semibold text-amber-400';
             } else {
-                label.textContent = 'Live Stream: PAUSED';
+                label.textContent = 'Liveflöde: PAUSAD';
                 dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                statusText.textContent = 'STANDBY — CLICK TRIGGER SHUTTER';
+                statusText.textContent = 'VÄNTAR — KLICKA PÅ TA EN BILD';
                 statusText.className = 'font-mono-tech font-semibold text-slate-400';
             }
         }
 
         function triggerSingleExposure() {
             state.isStreaming = false;
-            document.getElementById('stream-btn-label').textContent = 'Live Stream: PAUSED';
+            document.getElementById('stream-btn-label').textContent = 'Liveflöde: PAUSAD';
             document.getElementById('stream-indicator').className = 'w-2 h-2 rounded-full bg-slate-500';
 
             // Reset wells for clean shutter integration animation
@@ -832,12 +832,12 @@
             state.shutter = parseInt(document.getElementById('slider-shutter').value, 10);
             state.isoSlider = parseInt(document.getElementById('slider-iso').value, 10);
 
-            // Human-readable Light label
-            let lightDesc = 'Overcast';
-            if (state.light < 20) lightDesc = 'Low Light';
-            else if (state.light < 45) lightDesc = 'Indoor';
-            else if (state.light < 75) lightDesc = 'Daylight';
-            else lightDesc = 'Bright Sun';
+            // Human-readable Light label in Swedish
+            let lightDesc = 'Mulet';
+            if (state.light < 20) lightDesc = 'Svagt ljus';
+            else if (state.light < 45) lightDesc = 'Inomhus';
+            else if (state.light < 75) lightDesc = 'Dagsljus';
+            else lightDesc = 'Stark sol';
             document.getElementById('val-light').textContent = `${state.light}% (${lightDesc})`;
 
             // Shutter speed mapping (1 -> 1/4000s, 100 -> 1/4s)
@@ -876,22 +876,24 @@
 
             // Update bottom telemetry badges
             const clampedFill = Math.min(100, Math.round(state.wellFill * 100));
-            document.getElementById('metric-well-fill').textContent = clampedFill >= 100 ? '100% (CLIP)' : `${clampedFill}%`;
+            document.getElementById('metric-well-fill').textContent = clampedFill >= 100 ? '100% (FULL)' : `${clampedFill}%`;
             document.getElementById('metric-well-fill').className = clampedFill >= 98 ? 'text-xs font-bold text-rose-400' : 'text-xs font-bold text-amber-400';
 
-            const noiseTier = state.isoValue <= 400 ? 'Low' : state.isoValue <= 3200 ? 'Moderate' : 'High';
-            document.getElementById('metric-noise').textContent = `${noiseTier} (${state.readNoiseElectrons.toFixed(1)}e⁻)`;
+            const noiseTier = state.isoValue <= 400 ? 'Lågt' : state.isoValue <= 3200 ? 'Måttligt' : 'Högt (kornigt)';
+            document.getElementById('metric-noise').textContent = noiseTier;
 
             const adcVal = Math.min(16383, Math.round(state.finalSignal * 16383));
-            document.getElementById('metric-adc').textContent = `${adcVal.toLocaleString()} DN`;
+            document.getElementById('metric-adc').textContent = `${adcVal.toLocaleString('sv-SE')} / 16 383`;
 
             const snrBadge = document.getElementById('snr-badge');
-            snrBadge.textContent = `SNR: ${state.snrDb.toFixed(1)} dB`;
             if (state.snrDb > 32) {
+                snrBadge.textContent = 'Bildrenhet: Mycket ren';
                 snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
             } else if (state.snrDb > 20) {
+                snrBadge.textContent = 'Bildrenhet: Visst brus';
                 snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30';
             } else {
+                snrBadge.textContent = 'Bildrenhet: Mycket brus';
                 snrBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30';
             }
 
@@ -1157,25 +1159,24 @@
 
             const hd = state.histogramData;
             const level8 = Math.round((bin / 63) * 255);
-            const level14 = Math.round((bin / 63) * 16383);
 
-            let zoneName = 'Midtones';
-            if (level8 < 26) zoneName = 'Blacks';
-            else if (level8 < 85) zoneName = 'Shadows';
-            else if (level8 < 170) zoneName = 'Midtones';
-            else if (level8 < 230) zoneName = 'Highlights';
-            else zoneName = 'Whites';
+            let zoneName = 'Mellanregister';
+            if (level8 < 26) zoneName = 'Svärta';
+            else if (level8 < 85) zoneName = 'Skuggor';
+            else if (level8 < 170) zoneName = 'Mellanregister';
+            else if (level8 < 230) zoneName = 'Högdagrar';
+            else zoneName = 'Vitt';
 
             const pctR = ((hd.binsR[bin] / hd.totalPixels) * 100).toFixed(1);
             const pctG = ((hd.binsG[bin] / hd.totalPixels) * 100).toFixed(1);
             const pctB = ((hd.binsB[bin] / hd.totalPixels) * 100).toFixed(1);
             const pctY = ((hd.binsY[bin] / hd.totalPixels) * 100).toFixed(1);
 
-            document.getElementById('hist-tip-level').textContent = `LVL ${level8} (${level14.toLocaleString()} ADU) • ${zoneName}`;
-            document.getElementById('hist-tip-r').textContent = `R:${pctR}%`;
-            document.getElementById('hist-tip-g').textContent = `G:${pctG}%`;
-            document.getElementById('hist-tip-b').textContent = `B:${pctB}%`;
-            document.getElementById('hist-tip-y').textContent = `Y:${pctY}%`;
+            document.getElementById('hist-tip-level').textContent = `Ljusnivå ${level8} • ${zoneName}`;
+            document.getElementById('hist-tip-r').textContent = `Röd: ${pctR}%`;
+            document.getElementById('hist-tip-g').textContent = `Grön: ${pctG}%`;
+            document.getElementById('hist-tip-b').textContent = `Blå: ${pctB}%`;
+            document.getElementById('hist-tip-y').textContent = `Ljus: ${pctY}%`;
         }
 
         function renderHistogramCanvas() {
@@ -1330,10 +1331,10 @@
                 state.hoveredLayerIndex = found;
                 const hint = document.getElementById('hover-hint');
                 if (found !== -1) {
-                    hint.textContent = `Click to inspect: ${SENSOR_LAYERS[found].title}`;
+                    hint.textContent = `Klicka för att läsa om: ${SENSOR_LAYERS[found].title}`;
                     hint.className = 'text-sky-300 font-semibold';
                 } else {
-                    hint.textContent = 'Hover or click any layer';
+                    hint.textContent = 'Peka eller klicka på ett lager';
                     hint.className = 'text-slate-300';
                 }
             });
@@ -1367,28 +1368,28 @@
                 state.cycleProgress += dt * phaseSpeed;
 
                 if (state.cycleMode === 'EXPOSE') {
-                    statusEl.textContent = '1/4 SHUTTER OPEN — INTEGRATING PHOTONS...';
+                    statusEl.textContent = '1/4 SLUTARE ÖPPEN — SAMLAR IN LJUS...';
                     statusEl.className = 'font-mono-tech font-semibold text-amber-400';
                     if (state.cycleProgress >= 1.2) {
                         state.cycleMode = 'TRANSFER';
                         state.cycleProgress = 0;
                     }
                 } else if (state.cycleMode === 'TRANSFER') {
-                    statusEl.textContent = '2/4 CHARGE TRANSFER — SHIFTING ELECTRONS...';
+                    statusEl.textContent = '2/4 LÄSER AV BILDEN — FLYTTAR LADDNING...';
                     statusEl.className = 'font-mono-tech font-semibold text-sky-400';
                     if (state.cycleProgress >= 0.9) {
                         state.cycleMode = 'AMPLIFY';
                         state.cycleProgress = 0;
                     }
                 } else if (state.cycleMode === 'AMPLIFY') {
-                    statusEl.textContent = `3/4 ANALOG AMPLIFIER — ISO ${state.isoValue} GAIN...`;
+                    statusEl.textContent = `3/4 FÖRSTÄRKARE — ISO ${state.isoValue}...`;
                     statusEl.className = 'font-mono-tech font-semibold text-purple-400';
                     if (state.cycleProgress >= 0.9) {
                         state.cycleMode = 'DIGITIZE';
                         state.cycleProgress = 0;
                     }
                 } else if (state.cycleMode === 'DIGITIZE') {
-                    statusEl.textContent = '4/4 14-BIT ADC & DEMOSAIC COMPLETE';
+                    statusEl.textContent = '4/4 KLART — FÄRDIG DIGITAL BILD';
                     statusEl.className = 'font-mono-tech font-semibold text-emerald-400';
                     if (state.cycleProgress >= 1.1) {
                         state.cycleMode = 'IDLE';
@@ -1620,12 +1621,12 @@
 
             // Store interactive hitboxes for all 6 layers (in logical order 0..5)
             state.layerHitboxes = [
-                { x: leftMargin, y: lensTopY - 2, w: sensorRight - leftMargin, h: lensH + 4, label: '1. Microlens Array', sub: 'Focuses light rays' },
-                { x: leftMargin, y: cfaTopY - 2, w: sensorRight - leftMargin, h: cfaH + 4, label: '2. Color Filter', sub: state.cfaMode === 'MONO' ? 'Unfiltered Mono' : 'RGB Mosaic' },
-                { x: leftMargin, y: wiringY - 2, w: sensorRight - leftMargin, h: wiringH + 4, label: '3. Metal Wiring', sub: state.architecture === 'BSI' ? 'BSI (Behind PD)' : 'FSI (In Front)' },
-                { x: leftMargin, y: pdTopY - 2, w: sensorRight - leftMargin, h: pdH + 4, label: '4. Photodiode', sub: 'Photon → Electron' },
-                { x: leftMargin, y: readoutY - 2, w: sensorRight - leftMargin, h: readoutH + 4, label: '5. Readout & Amp', sub: `ISO ${state.isoValue} Gain` },
-                { x: leftMargin, y: adcY - 2, w: sensorRight - leftMargin, h: adcH + 4, label: '6. ADC & ISP', sub: '14-Bit Digital Out' }
+                { x: leftMargin, y: lensTopY - 2, w: sensorRight - leftMargin, h: lensH + 4, label: '1. Mikrolinser', sub: 'Styr in ljuset' },
+                { x: leftMargin, y: cfaTopY - 2, w: sensorRight - leftMargin, h: cfaH + 4, label: '2. Färgfilter', sub: state.cfaMode === 'MONO' ? 'Utan filter' : 'Rött, grönt, blått' },
+                { x: leftMargin, y: wiringY - 2, w: sensorRight - leftMargin, h: wiringH + 4, label: '3. Ledningar', sub: state.architecture === 'BSI' ? 'Bakom (BSI)' : 'Framför (FSI)' },
+                { x: leftMargin, y: pdTopY - 2, w: sensorRight - leftMargin, h: pdH + 4, label: '4. Ljussensor', sub: 'Ljus → Elektricitet' },
+                { x: leftMargin, y: readoutY - 2, w: sensorRight - leftMargin, h: readoutH + 4, label: '5. Förstärkare', sub: `ISO ${state.isoValue}` },
+                { x: leftMargin, y: adcY - 2, w: sensorRight - leftMargin, h: adcH + 4, label: '6. Bildprocessor', sub: 'Färdig bildfil' }
             ];
 
             // Draw Layer Selection / Hover Highlight Bands
@@ -1718,20 +1719,20 @@
 
                 let fill = 'rgba(148, 163, 184, 0.25)';
                 let stroke = 'rgba(203, 213, 225, 0.6)';
-                let label = 'CLEAR';
+                let label = 'KLART';
 
                 if (fType === 'R') {
                     fill = 'rgba(239, 68, 68, 0.42)';
                     stroke = 'rgba(248, 113, 113, 0.85)';
-                    label = 'RED';
+                    label = 'RÖD';
                 } else if (fType === 'G') {
                     fill = 'rgba(34, 197, 94, 0.40)';
                     stroke = 'rgba(74, 222, 128, 0.85)';
-                    label = 'GREEN';
+                    label = 'GRÖN';
                 } else if (fType === 'B') {
                     fill = 'rgba(59, 130, 246, 0.44)';
                     stroke = 'rgba(96, 165, 250, 0.85)';
-                    label = 'BLUE';
+                    label = 'BLÅ';
                 }
 
                 ctx.fillStyle = fill;
@@ -1746,6 +1747,46 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(label, x0 + w / 2, cfaTopY + cfaH / 2);
+                ctx.textAlign = 'left';
+            }
+
+            // -----------------------------------------------------------------
+            // LAYER 3: METAL WIRING / INTERCONNECT LAYER (FSI vs BSI)
+            // -----------------------------------------------------------------
+            for (let c = 0; c < 4; c++) {
+                const x0 = sensorLeft + c * colWidth + 3;
+                const w = colWidth - 6;
+
+                // Dielectric insulator background
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+                roundRect(ctx, x0, wiringY, w, wiringH, 4);
+                ctx.fill();
+
+                // Copper interconnect blocks on left and right edges of pixel aperture
+                const wireW = Math.max(10, w * 0.17);
+                const wireH = wiringH * 0.68;
+                const wy = wiringY + (wiringH - wireH) / 2;
+
+                ctx.fillStyle = '#d97706'; // Copper gold
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1;
+
+                // Left metal trace
+                roundRect(ctx, x0 + 3, wy, wireW, wireH, 2.5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Right metal trace
+                roundRect(ctx, x0 + w - wireW - 3, wy, wireW, wireH, 2.5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Center aperture label
+                ctx.fillStyle = state.architecture === 'BSI' ? '#38bdf8' : '#fbbf24';
+                ctx.font = '500 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(state.architecture === 'BSI' ? 'BAKSIDA' : 'LJUSÖPPNING', x0 + w / 2, wiringY + wiringH / 2);
                 ctx.textAlign = 'left';
             }
 
@@ -1840,7 +1881,7 @@
                 ctx.fillStyle = isClipped ? '#fda4af' : '#94a3b8';
                 ctx.font = '600 9.5px "JetBrains Mono", monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(`${Math.round(charge * 100)}% e⁻`, x0 + w / 2, pdTopY + 12);
+                ctx.fillText(`${Math.round(charge * 100)}% full`, x0 + w / 2, pdTopY + 12);
                 ctx.textAlign = 'left';
             }
 
@@ -1909,12 +1950,12 @@
                 ctx.fillStyle = '#6ee7b7';
                 ctx.font = '600 9.5px "JetBrains Mono", monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(`ADC #${c + 1}`, cx, cy);
+                ctx.fillText(`Pixel #${c + 1}`, cx, cy);
 
                 const colDn = Math.min(16383, Math.round(state.pixelCharges[c] * (0.55 + Math.log2(state.isoGain + 1) * 0.22) * 16383));
                 ctx.fillStyle = '#a7f3d0';
                 ctx.font = '9px "JetBrains Mono", monospace';
-                ctx.fillText(`${colDn} DN`, cx, cy + 13);
+                ctx.fillText(`Värde: ${colDn}`, cx, cy + 13);
             }
             ctx.textAlign = 'left';
 
