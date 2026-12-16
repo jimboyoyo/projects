@@ -409,6 +409,79 @@
                     </div>
                 </div>
 
+                <!-- Live RGB & Luminance Histogram Section -->
+                <div class="mt-4 pt-4 border-t border-slate-800/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div>
+                            <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18M5 19V11m4 8V7m4 12v-5m4 5V4" />
+                                </svg>
+                                Live RGB & Luminance Histogram
+                            </h4>
+                            <p class="text-[10px] text-slate-400">Pixel count distribution across brightness (0–255 / 14-bit ADU)</p>
+                        </div>
+
+                        <!-- Histogram Mode & Source Controls -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[10px]">
+                                <button id="btn-hist-rgb" onclick="setHistogramMode('RGB')" class="px-2 py-0.5 rounded font-semibold bg-sky-500 text-slate-950 transition">RGB+Luma</button>
+                                <button id="btn-hist-parade" onclick="setHistogramMode('PARADE')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Parade</button>
+                                <button id="btn-hist-luma" onclick="setHistogramMode('LUMA')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">Luma</button>
+                            </div>
+                            <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[10px]">
+                                <button id="btn-hsrc-rgb" onclick="setHistogramSource('DEMOSAIC')" class="px-2 py-0.5 rounded font-semibold bg-slate-700 text-white transition">ISP RGB</button>
+                                <button id="btn-hsrc-raw" onclick="setHistogramSource('RAW')" class="px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition">RAW CFA</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Histogram Canvas Container -->
+                    <div id="histogram-wrapper" class="relative w-full h-[148px] rounded-xl overflow-hidden bg-slate-950/95 border border-slate-800/90 cursor-crosshair select-none">
+                        <canvas id="histogramCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- Interactive Scrubber Readout Pill -->
+                        <div id="histogram-tooltip" class="hidden absolute top-1.5 left-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/92 border border-slate-700/80 backdrop-blur-md text-[10px] font-mono-tech flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <span id="hist-tip-level" class="text-slate-200 font-semibold">LVL 128 (8,224 ADU) • Midtones</span>
+                            <div class="flex items-center gap-2">
+                                <span id="hist-tip-r" class="text-rose-400">R: 0%</span>
+                                <span id="hist-tip-g" class="text-emerald-400">G: 0%</span>
+                                <span id="hist-tip-b" class="text-sky-400">B: 0%</span>
+                                <span id="hist-tip-y" class="text-amber-300 font-semibold">Y: 0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tonal Zone Legend Bar -->
+                    <div class="grid grid-cols-5 text-[9px] font-mono-tech text-slate-500 mt-1 px-1 text-center">
+                        <span>BLACKS (0)</span>
+                        <span>SHADOWS</span>
+                        <span>MIDTONES (128)</span>
+                        <span>HIGHLIGHTS</span>
+                        <span>WHITES (255)</span>
+                    </div>
+
+                    <!-- Histogram Distribution Telemetry -->
+                    <div class="mt-2.5 grid grid-cols-4 gap-1.5 text-center font-mono-tech">
+                        <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
+                            <div class="text-[9px] text-slate-400">SHADOW CLIP</div>
+                            <div id="hist-shadow-clip" class="text-[11px] font-bold text-sky-400">0.0%</div>
+                        </div>
+                        <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
+                            <div class="text-[9px] text-slate-400">HIGHLIGHT CLIP</div>
+                            <div id="hist-highlight-clip" class="text-[11px] font-bold text-rose-400">0.0%</div>
+                        </div>
+                        <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
+                            <div class="text-[9px] text-slate-400">MEAN LUMA</div>
+                            <div id="hist-mean-luma" class="text-[11px] font-bold text-slate-200">124 / 255</div>
+                        </div>
+                        <div class="bg-slate-900/75 rounded-lg py-1 px-1.5 border border-slate-800/70">
+                            <div class="text-[9px] text-slate-400">DR SPREAD</div>
+                            <div id="hist-dr-spread" class="text-[11px] font-bold text-emerald-400">78%</div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Signal Metrics Bar -->
                 <div class="mt-3.5 pt-3 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center font-mono-tech">
                     <div class="bg-slate-900/70 rounded-lg py-1.5 px-2">
@@ -512,12 +585,12 @@
                 shortName: '6. ADC & ISP',
                 stepBadge: 'LAYER 06 OF 06 • DIGITIZATION & DEMOSAIC',
                 title: 'Column ADC & Image Signal Processor (ISP)',
-                role: '14-Bit Analog-to-Digital Conversion & Demosaicing',
-                physics: 'High-speed column-parallel Analog-to-Digital Converters (ADCs) sample the amplified analog voltage and quantize it into discrete binary numbers (0 to 16,383 in 14-bit RAW). Next, the ISP executes Demosaicing—interpolating missing Red, Green, and Blue values for each pixel by analyzing neighboring pixels.',
-                impact: 'Higher bit depth (14-bit vs 10-bit) prevents color banding in smooth skies. Advanced ISP demosaicing algorithms reconstruct razor-sharp edges while suppressing chroma noise and false color moiré.',
+                role: '14-Bit Analog-to-Digital Conversion, Demosaicing & Histogram Metering',
+                physics: 'High-speed column-parallel Analog-to-Digital Converters (ADCs) sample the amplified analog voltage and quantize it into discrete binary numbers (0 to 16,383 ADUs in 14-bit RAW). Next, the ISP executes Demosaicing—interpolating missing Red, Green, and Blue values for each pixel—and tallies pixel counts per brightness bin to build the live exposure histogram.',
+                impact: 'Higher bit depth (14-bit vs 10-bit) prevents tonal banding in smooth skies. Watching the histogram lets photographers verify that data is neither crushed against the left wall (0 ADU shadow clipping) nor blown out against the right wall (16,383 ADU highlight saturation).',
                 getTelemetry: (state) => {
                     const dn = Math.min(16383, Math.round(state.finalSignal * 16383));
-                    return `14-Bit Quantization: Outputting ${dn.toLocaleString()} DN (Digital Number) to ISP Demosaic engine.`;
+                    return `14-Bit Quantization: Outputting ${dn.toLocaleString()} DN • Live Histogram tracking RGB & Luminance bins.`;
                 },
                 getMetricTag: (state) => `SNR: ${state.snrDb.toFixed(1)} dB`
             }
@@ -550,7 +623,23 @@
             electrons: [],
             dataPulses: [],
             layerHitboxes: [],
-            lastTimestamp: 0
+            lastTimestamp: 0,
+            // Histogram state & 64-bin distributions
+            histogramMode: 'RGB',      // 'RGB' | 'PARADE' | 'LUMA'
+            histogramSource: 'DEMOSAIC', // 'DEMOSAIC' | 'RAW'
+            histogramHoverBin: -1,
+            histogramData: {
+                binsR: new Float32Array(64),
+                binsG: new Float32Array(64),
+                binsB: new Float32Array(64),
+                binsY: new Float32Array(64),
+                maxCount: 1,
+                totalPixels: 576,
+                shadowClipPct: 0,
+                highlightClipPct: 0,
+                meanLuma: 128,
+                drSpreadPct: 75
+            }
         };
 
         // =========================================================================
@@ -558,6 +647,8 @@
         // =========================================================================
         const canvas = document.getElementById('sensorCanvas');
         const ctx = canvas.getContext('2d');
+        const histCanvas = document.getElementById('histogramCanvas');
+        const histCtx = histCanvas.getContext('2d');
 
         function initUI() {
             const pillsContainer = document.getElementById('layer-pills-container');
@@ -600,6 +691,7 @@
             }
 
             setupCanvasEvents();
+            setupHistogramEvents();
             updateControls();
             selectLayer(0);
         }
@@ -675,6 +767,33 @@
                 }
             });
             updateControls();
+        }
+
+        function setHistogramMode(mode) {
+            state.histogramMode = mode;
+            ['RGB', 'PARADE', 'LUMA'].forEach(m => {
+                const btn = document.getElementById(`btn-hist-${m.toLowerCase()}`);
+                if (m === mode) {
+                    btn.className = 'px-2 py-0.5 rounded font-semibold bg-sky-500 text-slate-950 transition';
+                } else {
+                    btn.className = 'px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition';
+                }
+            });
+            renderHistogramCanvas();
+        }
+
+        function setHistogramSource(source) {
+            state.histogramSource = source;
+            const btnRgb = document.getElementById('btn-hsrc-rgb');
+            const btnRaw = document.getElementById('btn-hsrc-raw');
+            if (source === 'DEMOSAIC') {
+                btnRgb.className = 'px-2 py-0.5 rounded font-semibold bg-slate-700 text-white transition';
+                btnRaw.className = 'px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition';
+            } else {
+                btnRaw.className = 'px-2 py-0.5 rounded font-semibold bg-amber-500 text-slate-950 transition';
+                btnRgb.className = 'px-2 py-0.5 rounded font-medium text-slate-400 hover:text-white transition';
+            }
+            updatePixelPreviewGrids();
         }
 
         function toggleStreamMode() {
@@ -859,6 +978,322 @@
                     }
                 }
             }
+
+            // Compute high-resolution 24x24 (576 pixels) sample distribution for smooth, accurate RGB & Luminance histogram
+            computeAndRenderHistogram(timePhase, noiseAmp, exposureGain);
+        }
+
+        // =========================================================================
+        // 5B. REAL-TIME RGB & LUMINANCE HISTOGRAM COMPUTATION & RENDERING
+        // =========================================================================
+        function computeAndRenderHistogram(timePhase = 0, noiseAmp = 0.02, exposureGain = 0.6) {
+            const BINS = 64;
+            const binsR = new Float32Array(BINS);
+            const binsG = new Float32Array(BINS);
+            const binsB = new Float32Array(BINS);
+            const binsY = new Float32Array(BINS);
+
+            const gridDim = 24; // 24x24 = 576 sampled pixels for rich tonal curves
+            const totalPixels = gridDim * gridDim;
+            let shadowClipCount = 0;
+            let highlightClipCount = 0;
+            let lumaSum = 0;
+            let minBinSeen = BINS - 1;
+            let maxBinSeen = 0;
+
+            for (let r = 0; r < gridDim; r++) {
+                for (let c = 0; c < gridDim; c++) {
+                    const idx = r * gridDim + c;
+                    const tY = r / (gridDim - 1);
+                    const tX = c / (gridDim - 1);
+
+                    // Simulated warm sunset sky + horizon + foreground shadow tonal distribution
+                    const horizonBand = Math.exp(-Math.pow((tY - 0.55) * 4.5, 2)) * 0.18;
+                    const shadowRegion = tY > 0.68 ? (tY - 0.68) * 1.15 : 0;
+
+                    const baseR = (0.94 - tY * 0.34 + tX * 0.11 + horizonBand - shadowRegion * 0.55) * exposureGain;
+                    const baseG = (0.58 - tY * 0.27 + (1 - tX) * 0.12 + horizonBand * 0.85 - shadowRegion * 0.45) * exposureGain;
+                    const baseB = (0.30 + tY * 0.38 - horizonBand * 0.35 - shadowRegion * 0.32) * exposureGain;
+
+                    // Deterministic fast pseudo-noise reflecting ISO amplification & read noise floor
+                    const nR = Math.sin(timePhase * 6 + idx * 1.73) * noiseAmp;
+                    const nG = Math.cos(timePhase * 5.3 + idx * 2.37) * noiseAmp * 0.85;
+                    const nB = Math.sin(timePhase * 6.8 + idx * 3.11) * noiseAmp * 1.15;
+
+                    let valR = Math.max(0, Math.min(255, Math.round((baseR + nR) * 255)));
+                    let valG = Math.max(0, Math.min(255, Math.round((baseG + nG) * 255)));
+                    let valB = Math.max(0, Math.min(255, Math.round((baseB + nB) * 255)));
+
+                    if (state.cfaMode === 'MONO') {
+                        const monoVal = Math.min(255, Math.round((valR * 0.299 + valG * 0.587 + valB * 0.114) * 1.25));
+                        valR = valG = valB = monoVal;
+                    }
+
+                    // Rec. 709 Luminance: Y = 0.2126 R + 0.7152 G + 0.0722 B
+                    const valY = Math.max(0, Math.min(255, Math.round(0.2126 * valR + 0.7152 * valG + 0.0722 * valB)));
+
+                    const binR = Math.min(BINS - 1, Math.floor((valR / 256) * BINS));
+                    const binG = Math.min(BINS - 1, Math.floor((valG / 256) * BINS));
+                    const binB = Math.min(BINS - 1, Math.floor((valB / 256) * BINS));
+                    const binY = Math.min(BINS - 1, Math.floor((valY / 256) * BINS));
+
+                    if (state.histogramSource === 'RAW' && state.cfaMode !== 'MONO') {
+                        // In RAW CFA mode, each photosite only records a single filtered color channel
+                        const cfa = getCfaColorAt(r, c);
+                        if (cfa === 'R') binsR[binR] += 2.2;
+                        else if (cfa === 'G') binsG[binG] += 1.2;
+                        else if (cfa === 'B') binsB[binB] += 2.2;
+                        binsY[binY] += 1;
+                    } else {
+                        binsR[binR] += 1;
+                        binsG[binG] += 1;
+                        binsB[binB] += 1;
+                        binsY[binY] += 1;
+                    }
+
+                    lumaSum += valY;
+                    if (valY <= 3) shadowClipCount++;
+                    if (valY >= 252) highlightClipCount++;
+                    if (binY < minBinSeen) minBinSeen = binY;
+                    if (binY > maxBinSeen) maxBinSeen = binY;
+                }
+            }
+
+            // Apply a light 3-tap binomial smoothing kernel so curves read cleanly
+            const smooth = (arr) => {
+                const out = new Float32Array(BINS);
+                for (let i = 0; i < BINS; i++) {
+                    const prev = arr[Math.max(0, i - 1)];
+                    const curr = arr[i];
+                    const next = arr[Math.min(BINS - 1, i + 1)];
+                    out[i] = prev * 0.25 + curr * 0.5 + next * 0.25;
+                }
+                return out;
+            };
+
+            const sR = smooth(binsR);
+            const sG = smooth(binsG);
+            const sB = smooth(binsB);
+            const sY = smooth(binsY);
+
+            let maxCount = 1;
+            for (let i = 0; i < BINS; i++) {
+                maxCount = Math.max(maxCount, sR[i], sG[i], sB[i], sY[i]);
+            }
+
+            const hd = state.histogramData;
+            hd.binsR = sR;
+            hd.binsG = sG;
+            hd.binsB = sB;
+            hd.binsY = sY;
+            hd.maxCount = maxCount;
+            hd.totalPixels = totalPixels;
+            hd.shadowClipPct = (shadowClipCount / totalPixels) * 100;
+            hd.highlightClipPct = (highlightClipCount / totalPixels) * 100;
+            hd.meanLuma = Math.round(lumaSum / totalPixels);
+            hd.drSpreadPct = Math.max(4, Math.min(100, Math.round(((maxBinSeen - minBinSeen + 1) / BINS) * 100)));
+
+            // Update Histogram Telemetry Badges
+            const shadowEl = document.getElementById('hist-shadow-clip');
+            const highEl = document.getElementById('hist-highlight-clip');
+            shadowEl.textContent = `${hd.shadowClipPct.toFixed(1)}%`;
+            shadowEl.className = hd.shadowClipPct > 5 ? 'text-[11px] font-bold text-amber-400' : 'text-[11px] font-bold text-sky-400';
+
+            highEl.textContent = `${hd.highlightClipPct.toFixed(1)}%`;
+            highEl.className = hd.highlightClipPct > 3 ? 'text-[11px] font-bold text-rose-400' : 'text-[11px] font-bold text-slate-300';
+
+            document.getElementById('hist-mean-luma').textContent = `${hd.meanLuma} / 255`;
+            document.getElementById('hist-dr-spread').textContent = `${hd.drSpreadPct}%`;
+
+            updateHistogramTooltip();
+            renderHistogramCanvas();
+        }
+
+        function resizeHistogramCanvas() {
+            const wrapper = document.getElementById('histogram-wrapper');
+            if (!wrapper) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            histCanvas.width = rect.width * dpr;
+            histCanvas.height = rect.height * dpr;
+            histCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setupHistogramEvents() {
+            resizeHistogramCanvas();
+
+            histCanvas.addEventListener('mousemove', (e) => {
+                const rect = histCanvas.getBoundingClientRect();
+                const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+                const bin = Math.min(63, Math.floor((x / rect.width) * 64));
+                state.histogramHoverBin = bin;
+                document.getElementById('histogram-tooltip').classList.remove('hidden');
+                updateHistogramTooltip();
+                renderHistogramCanvas();
+            });
+
+            histCanvas.addEventListener('mouseleave', () => {
+                state.histogramHoverBin = -1;
+                document.getElementById('histogram-tooltip').classList.add('hidden');
+                renderHistogramCanvas();
+            });
+
+            histCanvas.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    const rect = histCanvas.getBoundingClientRect();
+                    const x = Math.max(0, Math.min(rect.width, e.touches[0].clientX - rect.left));
+                    const bin = Math.min(63, Math.floor((x / rect.width) * 64));
+                    state.histogramHoverBin = bin;
+                    document.getElementById('histogram-tooltip').classList.remove('hidden');
+                    updateHistogramTooltip();
+                    renderHistogramCanvas();
+                }
+            }, { passive: true });
+        }
+
+        function updateHistogramTooltip() {
+            const bin = state.histogramHoverBin;
+            if (bin < 0 || bin >= 64) return;
+
+            const hd = state.histogramData;
+            const level8 = Math.round((bin / 63) * 255);
+            const level14 = Math.round((bin / 63) * 16383);
+
+            let zoneName = 'Midtones';
+            if (level8 < 26) zoneName = 'Blacks';
+            else if (level8 < 85) zoneName = 'Shadows';
+            else if (level8 < 170) zoneName = 'Midtones';
+            else if (level8 < 230) zoneName = 'Highlights';
+            else zoneName = 'Whites';
+
+            const pctR = ((hd.binsR[bin] / hd.totalPixels) * 100).toFixed(1);
+            const pctG = ((hd.binsG[bin] / hd.totalPixels) * 100).toFixed(1);
+            const pctB = ((hd.binsB[bin] / hd.totalPixels) * 100).toFixed(1);
+            const pctY = ((hd.binsY[bin] / hd.totalPixels) * 100).toFixed(1);
+
+            document.getElementById('hist-tip-level').textContent = `LVL ${level8} (${level14.toLocaleString()} ADU) • ${zoneName}`;
+            document.getElementById('hist-tip-r').textContent = `R:${pctR}%`;
+            document.getElementById('hist-tip-g').textContent = `G:${pctG}%`;
+            document.getElementById('hist-tip-b').textContent = `B:${pctB}%`;
+            document.getElementById('hist-tip-y').textContent = `Y:${pctY}%`;
+        }
+
+        function renderHistogramCanvas() {
+            const w = histCanvas.clientWidth;
+            const h = histCanvas.clientHeight;
+            if (!w || !h) return;
+
+            histCtx.clearRect(0, 0, w, h);
+
+            // Draw 5 tonal zone vertical guides (IRE 0, 20, 40, 60, 80, 100)
+            histCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            histCtx.lineWidth = 1;
+            for (let z = 1; z < 5; z++) {
+                const zx = (w / 5) * z;
+                histCtx.beginPath();
+                histCtx.moveTo(zx, 0);
+                histCtx.lineTo(zx, h);
+                histCtx.stroke();
+            }
+
+            // Horizontal percentage grid lines
+            for (let gy = 1; gy <= 3; gy++) {
+                const y = (h / 4) * gy;
+                histCtx.beginPath();
+                histCtx.moveTo(0, y);
+                histCtx.lineTo(w, y);
+                histCtx.stroke();
+            }
+
+            const hd = state.histogramData;
+            const BINS = 64;
+            const topPad = 24;
+            const bottomPad = 4;
+            const plotH = h - topPad - bottomPad;
+
+            const drawCurve = (bins, strokeColor, fillColor, yOffset, bandH, lineWidth = 1.6) => {
+                histCtx.save();
+                histCtx.beginPath();
+                histCtx.moveTo(0, yOffset + bandH);
+
+                for (let i = 0; i < BINS; i++) {
+                    const x = (i / (BINS - 1)) * w;
+                    const norm = Math.min(1, bins[i] / hd.maxCount);
+                    const y = yOffset + bandH - norm * bandH;
+                    if (i === 0) {
+                        histCtx.lineTo(x, y);
+                    } else {
+                        const prevX = ((i - 1) / (BINS - 1)) * w;
+                        const prevNorm = Math.min(1, bins[i - 1] / hd.maxCount);
+                        const prevY = yOffset + bandH - prevNorm * bandH;
+                        const midX = (prevX + x) * 0.5;
+                        histCtx.quadraticCurveTo(prevX, prevY, midX, (prevY + y) * 0.5);
+                    }
+                }
+
+                histCtx.lineTo(w, yOffset + bandH);
+                histCtx.closePath();
+
+                if (fillColor) {
+                    histCtx.fillStyle = fillColor;
+                    histCtx.fill();
+                }
+                if (strokeColor) {
+                    histCtx.strokeStyle = strokeColor;
+                    histCtx.lineWidth = lineWidth;
+                    histCtx.stroke();
+                }
+                histCtx.restore();
+            };
+
+            if (state.histogramMode === 'PARADE') {
+                // RGB Parade: 3 stacked horizontal sub-tracks (Red, Green, Blue)
+                const trackH = (h - 14) / 3;
+                drawCurve(hd.binsR, '#f87171', 'rgba(239, 68, 68, 0.32)', 4, trackH - 4, 1.4);
+                drawCurve(hd.binsG, '#4ade80', 'rgba(34, 197, 94, 0.32)', 4 + trackH, trackH - 4, 1.4);
+                drawCurve(hd.binsB, '#60a5fa', 'rgba(59, 130, 246, 0.35)', 4 + trackH * 2, trackH - 4, 1.4);
+            } else if (state.histogramMode === 'LUMA') {
+                // Luminance-only high-contrast curve
+                const lumaGrad = histCtx.createLinearGradient(0, topPad, 0, h);
+                lumaGrad.addColorStop(0, 'rgba(248, 250, 252, 0.42)');
+                lumaGrad.addColorStop(1, 'rgba(148, 163, 184, 0.06)');
+                drawCurve(hd.binsY, '#f8fafc', lumaGrad, topPad, plotH, 2.0);
+            } else {
+                // Standard RGB + Luminance Overlay with additive screen blending
+                histCtx.save();
+                histCtx.globalCompositeOperation = 'screen';
+                drawCurve(hd.binsR, 'rgba(248, 113, 113, 0.9)', 'rgba(239, 68, 68, 0.34)', topPad, plotH, 1.4);
+                drawCurve(hd.binsG, 'rgba(74, 222, 128, 0.9)', 'rgba(34, 197, 94, 0.34)', topPad, plotH, 1.4);
+                drawCurve(hd.binsB, 'rgba(96, 165, 250, 0.9)', 'rgba(59, 130, 246, 0.38)', topPad, plotH, 1.4);
+                histCtx.restore();
+
+                // Crisp Luminance reference outline on top
+                drawCurve(hd.binsY, 'rgba(253, 224, 71, 0.85)', null, topPad, plotH, 1.6);
+            }
+
+            // Clipping edge indicators on left (0 ADU) and right (16,383 ADU) walls
+            if (hd.shadowClipPct > 2.5) {
+                histCtx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+                histCtx.fillRect(0, 0, 3, h);
+            }
+            if (hd.highlightClipPct > 2.0) {
+                histCtx.fillStyle = 'rgba(244, 63, 94, 0.85)';
+                histCtx.fillRect(w - 3, 0, 3, h);
+            }
+
+            // Draw interactive hover scrubber line & bin markers
+            if (state.histogramHoverBin >= 0) {
+                const sx = (state.histogramHoverBin / (BINS - 1)) * w;
+                histCtx.save();
+                histCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                histCtx.setLineDash([3, 3]);
+                histCtx.lineWidth = 1.2;
+                histCtx.beginPath();
+                histCtx.moveTo(sx, 0);
+                histCtx.lineTo(sx, h);
+                histCtx.stroke();
+                histCtx.restore();
+            }
         }
 
         // =========================================================================
@@ -871,6 +1306,8 @@
             canvas.width = rect.width * dpr;
             canvas.height = rect.height * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            resizeHistogramCanvas();
+            renderHistogramCanvas();
         }
 
         window.addEventListener('resize', resizeCanvas);
