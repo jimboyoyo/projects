@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photons vs. Latent Space — Digital Photography vs. AI Imagery</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp UI & optical icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            darkroom: {
+              950: '#090b10',
+              900: '#0f131a',
+              800: '#161b26',
+              700: '#1f2636',
+              600: '#2d3748',
+            },
+            photon: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            latent: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            },
+            hybrid: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #090b10;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle grid background */
+    .bg-optical-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Custom range slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      border: 2px solid #0f131a;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      border-radius: 9999px;
+    }
+
+    /* Glass panel utility */
+    .glass-panel {
+      background: rgba(15, 19, 26, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glow accents */
+    .glow-photon {
+      box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.25);
+    }
+    .glow-latent {
+      box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.25);
+    }
+    .glow-hybrid {
+      box-shadow: 0 0 30px -5px rgba(139, 92, 246, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-optical-grid antialiased selection:bg-photon-500/30 selection:text-photon-400">
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-50 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-photon-500 via-hybrid-500 to-latent-500 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-aperture text-darkroom-950 text-lg"></i>
+          </div>
+          <div>
+            <span class="font-bold tracking-tight text-white text-base sm:text-lg">OPTICS<span class="text-slate-500 font-light mx-1">//</span>LATENT</span>
+            <span class="hidden md:inline-block ml-2 text-xs font-mono px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">Interactive Field Guide</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#pipelines" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">1. Pipelines</a>
+          <a href="#hybrid-lab" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">2. Hybrid Lab</a>
+          <a href="#forensics" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">3. Forensics</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative pt-14 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
+    <!-- Decorative ambient orbs -->
+    <div class="absolute top-10 left-1/4 w-96 h-96 bg-photon-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-latent-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-darkroom-800/90 border border-white/10 text-xs font-mono text-slate-300 mb-6 shadow-md">
+        <span class="w-2 h-2 rounded-full bg-photon-400 animate-pulse"></span>
+        <span>OBSERVATION (PHOTONS)</span>
+        <span class="text-slate-600">vs.</span>
+        <span class="w-2 h-2 rounded-full bg-latent-400 animate-pulse"></span>
+        <span>SYNTHESIS (LATENT NOISE)</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+        How Real Cameras Capture Light vs. How AI Dreams Pixels
+      </h1>
+
+      <p class="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        Every digital image sits on a spectrum between <span class="text-photon-400 font-medium">physical measurement</span> and <span class="text-latent-400 font-medium">statistical synthesis</span>. Explore the pipelines, test real AI photo-enhancement algorithms in our interactive lab, and learn to spot the forensic clues.
+      </p>
+
+      <!-- Visual Spectrum Bar -->
+      <div class="mt-10 max-w-3xl mx-auto glass-panel rounded-2xl p-5 sm:p-6 text-left">
+        <div class="flex justify-between text-xs font-mono uppercase tracking-wider mb-3">
+          <span class="text-photon-400 font-semibold"><i class="fa-solid fa-camera mr-1.5"></i>100% Optical Capture</span>
+          <span class="text-hybrid-400 font-semibold hidden sm:inline"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Computational Hybrid</span>
+          <span class="text-latent-400 font-semibold">100% Generative AI<i class="fa-solid fa-microchip ml-1.5"></i></span>
+        </div>
+        <div class="h-3 w-full rounded-full bg-gradient-to-r from-photon-500 via-hybrid-500 to-latent-500 relative shadow-inner">
+          <div class="absolute -top-1 left-[12%] w-5 h-5 rounded-full bg-darkroom-950 border-2 border-photon-400 shadow" title="RAW Sensor Capture"></div>
+          <div class="absolute -top-1 left-[50%] -translate-x-1/2 w-5 h-5 rounded-full bg-darkroom-950 border-2 border-hybrid-400 shadow" title="AI Denoise / Upscale / Inpaint"></div>
+          <div class="absolute -top-1 right-[12%] w-5 h-5 rounded-full bg-darkroom-950 border-2 border-latent-400 shadow" title="Latent Diffusion"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-xs text-slate-400">
+          <div>
+            <strong class="text-slate-200 block">Camera RAW / JPEG</strong>
+            Photons strike silicon photosites; physics dictates shadow & focus.
+          </div>
+          <div class="text-center">
+            <strong class="text-slate-200 block">AI-Assisted Photo</strong>
+            Real optical base refined by neural denoising, super-resolution, or inpainting.
+          </div>
+          <div class="text-right">
+            <strong class="text-slate-200 block">Text-to-Image</strong>
+            Starts from pure Gaussian static; neural weights sculpt plausible shapes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: PIPELINE COMPARISON -->
+  <section id="pipelines" class="py-16 sm:py-24 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-photon-400">01 // Creation Architecture</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">Observation vs. Synthesis Pipeline</h2>
+          <p class="text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
+            Step through the 4 stages of image formation. Notice how a camera <em>reduces continuous reality</em> into discrete pixels, whereas a diffusion model <em>builds structured pixels</em> out of pure mathematical randomness.
+          </p>
+        </div>
+
+        <!-- Step Scrubber Controls -->
+        <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <span class="text-xs font-mono text-slate-400 px-2">STAGE:</span>
+          <button onclick="setPipelineStep(0)" id="step-btn-0" class="pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-darkroom-950">1. Origin</button>
+          <button onclick="setPipelineStep(1)" id="step-btn-1" class="pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-white/10">2. Capture / Latent</button>
+          <button onclick="setPipelineStep(2)" id="step-btn-2" class="pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-white/10">3. Processing</button>
+          <button onclick="setPipelineStep(3)" id="step-btn-3" class="pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-white/10">4. Final Output</button>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Interactive Canvases -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        
+        <!-- LEFT CARD: Digital Photography -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-photon-500/30 glow-photon flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-photon-500/20 text-photon-400 flex items-center justify-center">
+                  <i class="fa-solid fa-sun"></i>
+                </span>
+                <div>
+                  <h3 class="font-bold text-white text-lg">Digital Photography</h3>
+                  <p class="text-xs font-mono text-photon-400">Optical &rarr; Electrical &rarr; Digital</p>
+                </div>
+              </div>
+              <span id="photo-stage-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-photon-500/10 text-photon-400 border border-photon-500/30">Stage 1/4</span>
+            </div>
+
+            <!-- Procedural Canvas Visualizer -->
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-darkroom-950 border border-white/10 mb-5">
+              <canvas id="photoPipelineCanvas" class="w-full h-full block"></canvas>
+              <div id="photo-canvas-overlay" class="absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl bg-darkroom-950/85 backdrop-blur-md border border-white/10 text-xs font-mono text-photon-400 flex justify-between items-center">
+                <span id="photo-overlay-label">Incoming Photons (380nm–700nm)</span>
+                <span id="photo-overlay-metric">f/2.8 • 1/250s</span>
+              </div>
+            </div>
+
+            <h4 id="photo-step-title" class="text-lg font-bold text-white mb-2">1. Physical Light & Lens Refraction</h4>
+            <p id="photo-step-desc" class="text-sm text-slate-300 leading-relaxed">
+              Real photons bounce off physical surfaces in 3D space. Glass lens elements bend and focus these light rays onto a focal plane. Every shadow, reflection, and lens flare obeys the laws of thermodynamics and optics.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
+            <span><i class="fa-solid fa-check text-photon-400 mr-1.5"></i>Causal link to real scene</span>
+            <span id="photo-tech-tag">Bayer CFA / ADC</span>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD: AI Image Generation -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-latent-500/30 glow-latent flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-latent-500/20 text-latent-400 flex items-center justify-center">
+                  <i class="fa-solid fa-brain"></i>
+                </span>
+                <div>
+                  <h3 class="font-bold text-white text-lg">AI Image Synthesis</h3>
+                  <p class="text-xs font-mono text-latent-400">Prompt &rarr; Latent Noise &rarr; Decoded Pixels</p>
+                </div>
+              </div>
+              <span id="ai-stage-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-latent-500/10 text-latent-400 border border-latent-500/30">Stage 1/4</span>
+            </div>
+
+            <!-- Procedural Canvas Visualizer -->
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-darkroom-950 border border-white/10 mb-5">
+              <canvas id="aiPipelineCanvas" class="w-full h-full block"></canvas>
+              <div id="ai-canvas-overlay" class="absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl bg-darkroom-950/85 backdrop-blur-md border border-white/10 text-xs font-mono text-latent-400 flex justify-between items-center">
+                <span id="ai-overlay-label">CLIP Text Embeddings + Gaussian Seed</span>
+                <span id="ai-overlay-metric">Seed: 849201 • CFG 7.5</span>
+              </div>
+            </div>
+
+            <h4 id="ai-step-title" class="text-lg font-bold text-white mb-2">1. Text Tokenization & Random Gaussian Seed</h4>
+            <p id="ai-step-desc" class="text-sm text-slate-300 leading-relaxed">
+              No camera or light exists. A text encoder (like CLIP or T5) translates your prompt into high-dimensional semantic vectors, while a random number generator creates a canvas of pure TV-static Gaussian noise.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
+            <span><i class="fa-solid fa-wand-sparkles text-latent-400 mr-1.5"></i>Statistical probability</span>
+            <span id="ai-tech-tag">U-Net / DiT / VAE</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE HYBRID LAB (AI USED ON REAL PHOTOGRAPHS) -->
+  <section id="hybrid-lab" class="py-16 sm:py-24 border-t border-white/10 bg-darkroom-900/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs font-mono uppercase tracking-widest text-hybrid-400">02 // The Computational Middle Ground</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">Interactive Hybrid Lab: AI on Real Photos</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base leading-relaxed">
+          Modern cameras and editors (Lightroom, Topaz, Pixel/iPhone computational pipelines) use specialized neural networks on <strong class="text-white">real sensor data</strong>. Unlike pure AI generation, these tools preserve the underlying photograph while solving optical limitations. Test all three core techniques below.
+        </p>
+      </div>
+
+      <!-- Lab Tabs -->
+      <div class="flex flex-wrap gap-2 sm:gap-3 mb-8">
+        <button onclick="switchLabTab('upscale')" id="lab-tab-upscale" class="lab-tab px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2.5 bg-hybrid-500 text-white shadow-lg shadow-hybrid-500/20 transition">
+          <i class="fa-solid fa-expand"></i>
+          <span>1. AI Upscaling (Super-Resolution)</span>
+        </button>
+        <button onclick="switchLabTab('denoise')" id="lab-tab-denoise" class="lab-tab px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2.5 glass-panel text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-wave-square"></i>
+          <span>2. AI Noise Reduction</span>
+        </button>
+        <button onclick="switchLabTab('inpaint')" id="lab-tab-inpaint" class="lab-tab px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2.5 glass-panel text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-eraser"></i>
+          <span>3. AI Inpainting (Context Fill)</span>
+        </button>
+      </div>
+
+      <!-- LAB PANEL 1: AI UPSCALING -->
+      <div id="lab-panel-upscale" class="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 select-none bg-darkroom-950" id="upscale-container">
+              <canvas id="upscaleCanvas" class="w-full h-full block cursor-ew-resize"></canvas>
+              
+              <!-- Labels inside canvas -->
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-darkroom-950/80 backdrop-blur text-xs font-mono text-amber-400 border border-amber-400/30 pointer-events-none">
+                4x Crop (Bicubic Pixelation)
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-darkroom-950/80 backdrop-blur text-xs font-mono text-cyan-400 border border-cyan-400/30 pointer-events-none">
+                AI Super-Resolution
+              </div>
+            </div>
+
+            <!-- Interactive Slider Control -->
+            <div class="mt-4 flex items-center gap-4 bg-darkroom-950/70 p-3.5 rounded-2xl border border-white/10">
+              <span class="text-xs font-mono text-slate-400 whitespace-nowrap">SPLIT COMPARISON:</span>
+              <input type="range" id="upscaleSlider" min="5" max="95" value="50" class="w-full accent-hybrid-500 bg-darkroom-700 rounded-lg">
+              <span id="upscalePercent" class="text-xs font-mono text-white w-10 text-right">50%</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hybrid-500/15 text-hybrid-400 text-xs font-mono">
+              <i class="fa-solid fa-magnifying-glass-plus"></i> Sub-Pixel Reconstruction
+            </div>
+            <h3 class="text-2xl font-bold text-white">How AI Upscaling Differs from "Zooming In"</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Traditional upscaling (Bicubic or Lanczos) simply averages neighboring pixel colors, resulting in blurry edges and blocky artifacts when cropped heavily.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong class="text-white">AI Super-Resolution</strong> analyzes low-res shapes, recognizes semantic structures (like feathers, foliage, or architectural brick), and <span class="text-cyan-400 font-medium">synthesizes plausible high-frequency micro-textures</span> that were never captured by the sensor.
+            </p>
+
+            <div class="p-4 rounded-2xl bg-darkroom-950/80 border border-white/10 space-y-2 text-xs">
+              <div class="font-mono text-amber-400 uppercase"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Forensic Trade-off</div>
+              <p class="text-slate-400 leading-relaxed">
+                Because AI infers missing details from training priors, tiny background text, distant faces, or intricate fabric weaves may look razor-sharp yet contain subtle fabricated patterns.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB PANEL 2: AI NOISE REDUCTION -->
+      <div id="lab-panel-denoise" class="hidden glass-panel rounded-3xl p-6 sm:p-8 border border-white/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-darkroom-950">
+              <canvas id="denoiseCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-darkroom-950/85 backdrop-blur text-xs font-mono text-white border border-white/10 flex items-center gap-2">
+                <span id="denoise-mode-badge" class="w-2 h-2 rounded-full bg-red-400"></span>
+                <span id="denoise-mode-label">Mode: Unprocessed RAW Sensor Noise</span>
+              </div>
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-darkroom-950/85 backdrop-blur text-xs font-mono text-photon-400 border border-photon-400/30">
+                ISO <span id="iso-readout">12,800</span>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="mt-4 space-y-3 bg-darkroom-950/70 p-4 rounded-2xl border border-white/10">
+              <div class="flex items-center gap-4">
+                <span class="text-xs font-mono text-slate-400 whitespace-nowrap">SENSOR GAIN (ISO):</span>
+                <input type="range" id="isoSlider" min="1" max="5" step="1" value="4" class="w-full bg-darkroom-700 rounded-lg">
+                <span id="isoLabel" class="text-xs font-mono text-photon-400 w-20 text-right">ISO 12,800</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <button onclick="setDenoiseMode('raw')" id="dn-btn-raw" class="dn-btn py-2 px-3 rounded-xl text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/40 transition">
+                  1. Raw Sensor Noise
+                </button>
+                <button onclick="setDenoiseMode('traditional')" id="dn-btn-traditional" class="dn-btn py-2 px-3 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition">
+                  2. Traditional Blur
+                </button>
+                <button onclick="setDenoiseMode('ai')" id="dn-btn-ai" class="dn-btn py-2 px-3 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition">
+                  3. AI Denoise (RAW)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hybrid-500/15 text-hybrid-400 text-xs font-mono">
+              <i class="fa-solid fa-signal"></i> Signal-to-Noise Separation
+            </div>
+            <h3 class="text-2xl font-bold text-white">Separating Shot Noise from Real Edges</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              In low light, camera sensors amplify weak photon signals, creating random <strong class="text-white">luminance grain</strong> and <strong class="text-white">color blotches (chroma noise)</strong>.
+            </p>
+            <ul class="space-y-2.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold mt-0.5">&bull;</span>
+                <span><strong class="text-white">Traditional Denoising:</strong> Applies spatial smoothing filters that smear color blotches—accidentally erasing fine textures like starlight, eyelashes, and stone grain.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-cyan-400 font-bold mt-0.5">&bull;</span>
+                <span><strong class="text-white">AI Denoising:</strong> Trained on millions of noisy/clean RAW pairs, the neural network distinguishes random sensor variance from true structural edges.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB PANEL 3: AI INPAINTING -->
+      <div id="lab-panel-inpaint" class="hidden glass-panel rounded-3xl p-6 sm:p-8 border border-white/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-darkroom-950">
+              <canvas id="inpaintCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-darkroom-950/85 backdrop-blur text-xs font-mono text-white border border-white/10">
+                <i class="fa-solid fa-paintbrush text-hybrid-400 mr-1.5"></i>
+                <span id="inpaint-instruction">Brush over the red drone & powerline to mask them</span>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-darkroom-950/70 p-3.5 rounded-2xl border border-white/10">
+              <div class="flex items-center gap-2">
+                <button onclick="runInpainting()" id="btn-run-inpaint" class="px-4 py-2 rounded-xl bg-gradient-to-r from-hybrid-500 to-latent-500 text-white text-xs font-bold shadow-lg hover:opacity-95 transition flex items-center gap-2">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Generate Context Fill</span>
+                </button>
+                <button onclick="autoMaskObjects()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">
+                  Auto-Select Distractions
+                </button>
+              </div>
+              <button onclick="resetInpaint()" class="px-3.5 py-2 rounded-xl bg-darkroom-800 hover:bg-darkroom-700 text-slate-400 hover:text-white text-xs font-mono transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i>Reset Photo
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hybrid-500/15 text-hybrid-400 text-xs font-mono">
+              <i class="fa-solid fa-fill-drip"></i> Context-Aware Diffusion Fill
+            </div>
+            <h3 class="text-2xl font-bold text-white">Where Editing Crosses Into Synthesis</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Modern "Magic Eraser" or "Generative Fill" tools mask out unwanted pixels and run a localized diffusion model conditioned on the surrounding unmasked photograph.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              While 90% of the image remains an authentic optical photograph, <strong class="text-white">100% of the pixels inside your brush mask are purely AI-generated</strong> to match the horizon, lighting angle, and grain of the host photo.
+            </p>
+            <div class="p-4 rounded-2xl bg-darkroom-950/80 border border-white/10 text-xs text-slate-400">
+              <strong class="text-slate-200 block mb-1">Journalism & Authenticity Standard:</strong>
+              Under C2PA Content Credentials, removing a sensor dust spot is considered standard retouching, whereas AI-inpainting an object out of a news photo violates photojournalistic integrity.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3: FORENSIC MATRIX & INTERACTIVE DETECTIVE QUIZ -->
+  <section id="forensics" class="py-16 sm:py-24 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Comparison Matrix -->
+      <div class="mb-20">
+        <span class="text-xs font-mono uppercase tracking-widest text-latent-400">03 // Forensic Anatomy</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">5 Key Differences: Camera vs. AI</h2>
+        <p class="text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
+          Even when an AI image looks photorealistic at first glance, its underlying physical, structural, and cryptographic signatures differ fundamentally from a camera file.
+        </p>
+
+        <div class="mt-8 overflow-x-auto glass-panel rounded-3xl border border-white/10">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.02] text-xs font-mono uppercase tracking-wider">
+                <th class="p-5 text-slate-400 w-1/5">Dimension</th>
+                <th class="p-5 text-photon-400 w-2/5"><i class="fa-solid fa-camera mr-2"></i>Digital Photograph</th>
+                <th class="p-5 text-latent-400 w-2/5"><i class="fa-solid fa-microchip mr-2"></i>AI-Generated Image</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-sm">
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-5 font-semibold text-white">Origin of Data</td>
+                <td class="p-5 text-slate-300">Photons emitted or reflected by physical matter hitting a silicon sensor at a specific place and timestamp.</td>
+                <td class="p-5 text-slate-300">Weights learned from billions of image-text pairs during training, sampled from random Gaussian noise.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-5 font-semibold text-white">Physics & Optics</td>
+                <td class="p-5 text-slate-300">Global consistency: reflections in mirrors, shadow angles, perspective vanishing points, and depth-of-field follow strict geometry.</td>
+                <td class="p-5 text-slate-300">Local plausibility: lighting can come from conflicting directions; reflections and complex mechanical linkages often drift.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-5 font-semibold text-white">Micro-Textures & Noise</td>
+                <td class="p-5 text-slate-300">Poisson photon shot noise, chromatic aberration on high-contrast edges, and natural sensor grain across shadow gradients.</td>
+                <td class="p-5 text-slate-300">Overly smooth "airbrushed" midtones, painterly high-frequency artifacts, or repeating checkerboard patterns in the FFT spectrum.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-5 font-semibold text-white">Metadata & Provenance</td>
+                <td class="p-5 text-slate-300">Rich EXIF hardware telemetry (Camera body, Lens focal length, Aperture, ISO, Shutter speed) + optional hardware C2PA signing.</td>
+                <td class="p-5 text-slate-300">No camera EXIF; instead contains generation parameters (Prompt, Seed, Sampler, Model hash) or C2PA "Trained Algorithmic Media" tags.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-5 font-semibold text-white">Legal & Copyright Status</td>
+                <td class="p-5 text-slate-300">Protected by copyright upon capture; human creative choices (framing, exposure, timing) establish authorship.</td>
+                <td class="p-5 text-slate-300">Pure prompt-generated outputs generally lack human authorship copyright in jurisdictions like the US Copyright Office.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE FORENSIC INSPECTOR CHALLENGE -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-white/15 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-latent-500/15 text-latent-400 text-xs font-mono mb-2">
+              <i class="fa-solid fa-microscope"></i> Interactive Forensic Challenge
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white">Classify the Image Specimen</h3>
+            <p class="text-sm text-slate-400 mt-1">Inspect the visual sample, 400% pixel zoom, frequency spectrum, and EXIF metadata to determine where it sits on the spectrum.</p>
+          </div>
+
+          <div class="flex items-center gap-3 self-start md:self-auto">
+            <div class="px-4 py-2 rounded-2xl bg-darkroom-950 border border-white/10 text-xs font-mono">
+              SPECIMEN: <span id="quiz-progress" class="text-white font-bold">1 / 4</span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-darkroom-950 border border-white/10 text-xs font-mono">
+              SCORE: <span id="quiz-score" class="text-photon-400 font-bold">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-start">
+          
+          <!-- Left: Forensic Viewport -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="relative w-full aspect-[16/11] rounded-2xl overflow-hidden border border-white/15 bg-darkroom-950">
+              <canvas id="forensicCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-3 left-3 flex gap-2">
+                <button onclick="setForensicView('visual')" id="fview-visual" class="fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white text-darkroom-950 font-bold shadow">Visual Loupe</button>
+                <button onclick="setForensicView('fft')" id="fview-fft" class="fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-darkroom-950/85 text-slate-300 border border-white/15 hover:text-white">Frequency / Noise Map</button>
+              </div>
+            </div>
+
+            <!-- Simulated EXIF & C2PA Readout -->
+            <div class="p-4 rounded-2xl bg-darkroom-950/90 border border-white/10 font-mono text-xs space-y-2">
+              <div class="text-slate-400 uppercase tracking-wider flex justify-between">
+                <span><i class="fa-solid fa-file-code mr-1.5 text-latent-400"></i>Extracted File Headers</span>
+                <span id="exif-file-size" class="text-slate-500">42.8 MB • DNG</span>
+              </div>
+              <div id="exif-readout" class="grid grid-cols-2 gap-2 pt-1 text-slate-300">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Clues & Classification Buttons -->
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <h4 id="specimen-title" class="text-xl font-bold text-white">Specimen #01: Alpine Twilight Ridge</h4>
+              <p id="specimen-notes" class="text-sm text-slate-300 mt-2 leading-relaxed">
+                Captured 25 minutes after sunset. Notice the subtle luminance grain across the dark sky gradient and natural chromatic fringing along the high-contrast mountain ridge.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Select Classification:</div>
+              
+              <button onclick="submitForensicGuess(0)" class="quiz-choice w-full text-left p-4 rounded-2xl bg-darkroom-950/70 hover:bg-darkroom-800 border border-white/10 transition flex items-center justify-between group">
+                <div>
+                  <span class="font-bold text-photon-400 block text-sm">A. Pure Optical Camera Photograph</span>
+                  <span class="text-xs text-slate-400">Unaltered sensor capture with natural shot noise & optical physics.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-white transition"></i>
+              </button>
+
+              <button onclick="submitForensicGuess(1)" class="quiz-choice w-full text-left p-4 rounded-2xl bg-darkroom-950/70 hover:bg-darkroom-800 border border-white/10 transition flex items-center justify-between group">
+                <div>
+                  <span class="font-bold text-hybrid-400 block text-sm">B. AI-Denoised / AI-Upscaled Photograph</span>
+                  <span class="text-xs text-slate-400">Real camera base, but neural networks scrubbed sensor noise & sharpened edges.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-white transition"></i>
+              </button>
+
+              <button onclick="submitForensicGuess(2)" class="quiz-choice w-full text-left p-4 rounded-2xl bg-darkroom-950/70 hover:bg-darkroom-800 border border-white/10 transition flex items-center justify-between group">
+                <div>
+                  <span class="font-bold text-purple-400 block text-sm">C. AI-Inpainted Hybrid Photograph</span>
+                  <span class="text-xs text-slate-400">Authentic photograph where a masked region was replaced via context-aware synthesis.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-white transition"></i>
+              </button>
+
+              <button onclick="submitForensicGuess(3)" class="quiz-choice w-full text-left p-4 rounded-2xl bg-darkroom-950/70 hover:bg-darkroom-800 border border-white/10 transition flex items-center justify-between group">
+                <div>
+                  <span class="font-bold text-latent-400 block text-sm">D. 100% AI-Generated (Latent Diffusion)</span>
+                  <span class="text-xs text-slate-400">Synthesized entirely from noise; contains impossible reflections & periodic FFT grid artifacts.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-white transition"></i>
+              </button>
+            </div>
+
+            <!-- Feedback Banner (Hidden until guessed) -->
+            <div id="quiz-feedback" class="hidden p-4 rounded-2xl border text-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="feedback-status" class="font-bold text-base"></span>
+                <button onclick="nextSpecimen()" id="btn-next-specimen" class="px-4 py-1.5 rounded-xl bg-white text-darkroom-950 text-xs font-bold hover:bg-slate-200 transition">
+                  Next Specimen <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+              <p id="feedback-explanation" class="text-slate-300 text-xs leading-relaxed"></p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-10 text-center text-xs text-slate-500 font-mono">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>OPTICS // LATENT — Interactive Visual Literacy Guide to Digital Photography & Generative AI</p>
+      <p class="mt-1 text-slate-600">All optical simulations, sensor noise models, and frequency spectra are procedurally rendered in real time via HTML5 Canvas.</p>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. PIPELINE VISUALIZER (SECTION 1)
+    // =========================================================================
+    let currentPipelineStep = 0;
+
+    const pipelineData = [
+      {
+        photoTitle: "1. Physical Light & Lens Refraction",
+        photoDesc: "Real photons bounce off physical surfaces in 3D space. Glass lens elements bend and focus these light rays onto a focal plane. Every shadow, reflection, and lens flare obeys the laws of optics.",
+        photoOverlay: "Incoming Photons (380nm–700nm)",
+        photoMetric: "f/2.8 • 1/250s • 50mm",
+        photoTag: "Optical Refraction",
+        aiTitle: "1. Text Tokenization & Gaussian Noise Seed",
+        aiDesc: "No camera or light exists. A text encoder translates your prompt into semantic vectors, while a random number generator initializes a tensor of pure Gaussian static.",
+        aiOverlay: "Prompt Embeddings + Random Noise",
+        aiMetric: "Seed: 849201 • Latent 64×64",
+        aiTag: "CLIP / T5 Embeddings"
+      },
+      {
+        photoTitle: "2. Silicon Sensor & Bayer Color Filter Array",
+        photoDesc: "Photons strike millions of microscopic silicon photosites. Because sensors only count brightness, a Red-Green-Blue Bayer mosaic filter sits above the pixels to measure color wavelengths.",
+        photoOverlay: "RGGB Bayer Mosaic Photosite Grid",
+        photoMetric: "14-Bit Linear RAW • ISO 400",
+        photoTag: "CMOS / Bayer CFA",
+        aiTitle: "2. Cross-Attention Conditioning in Latent Space",
+        aiDesc: "Inside a compressed 'latent space', a U-Net or Diffusion Transformer (DiT) compares the random noise against your text prompt vectors, predicting which noise patterns resemble mountains or light.",
+        aiOverlay: "Cross-Attention Feature Maps",
+        aiMetric: "Step 12/30 • CFG Scale 7.5",
+        aiTag: "U-Net / DiT Denoiser"
+      },
+      {
+        photoTitle: "3. Demosaicing & Image Signal Processor (ISP)",
+        photoDesc: "The camera's ISP interpolates full RGB values for every pixel, applies white balance, maps linear sensor data onto a gamma curve, and corrects lens distortion.",
+        photoOverlay: "RGB Interpolation & Tone Curve",
+        photoMetric: "sRGB / Display P3 • 16-bit",
+        photoTag: "Demosaic + Gamma LUT",
+        aiTitle: "3. Iterative Reverse-Diffusion Sculpting",
+        aiDesc: "Over 20–50 iterative steps, the neural network subtracts predicted noise, gradually crystallizing global composition first and fine surface textures last.",
+        aiOverlay: "Iterative Noise Subtraction",
+        aiMetric: "Step 28/30 • Euler Ancestral",
+        aiTag: "Latent Trajectory"
+      },
+      {
+        photoTitle: "4. Finished Photograph with Authentic Micro-Grain",
+        photoDesc: "The exported image retains physical imperfections: natural photon shot noise in deep shadows, authentic depth-of-field blur, and embedded hardware EXIF telemetry.",
+        photoOverlay: "Final Optical Capture (Authentic)",
+        photoMetric: "EXIF: Sony A7R V • 24mm",
+        photoTag: "Hardware Provenance",
+        aiTitle: "4. VAE Decoding to Pixel Space",
+        aiDesc: "A Variational Autoencoder (VAE) upsamples the compressed latent tensor into a standard RGB bitmap. Edges look crisp, though subtle mathematical symmetries or impossible reflections may remain.",
+        aiOverlay: "VAE Upsampled RGB Output",
+        aiMetric: "C2PA: Algorithmic Media",
+        aiTag: "VAE Decoder"
+      }
+    ];
+
+    function setPipelineStep(step) {
+      currentPipelineStep = step;
+      const data = pipelineData[step];
+
+      // Update buttons
+      document.querySelectorAll('.pipeline-btn').forEach((btn, idx) => {
+        if (idx === step) {
+          btn.className = "pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-darkroom-950 shadow";
+        } else {
+          btn.className = "pipeline-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-white/10";
+        }
+      });
+
+      // Update Photo text
+      document.getElementById('photo-stage-badge').textContent = `Stage ${step + 1}/4`;
+      document.getElementById('photo-step-title').textContent = data.photoTitle;
+      document.getElementById('photo-step-desc').textContent = data.photoDesc;
+      document.getElementById('photo-overlay-label').textContent = data.photoOverlay;
+      document.getElementById('photo-overlay-metric').textContent = data.photoMetric;
+      document.getElementById('photo-tech-tag').textContent = data.photoTag;
+
+      // Update AI text
+      document.getElementById('ai-stage-badge').textContent = `Stage ${step + 1}/4`;
+      document.getElementById('ai-step-title').textContent = data.aiTitle;
+      document.getElementById('ai-step-desc').textContent = data.aiDesc;
+      document.getElementById('ai-overlay-label').textContent = data.aiOverlay;
+      document.getElementById('ai-overlay-metric').textContent = data.aiMetric;
+      document.getElementById('ai-tech-tag').textContent = data.aiTag;
+
+      renderPipelineCanvases();
+    }
+
+    function drawLandscapeBase(ctx, w, h, options = {}) {
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+      skyGrad.addColorStop(0, options.topSky || '#0f172a');
+      skyGrad.addColorStop(0.55, options.midSky || '#1e3a5f');
+      skyGrad.addColorStop(1, options.horizon || '#f59e0b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun / Moon orb
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(w * 0.68, h * 0.56, w * 0.06, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 25;
+      ctx.fill();
+      ctx.restore();
+
+      // Far mountain range
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.72);
+      ctx.lineTo(w * 0.18, h * 0.45);
+      ctx.lineTo(w * 0.36, h * 0.62);
+      ctx.lineTo(w * 0.55, h * 0.38);
+      ctx.lineTo(w * 0.78, h * 0.64);
+      ctx.lineTo(w, h * 0.48);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      // Sunlit ridge highlight
+      ctx.beginPath();
+      ctx.moveTo(w * 0.55, h * 0.38);
+      ctx.lineTo(w * 0.63, h * 0.52);
+      ctx.lineTo(w * 0.52, h * 0.56);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.fill();
+
+      // Foreground lake reflection
+      const lakeGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+      lakeGrad.addColorStop(0, '#0f172a');
+      lakeGrad.addColorStop(1, '#060911');
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+      // Sun reflection shimmer on water
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+      for (let i = 0; i < 9; i++) {
+        const rw = (w * 0.08) - i * 3;
+        ctx.fillRect(w * 0.68 - rw / 2, h * 0.74 + i * 7, rw, 2.5);
+      }
+    }
+
+    function renderPipelineCanvases() {
+      const pCanvas = document.getElementById('photoPipelineCanvas');
+      const aCanvas = document.getElementById('aiPipelineCanvas');
+      if (!pCanvas || !aCanvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      [pCanvas, aCanvas].forEach(c => {
+        const rect = c.getBoundingClientRect();
+        c.width = rect.width * dpr;
+        c.height = rect.height * dpr;
+      });
+
+      const pCtx = pCanvas.getContext('2d');
+      const aCtx = aCanvas.getContext('2d');
+      pCtx.scale(dpr, dpr);
+      aCtx.scale(dpr, dpr);
+
+      const w = pCanvas.getBoundingClientRect().width;
+      const h = pCanvas.getBoundingClientRect().height;
+
+      // --- RENDER PHOTO PIPELINE ---
+      pCtx.clearRect(0, 0, w, h);
+      if (currentPipelineStep === 0) {
+        // Stage 1: Real scene + optical lens cone & photon rays
+        drawLandscapeBase(pCtx, w, h);
+        pCtx.fillStyle = 'rgba(9, 11, 16, 0.55)';
+        pCtx.fillRect(0, 0, w, h);
+
+        // Draw optical lens cross-section on right
+        const lensX = w * 0.76;
+        pCtx.strokeStyle = '#fbbf24';
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.ellipse(lensX, h * 0.46, 14, h * 0.28, 0, 0, Math.PI * 2);
+        pCtx.stroke();
+        pCtx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+        pCtx.fill();
+
+        // Photon ray bundles converging
+        const rays = [0.22, 0.38, 0.54, 0.68];
+        rays.forEach((ry, idx) => {
+          pCtx.beginPath();
+          pCtx.moveTo(w * 0.12, h * ry);
+          pCtx.lineTo(lensX, h * (0.28 + idx * 0.12));
+          pCtx.lineTo(w * 0.92, h * 0.46);
+          pCtx.strokeStyle = idx % 2 === 0 ? 'rgba(251, 191, 36, 0.85)' : 'rgba(56, 189, 248, 0.75)';
+          pCtx.lineWidth = 1.8;
+          pCtx.stroke();
+        });
+
+        // Sensor plane bar
+        pCtx.fillStyle = '#f59e0b';
+        pCtx.fillRect(w * 0.92, h * 0.26, 6, h * 0.4);
+      } else if (currentPipelineStep === 1) {
+        // Stage 2: Bayer CFA Mosaic
+        drawLandscapeBase(pCtx, w, h);
+        const cellSize = 10;
+        for (let y = 0; y < h; y += cellSize) {
+          for (let x = 0; x < w; x += cellSize) {
+            const row = Math.floor(y / cellSize) % 2;
+            const col = Math.floor(x / cellSize) % 2;
+            let color = 'rgba(34, 197, 94, 0.48)'; // Green
+            if (row === 0 && col === 0) color = 'rgba(239, 68, 68, 0.52)'; // Red
+            if (row === 1 && col === 1) color = 'rgba(59, 130, 246, 0.52)'; // Blue
+            pCtx.fillStyle = color;
+            pCtx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+          }
+        }
+      } else if (currentPipelineStep === 2) {
+        // Stage 3: Split Linear RAW vs Demosaiced ISP Tone Curve
+        drawLandscapeBase(pCtx, w, h);
+        // Left side desaturated flat log RAW
+        pCtx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+        pCtx.fillRect(0, 0, w * 0.5, h);
+        pCtx.strokeStyle = '#fbbf24';
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.moveTo(w * 0.5, 0);
+        pCtx.lineTo(w * 0.5, h);
+        pCtx.stroke();
+      } else {
+        // Stage 4: Final Photograph with subtle organic grain
+        drawLandscapeBase(pCtx, w, h);
+        // Add subtle organic photon noise
+        for (let i = 0; i < 900; i++) {
+          const nx = Math.random() * w;
+          const ny = Math.random() * h;
+          pCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+          pCtx.fillRect(nx, ny, 1.5, 1.5);
+        }
+      }
+
+      // --- RENDER AI PIPELINE ---
+      aCtx.clearRect(0, 0, w, h);
+      if (currentPipelineStep === 0) {
+        // Stage 1: Pure Gaussian Noise + Prompt Tokens
+        const block = 6;
+        for (let y = 0; y < h; y += block) {
+          for (let x = 0; x < w; x += block) {
+            const v = Math.floor(Math.random() * 255);
+            aCtx.fillStyle = `rgb(${v}, ${Math.min(255, v + 15)}, ${Math.min(255, v + 30)})`;
+            aCtx.fillRect(x, y, block, block);
+          }
+        }
+        // Prompt token pills floating over static
+        const tokens = ['"alpine peak"', '"golden sunset"', '"lake reflection"', '"8k photo"'];
+        tokens.forEach((tok, i) => {
+          const tx = w * 0.14 + (i % 2) * (w * 0.42);
+          const ty = h * 0.25 + Math.floor(i / 2) * (h * 0.24);
+          aCtx.fillStyle = 'rgba(9, 11, 16, 0.88)';
+          aCtx.strokeStyle = '#22d3ee';
+          aCtx.lineWidth = 1.5;
+          aCtx.beginPath();
+          aCtx.roundRect(tx, ty, w * 0.34, 30, 8);
+          aCtx.fill();
+          aCtx.stroke();
+          aCtx.fillStyle = '#22d3ee';
+          aCtx.font = '11px JetBrains Mono';
+          aCtx.fillText(tok, tx + 12, ty + 19);
+        });
+      } else if (currentPipelineStep === 1) {
+        // Stage 2: Coarse Latent Grid + Attention Heatmap
+        drawLandscapeBase(aCtx, w, h);
+        const grid = 18;
+        for (let y = 0; y < h; y += grid) {
+          for (let x = 0; x < w; x += grid) {
+            aCtx.fillStyle = `rgba(6, 182, 212, ${0.15 + Math.random() * 0.45})`;
+            aCtx.fillRect(x, y, grid - 1, grid - 1);
+          }
+        }
+        // Attention focus ring
+        aCtx.strokeStyle = '#22d3ee';
+        aCtx.lineWidth = 2;
+        aCtx.setLineDash([5, 5]);
+        aCtx.strokeRect(w * 0.42, h * 0.3, w * 0.36, h * 0.38);
+        aCtx.setLineDash([]);
+      } else if (currentPipelineStep === 2) {
+        // Stage 3: Denoised structure with faint residual diffusion sparkle
+        drawLandscapeBase(aCtx, w, h, { horizon: '#38bdf8' });
+        for (let i = 0; i < 450; i++) {
+          aCtx.fillStyle = 'rgba(34, 211, 238, 0.22)';
+          aCtx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+        }
+      } else {
+        // Stage 4: Hyper-clean synthetic output
+        drawLandscapeBase(aCtx, w, h, { topSky: '#0c4a6e', midSky: '#0284c7', horizon: '#fbbf24' });
+        // Crisp synthetic rim glow
+        aCtx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+        aCtx.lineWidth = 2;
+        aCtx.strokeRect(2, 2, w - 4, h - 4);
+      }
+    }
+
+    // =========================================================================
+    // 2. HYBRID LAB (SECTION 2)
+    // =========================================================================
+    function switchLabTab(tabName) {
+      ['upscale', 'denoise', 'inpaint'].forEach(t => {
+        const panel = document.getElementById(`lab-panel-${t}`);
+        const btn = document.getElementById(`lab-tab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = "lab-tab px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2.5 bg-hybrid-500 text-white shadow-lg shadow-hybrid-500/20 transition";
+        } else {
+          panel.classList.add('hidden');
+          btn.className = "lab-tab px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2.5 glass-panel text-slate-300 hover:text-white transition";
+        }
+      });
+
+      if (tabName === 'upscale') renderUpscaleDemo();
+      if (tabName === 'denoise') renderDenoiseDemo();
+      if (tabName === 'inpaint') renderInpaintDemo();
+    }
+
+    // --- LAB 1: AI UPSCALING ---
+    let upscaleSplit = 50;
+    const upscaleSlider = document.getElementById('upscaleSlider');
+    upscaleSlider.addEventListener('input', (e) => {
+      upscaleSplit = parseInt(e.target.value, 10);
+      document.getElementById('upscalePercent').textContent = `${upscaleSplit}%`;
+      renderUpscaleDemo();
+    });
+
+    // Drag directly on canvas
+    const upscaleCanvas = document.getElementById('upscaleCanvas');
+    let draggingUpscale = false;
+    upscaleCanvas.addEventListener('pointerdown', (e) => { draggingUpscale = true; updateUpscaleFromPointer(e); });
+    window.addEventListener('pointermove', (e) => { if (draggingUpscale) updateUpscaleFromPointer(e); });
+    window.addEventListener('pointerup', () => { draggingUpscale = false; });
+
+    function updateUpscaleFromPointer(e) {
+      const rect = upscaleCanvas.getBoundingClientRect();
+      const pct = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      upscaleSplit = pct;
+      upscaleSlider.value = pct;
+      document.getElementById('upscalePercent').textContent = `${pct}%`;
+      renderUpscaleDemo();
+    }
+
+    function drawOwlEyeMacro(ctx, w, h, highDetail) {
+      // Dark rich forest bokeh background
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.7);
+      bg.addColorStop(0, '#451a03');
+      bg.addColorStop(1, '#090b10');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const radius = Math.min(w, h) * 0.34;
+
+      // Feather rings around eye
+      const featherCount = highDetail ? 90 : 28;
+      for (let i = 0; i < featherCount; i++) {
+        const angle = (i / featherCount) * Math.PI * 2;
+        const rOuter = radius * (1.15 + (i % 3) * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * radius * 0.95, cy + Math.sin(angle) * radius * 0.95);
+        ctx.lineTo(cx + Math.cos(angle + 0.04) * rOuter, cy + Math.sin(angle + 0.04) * rOuter);
+        ctx.strokeStyle = i % 2 === 0 ? '#92400e' : '#d97706';
+        ctx.lineWidth = highDetail ? 2.2 : 6;
+        ctx.stroke();
+      }
+
+      // Golden Iris
+      const irisGrad = ctx.createRadialGradient(cx, cy, radius * 0.3, cx, cy, radius);
+      irisGrad.addColorStop(0, '#f59e0b');
+      irisGrad.addColorStop(0.75, '#d97706');
+      irisGrad.addColorStop(1, '#78350f');
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = irisGrad;
+      ctx.fill();
+
+      // AI-reconstructed iris striations (only visible on AI side)
+      if (highDetail) {
+        for (let i = 0; i < 120; i++) {
+          const a = (i / 120) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * radius * 0.46, cy + Math.sin(a) * radius * 0.46);
+          ctx.lineTo(cx + Math.cos(a) * radius * 0.96, cy + Math.sin(a) * radius * 0.96);
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(254, 243, 199, 0.35)' : 'rgba(69, 26, 3, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // Pupil
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#05070a';
+      ctx.fill();
+
+      // Catchlight reflection
+      ctx.beginPath();
+      ctx.arc(cx - radius * 0.22, cy - radius * 0.22, radius * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fill();
+    }
+
+    function renderUpscaleDemo() {
+      const canvas = document.getElementById('upscaleCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const splitX = (upscaleSplit / 100) * w;
+
+      // 1. Draw AI High-Res on right side
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(splitX, 0, w - splitX, h);
+      ctx.clip();
+      drawOwlEyeMacro(ctx, w, h, true);
+      ctx.restore();
+
+      // 2. Draw Low-Res Pixelated Bicubic crop on left side
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, splitX, h);
+      ctx.clip();
+
+      // Render to tiny offscreen canvas and scale up with nearest-neighbor/blur to simulate 4x crop
+      const off = document.createElement('canvas');
+      const scaleFactor = 14;
+      off.width = Math.max(16, Math.floor(w / scaleFactor));
+      off.height = Math.max(10, Math.floor(h / scaleFactor));
+      const offCtx = off.getContext('2d');
+      drawOwlEyeMacro(offCtx, off.width, off.height, false);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, 0, 0, w, h);
+
+      // Subtle pixel grid overlay on left to highlight low-res blocks
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < splitX; gx += scaleFactor) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. Draw Divider Handle
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 0);
+      ctx.lineTo(splitX, h);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(splitX, h * 0.5, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#090b10';
+      ctx.font = 'bold 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('<>', splitX, h * 0.5);
+    }
+
+    // --- LAB 2: AI NOISE REDUCTION ---
+    let denoiseMode = 'raw';
+    let isoLevel = 4;
+    const isoMap = { 1: '800', 2: '3,200', 3: '6,400', 4: '12,800', 5: '25,600' };
+
+    document.getElementById('isoSlider').addEventListener('input', (e) => {
+      isoLevel = parseInt(e.target.value, 10);
+      const valStr = isoMap[isoLevel];
+      document.getElementById('isoLabel').textContent = `ISO ${valStr}`;
+      document.getElementById('iso-readout').textContent = valStr;
+      renderDenoiseDemo();
+    });
+
+    function setDenoiseMode(mode) {
+      denoiseMode = mode;
+      const badge = document.getElementById('denoise-mode-badge');
+      const label = document.getElementById('denoise-mode-label');
+
+      ['raw', 'traditional', 'ai'].forEach(m => {
+        const b = document.getElementById(`dn-btn-${m}`);
+        if (m === mode) {
+          b.className = "dn-btn py-2 px-3 rounded-xl text-xs font-semibold bg-hybrid-500 text-white border border-hybrid-400 shadow transition";
+        } else {
+          b.className = "dn-btn py-2 px-3 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition";
+        }
+      });
+
+      if (mode === 'raw') {
+        badge.className = "w-2 h-2 rounded-full bg-red-400";
+        label.textContent = "Mode: Unprocessed RAW Sensor Noise";
+      } else if (mode === 'traditional') {
+        badge.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "Mode: Traditional Blur Denoise (Details Lost)";
+      } else {
+        badge.className = "w-2 h-2 rounded-full bg-cyan-400";
+        label.textContent = "Mode: AI Neural Denoise (Edges Preserved)";
+      }
+
+      renderDenoiseDemo();
+    }
+
+    function renderDenoiseDemo() {
+      const canvas = document.getElementById('denoiseCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      // Nighttime Milky Way & Cabin scene
+      const nightGrad = ctx.createLinearGradient(0, 0, 0, h);
+      nightGrad.addColorStop(0, '#040711');
+      nightGrad.addColorStop(0.65, '#0f172a');
+      nightGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = nightGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Apply blur if traditional denoise
+      if (denoiseMode === 'traditional') {
+        ctx.filter = `blur(${1.2 + isoLevel * 0.45}px)`;
+      } else {
+        ctx.filter = 'none';
+      }
+
+      // Crisp stars (only crisp in RAW or AI)
+      const starCount = denoiseMode === 'traditional' ? 35 : 130;
+      for (let i = 0; i < starCount; i++) {
+        const sx = ((i * 73) % 100) / 100 * w;
+        const sy = ((i * 41) % 62) / 100 * h;
+        const sr = (i % 3 === 0) ? 1.6 : 0.9;
+        ctx.fillStyle = i % 4 === 0 ? '#bae6fd' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Silhouette pine trees & cabin with warm window
+      ctx.fillStyle = '#070a10';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h * 0.68);
+      ctx.lineTo(w * 0.25, h * 0.56);
+      ctx.lineTo(w * 0.55, h * 0.66);
+      ctx.lineTo(w, h * 0.52);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cabin structure
+      const cabX = w * 0.62;
+      const cabY = h * 0.56;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cabX, cabY, 85, 55);
+      // Roof
+      ctx.beginPath();
+      ctx.moveTo(cabX - 10, cabY);
+      ctx.lineTo(cabX + 42, cabY - 28);
+      ctx.lineTo(cabX + 95, cabY);
+      ctx.closePath();
+      ctx.fillStyle = '#1f2937';
+      ctx.fill();
+
+      // Cabin window light
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(cabX + 20, cabY + 18, 18, 18);
+      ctx.fillRect(cabX + 50, cabY + 18, 18, 18);
+
+      ctx.filter = 'none';
+
+      // Noise overlay depending on mode & ISO
+      if (denoiseMode === 'raw') {
+        const particles = isoLevel * 2400;
+        const chromaColors = ['rgba(239,68,68,0.28)', 'rgba(34,197,94,0.25)', 'rgba(59,130,246,0.3)', 'rgba(255,255,255,0.22)'];
+        for (let i = 0; i < particles; i++) {
+          ctx.fillStyle = chromaColors[i % chromaColors.length];
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+      } else if (denoiseMode === 'traditional') {
+        // Blotchy low-frequency color smears
+        for (let i = 0; i < isoLevel * 45; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(99, 102, 241, 0.08)' : 'rgba(16, 185, 129, 0.07)';
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // AI Denoise: Clean gradients, preserved crisp edges, tiny organic micro-texture
+        for (let i = 0; i < 250; i++) {
+          ctx.fillStyle = 'rgba(255,255,255,0.03)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+        }
+      }
+    }
+
+    // --- LAB 3: AI INPAINTING ---
+    let inpaintStrokes = [];
+    let isInpaintingDone = false;
+    let isBrushing = false;
+
+    const inpaintCanvas = document.getElementById('inpaintCanvas');
+    inpaintCanvas.addEventListener('pointerdown', (e) => {
+      if (isInpaintingDone) return;
+      isBrushing = true;
+      addInpaintPoint(e);
+    });
+    inpaintCanvas.addEventListener('pointermove', (e) => {
+      if (!isBrushing || isInpaintingDone) return;
+      addInpaintPoint(e);
+    });
+    window.addEventListener('pointerup', () => { isBrushing = false; });
+
+    function addInpaintPoint(e) {
+      const rect = inpaintCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      inpaintStrokes.push({ x, y });
+      renderInpaintDemo();
+    }
+
+    function autoMaskObjects() {
+      isInpaintingDone = false;
+      inpaintStrokes = [];
+      // Cover the red drone (around x: 0.36, y: 0.32) and powerline (y: 0.44..0.52)
+      for (let x = 0.32; x <= 0.42; x += 0.02) {
+        inpaintStrokes.push({ x, y: 0.32 });
+      }
+      for (let x = 0.02; x <= 0.98; x += 0.03) {
+        inpaintStrokes.push({ x, y: 0.46 + Math.sin(x * Math.PI) * 0.04 });
+      }
+      document.getElementById('inpaint-instruction').textContent = "Mask ready — click 'Generate Context Fill'";
+      renderInpaintDemo();
+    }
+
+    function runInpainting() {
+      if (inpaintStrokes.length === 0) {
+        autoMaskObjects();
+      }
+      isInpaintingDone = true;
+      document.getElementById('inpaint-instruction').textContent = "Context-Aware Diffusion Fill Complete (Background Synthesized)";
+      renderInpaintDemo();
+    }
+
+    function resetInpaint() {
+      inpaintStrokes = [];
+      isInpaintingDone = false;
+      document.getElementById('inpaint-instruction').textContent = "Brush over the red drone & powerline to mask them";
+      renderInpaintDemo();
+    }
+
+    function renderInpaintDemo() {
+      const canvas = document.getElementById('inpaintCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      // Clean scenic coastal cliff landscape
+      drawLandscapeBase(ctx, w, h, { topSky: '#0369a1', midSky: '#38bdf8', horizon: '#fde68a' });
+
+      if (!isInpaintingDone) {
+        // Draw unwanted powerline across sky
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.46);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.53, w, h * 0.45);
+        ctx.stroke();
+
+        // Draw unwanted bright red drone in sky
+        const dx = w * 0.37;
+        const dy = h * 0.32;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(dx - 14, dy - 5, 28, 10, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dx - 22, dy - 9);
+        ctx.lineTo(dx - 8, dy - 9);
+        ctx.moveTo(dx + 8, dy - 9);
+        ctx.lineTo(dx + 22, dy - 9);
+        ctx.stroke();
+
+        // Draw user's glowing purple mask brush strokes
+        ctx.fillStyle = 'rgba(167, 139, 250, 0.55)';
+        inpaintStrokes.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, 18, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // Highlight subtly where pixels were synthesized
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(w * 0.31, h * 0.25, w * 0.12, h * 0.13);
+        ctx.setLineDash([]);
+      }
+    }
+
+    // =========================================================================
+    // 3. FORENSIC INSPECTOR QUIZ (SECTION 3)
+    // =========================================================================
+    const forensicSpecimens = [
+      {
+        title: "Specimen #01: Alpine Twilight Ridge",
+        notes: "Captured 25 minutes after sunset. Inspect the sky gradient in the Visual Loupe and switch to the Frequency / Noise Map to examine how sensor grain behaves.",
+        fileSize: "48.2 MB • ARW (14-bit RAW)",
+        exif: [
+          ["Camera", "Sony ILCE-7RM5"],
+          ["Lens", "FE 24mm F1.4 GM"],
+          ["Exposure", "1/15s • f/2.0 • ISO 3200"],
+          ["C2PA Tag", "Hardware Signed Capture"]
+        ],
+        type: 0, // Pure Optical Camera
+        explanation: "Correct! This is a Pure Optical Camera Photograph. It carries full camera/lens EXIF telemetry, natural Poisson photon shot noise across shadow gradients, and a clean random noise distribution in the frequency spectrum."
+      },
+      {
+        title: "Specimen #02: Velvet Portrait in Candlelight",
+        notes: "Shot indoors at extreme low light (ISO 25,600), yet the skin tones and background shadows appear remarkably clean while eyelashes remain tack-sharp.",
+        fileSize: "34.6 MB • DNG (Enhanced)",
+        exif: [
+          ["Camera", "Canon EOS R6m2"],
+          ["Lens", "RF 50mm F1.2L"],
+          ["Exposure", "1/60s • f/1.4 • ISO 25600"],
+          ["Software", "Neural RAW Denoise v3"]
+        ],
+        type: 1, // AI-Denoised / Upscaled Photo
+        explanation: "Spot on! This is an AI-Denoised Photograph. The underlying optics and camera EXIF are real, but a neural denoising model stripped away high-ISO chroma blotches while preserving fine structural edges."
+      },
+      {
+        title: "Specimen #03: Historic Plaza Without Tourists",
+        notes: "A travel photo taken at noon in a crowded square, yet the foreground pavement looks unusually empty and repeats subtle cobblestone textures.",
+        fileSize: "18.4 MB • TIFF",
+        exif: [
+          ["Camera", "Nikon Z8"],
+          ["Lens", "NIKKOR Z 35mm f/1.8"],
+          ["Exposure", "1/1000s • f/5.6 • ISO 100"],
+          ["C2PA Action", "c2pa.edited (Generative Fill)"]
+        ],
+        type: 2, // AI-Inpainted Hybrid
+        explanation: "Nailed it! This is an AI-Inpainted Hybrid Photograph. While the architecture and lighting come from a real Nikon exposure, C2PA logs and localized texture repetition reveal that tourists were erased via context-aware synthesis."
+      },
+      {
+        title: "Specimen #04: Cyberpunk Rain Reflection",
+        notes: "Hyper-detailed neon street scene. Switch to the Frequency / Noise Map and look closely at the periodic star-like grid spikes characteristic of convolutional/VAE upsampling.",
+        fileSize: "4.1 MB • PNG",
+        exif: [
+          ["Camera", "None (No Optical Hardware)"],
+          ["Sampler", "DPM++ 2M Karras (35 steps)"],
+          ["CFG / Seed", "7.0 • Seed 39104482"],
+          ["C2PA Tag", "Trained Algorithmic Media"]
+        ],
+        type: 3, // 100% AI-Generated
+        explanation: "Exact match! This is 100% AI-Generated via Latent Diffusion. It lacks any camera/lens EXIF, exhibits periodic grid spikes in the 2D frequency spectrum, and carries a C2PA Algorithmic Media signature."
+      }
+    ];
+
+    let currentSpecimenIdx = 0;
+    let quizScore = 0;
+    let forensicViewMode = 'visual';
+    let hasAnsweredCurrent = false;
+
+    function setForensicView(view) {
+      forensicViewMode = view;
+      document.getElementById('fview-visual').className = view === 'visual'
+        ? "fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white text-darkroom-950 font-bold shadow"
+        : "fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-darkroom-950/85 text-slate-300 border border-white/15 hover:text-white";
+      document.getElementById('fview-fft').className = view === 'fft'
+        ? "fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white text-darkroom-950 font-bold shadow"
+        : "fview-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-darkroom-950/85 text-slate-300 border border-white/15 hover:text-white";
+      renderForensicCanvas();
+    }
+
+    function loadSpecimen(idx) {
+      currentSpecimenIdx = idx;
+      hasAnsweredCurrent = false;
+      const spec = forensicSpecimens[idx];
+
+      document.getElementById('quiz-progress').textContent = `${idx + 1} / ${forensicSpecimens.length}`;
+      document.getElementById('specimen-title').textContent = spec.title;
+      document.getElementById('specimen-notes').textContent = spec.notes;
+      document.getElementById('exif-file-size').textContent = spec.fileSize;
+
+      const exifContainer = document.getElementById('exif-readout');
+      exifContainer.innerHTML = spec.exif.map(([k, v]) => `
+        <div class="bg-white/[0.03] px-2.5 py-1.5 rounded-lg border border-white/5">
+          <span class="text-slate-500 block text-[10px]">${k}</span>
+          <span class="text-slate-200 font-medium">${v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.querySelectorAll('.quiz-choice').forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'border-emerald-500', 'border-red-500');
+      });
+
+      renderForensicCanvas();
+    }
+
+    function submitForensicGuess(choiceIdx) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+
+      const spec = forensicSpecimens[currentSpecimenIdx];
+      const isCorrect = choiceIdx === spec.type;
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+      }
+
+      const feedback = document.getElementById('quiz-feedback');
+      const status = document.getElementById('feedback-status');
+      const exp = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('btn-next-specimen');
+
+      feedback.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/40', 'bg-red-500/10', 'border-red-500/40');
+      if (isCorrect) {
+        feedback.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
+        status.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i><span class="text-emerald-300">Accurate Forensic Classification</span>`;
+      } else {
+        feedback.classList.add('bg-red-500/10', 'border-red-500/40');
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400 mr-1.5"></i><span class="text-red-300">Misclassified Specimen</span>`;
+      }
+
+      exp.textContent = spec.explanation;
+      nextBtn.innerHTML = currentSpecimenIdx < forensicSpecimens.length - 1
+        ? `Next Specimen <i class="fa-solid fa-arrow-right ml-1"></i>`
+        : `Restart Challenge <i class="fa-solid fa-rotate-right ml-1"></i>`;
+    }
+
+    function nextSpecimen() {
+      if (currentSpecimenIdx < forensicSpecimens.length - 1) {
+        loadSpecimen(currentSpecimenIdx + 1);
+      } else {
+        quizScore = 0;
+        document.getElementById('quiz-score').textContent = '0';
+        loadSpecimen(0);
+      }
+    }
+
+    function renderForensicCanvas() {
+      const canvas = document.getElementById('forensicCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const specType = forensicSpecimens[currentSpecimenIdx].type;
+
+      if (forensicViewMode === 'visual') {
+        if (specType === 0) {
+          drawLandscapeBase(ctx, w, h);
+          // Natural photon shot noise
+          for (let i = 0; i < 1600; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(239,68,68,0.06)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+          }
+        } else if (specType === 1) {
+          // Warm candle portrait abstract + ultra clean denoised gradients
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.65);
+          grad.addColorStop(0, '#f59e0b');
+          grad.addColorStop(0.45, '#78350f');
+          grad.addColorStop(1, '#090b10');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          // Sharp candle flame
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.ellipse(w * 0.5, h * 0.52, 8, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (specType === 2) {
+          // Plaza cobblestones + highlighted inpainted zone
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, 0, w, h);
+          for (let y = 0; y < h; y += 18) {
+            for (let x = 0; x < w; x += 28) {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+              ctx.strokeRect(x + (y % 36 === 0 ? 0 : 14), y, 26, 16);
+            }
+          }
+          // Subtle cloned patch boundary
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.5)';
+          ctx.setLineDash([5, 5]);
+          ctx.strokeRect(w * 0.35, h * 0.32, w * 0.3, h * 0.35);
+          ctx.setLineDash([]);
+        } else {
+          // Neon cyberpunk reflection
+          ctx.fillStyle = '#090b10';
+          ctx.fillRect(0, 0, w, h);
+          const neonColors = ['#06b6d4', '#ec4899', '#8b5cf6'];
+          for (let i = 0; i < 14; i++) {
+            ctx.fillStyle = neonColors[i % 3];
+            ctx.globalAlpha = 0.7;
+            ctx.fillRect(w * 0.1 + i * (w * 0.06), h * 0.15 + (i % 3) * 20, 12, h * 0.65);
+          }
+          ctx.globalAlpha = 1;
+        }
+      } else {
+        // FREQUENCY / FFT SPECTRUM VIEW
+        ctx.fillStyle = '#05070b';
+        ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        // Central DC bright star
+        const rad = ctx.createRadialGradient(cx, cy, 2, cx, cy, w * 0.35);
+        rad.addColorStop(0, '#ffffff');
+        rad.addColorStop(0.2, '#22d3ee');
+        rad.addColorStop(1, 'transparent');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (specType === 0) {
+          // Natural isotropic sensor noise cloud
+          for (let i = 0; i < 2200; i++) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+          }
+        } else if (specType === 3) {
+          // Periodic GAN / Diffusion checkerboard frequency spikes
+          ctx.fillStyle = '#22d3ee';
+          for (let gx = -3; gx <= 3; gx++) {
+            for (let gy = -2; gy <= 2; gy++) {
+              if (gx === 0 && gy === 0) continue;
+              ctx.beginPath();
+              ctx.arc(cx + gx * (w * 0.13), cy + gy * (h * 0.18), 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else {
+          // Hybrid: suppressed high-frequency outer ring
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, h * 0.28, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Initialize everything cleanly on load & resize
+    window.addEventListener('load', () => {
+      setPipelineStep(0);
+      renderUpscaleDemo();
+      renderDenoiseDemo();
+      renderInpaintDemo();
+      loadSpecimen(0);
+    });
+
+    window.addEventListener('resize', () => {
+      renderPipelineCanvases();
+      renderUpscaleDemo();
+      renderDenoiseDemo();
+      renderInpaintDemo();
+      renderForensicCanvas();
+    });
+  </script>
+</body>
+</html>
