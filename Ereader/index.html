@@ -129,6 +129,9 @@ mark.wl[data-n]::after{content:attr(data-n);font-family:var(--font-ui);font-size
 .qzf{min-height:1.4em;font-size:.92rem}.qzf.ok{color:#2e7d4f}.qzf.bad{color:#b3402f}
 .qzbtns{display:flex;gap:8px;flex-wrap:wrap}
 .qzbig{font-size:2.2rem;font-weight:600;line-height:1}
+.qzflag{display:flex;justify-content:flex-end}
+.qzflag button{background:none;border:0;padding:2px;font:inherit;font-size:.82rem;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.qzflag button[aria-pressed="true"]{color:#b25f00;text-decoration:none;font-weight:600}
 .qzl{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}.qzl b{font-weight:600}
 .lbc{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:var(--font-ui)}
 .lbh{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
@@ -3085,7 +3088,9 @@ function renderComp(){      // every comprehension check made for this book, mos
     const tg=document.createElement("span");tg.className="tag";
     tg.textContent=r.picked==null?"Unanswered":r.ok?"Correct":"Incorrect";
     tg.style.color=r.picked==null?"":r.ok?"#2e9e5b":"#c2412d";
-    q.append(tg,document.createTextNode(r.q));
+    q.append(tg);
+    if(r.flag){const fg=document.createElement("span");fg.className="tag";fg.style.color="#b25f00";fg.textContent="Flagged";q.append(fg)}
+    q.append(document.createTextNode(r.q));
     const a=document.createElement("span");a.className="na";
     const ch=book.chapters[r.c];
     a.textContent=(ch?ch.title:"Chapter "+(r.c+1))+" · "+compDifficultyLabel(r.diff)+" · "+timeAgo(r.t)+(r.picked!=null&&!r.ok?" · right answer: "+r.opts[r.right]:"");
@@ -3125,6 +3130,13 @@ async function compOpen(){
     compNote("Could not make a question",friendly(e)||e.message);
   }finally{if(CQ.ctl===ctl){CQ.busy=false;CQ.ctl=null;$("compBtn").classList.remove("busy")}}
 }
+function compFlagRow(rec){
+  const fr=qzEl("div","qzflag"),fb=document.createElement("button");fb.type="button";
+  const paint=()=>{const on=!!(rec&&rec.flag);fb.setAttribute("aria-pressed",String(on));fb.textContent=on?"Reported — undo":"Report a mistake";fb.title="Flag this question if it gets a name, fact or detail wrong"};
+  paint();
+  fb.onclick=()=>{if(!rec)return;rec.flag=!rec.flag;putBook(book);renderComp();paint()};
+  fr.append(fb);return fr;
+}
 function compShow(qz,rec){
   CQ.cur=qz;CQ.rec=rec||null;CQ.answered=false;
   const b=$("compBody");b.textContent="";
@@ -3135,7 +3147,7 @@ function compShow(qz,rec){
     c.append(qzEl("kbd","",String(i+1)),qzEl("span","",qz.opts[k]));c.onclick=()=>compPick(k);o.append(c);
   });
   const f=qzEl("div","qzf");f.id="compF";f.setAttribute("role","status");
-  b.append(o,f);o.firstChild.focus();
+  b.append(o,f,compFlagRow(rec));o.firstChild.focus();
 }
 function compPick(k){
   const qz=CQ.cur;if(!qz||CQ.answered)return;CQ.answered=true;

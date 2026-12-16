@@ -89,6 +89,8 @@ Pressing the button again on the same page always writes a brand new question �
 
 The Aa panel has a **Comprehension checks** section with an Easy / Medium / Hard difficulty tab. Easy questions stick close to one plainly stated fact on the page; Hard ones ask the reader to connect two details or notice something implied rather than spelled out. It only changes the next question generated — each saved attempt in the drawer shows the difficulty it was made at, so a changed setting never relabels old history. This is a per-device reading preference, like text size, so it does not sync across devices.
 
+If the AI gets something wrong — a character's name, a fact from the page, or the interpretation itself — a **Report a mistake** link in the quiz dialog flags that question (click again to undo). A flagged question stays saved and answerable like any other, but its row in the drawer gets a visible **Flagged** tag, so a student or teacher can spot and review AI mistakes later. This travels with the rest of the comprehension-check history when syncing across devices is on.
+
 ## Wordlist
 
 Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The Contents drawer compiles every saved word with its definition in alphabetical order, with a **Copy list** button. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in Contents).
