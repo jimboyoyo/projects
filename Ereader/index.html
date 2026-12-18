@@ -58,6 +58,13 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 #nbAssignBody{padding:14px;display:grid;gap:12px}
 #nbAssignQuote{font-style:italic;font-size:.9rem;color:var(--muted);margin:0;border-left:3px solid var(--accent);padding-left:10px}
 #nbAssignBody input[type=text],#nbAssignBody textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:.85rem;color:var(--fg);resize:vertical}
+#nbLogBody{padding:14px;display:grid;gap:12px}
+#nbLogWhere{font-size:.82rem;color:var(--muted);margin:0}
+#nbLogBody textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:.9rem;color:var(--fg);resize:vertical}
+.nbLogWrap{display:grid;gap:12px}
+.nbLogWrap>.btn{justify-self:start}
+.nbLogDotSwatch{background:var(--muted);border-radius:3px!important}
+.nbDot.nbLogDot{background:var(--muted);border-radius:3px}
 .nbTimeline{display:grid;grid-template-columns:min(30%,110px) 1fr;gap:10px 8px;align-items:center}
 .nbLaneLabel{font-size:.85rem;display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbLaneLabel .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -582,7 +589,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:min(640px,100%)">
   <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
-  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button></div>
+  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button></div>
   <div id="nbBody"></div>
 </div></div>
 <div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
@@ -593,6 +600,14 @@ html.reading{overflow:hidden}
     <div class="ctl" id="nbNewRow" hidden><label for="nbNewName">New character's name</label><input id="nbNewName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Atticus Finch"></div>
     <div class="ctl"><label for="nbNoteText">Note (optional)</label><textarea id="nbNoteText" rows="2" maxlength="300" placeholder="Why does this passage matter?"></textarea></div>
     <button class="btn primary go" id="nbAssignSave" type="button">Save</button>
+  </div>
+</div></div>
+<div class="lb" id="nbLogBox" hidden role="dialog" aria-modal="true" aria-label="Reading log entry"><div class="lbc" style="width:min(430px,100%)">
+  <div class="lbh"><strong style="flex:1">Reading log entry</strong><button class="btn" id="nbLogX" type="button" aria-label="Close">×</button></div>
+  <div id="nbLogBody">
+    <p class="note" id="nbLogWhere"></p>
+    <div class="ctl"><label for="nbLogText">What did you read, and what do you think so far?</label><textarea id="nbLogText" rows="5" maxlength="2000" placeholder="Write a short reflection on this reading session…"></textarea></div>
+    <button class="btn primary go" id="nbLogSave" type="button">Save</button>
   </div>
 </div></div>
 <div class="lb" id="qzBox" hidden role="dialog" aria-modal="true" aria-label="Word practice"><div class="lbc qz">
@@ -996,7 +1011,7 @@ async function openBook(b){
   $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("nbBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
   $("tline").textContent=b.title+(b.author?" — "+b.author:"");
   {const sl=$("srcLink");let ok=false;try{ok=!!b.source&&/^https?:$/.test(new URL(b.source).protocol)}catch(e){}sl.hidden=!ok;if(ok)sl.href=b.source}
-  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
+  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];b.nbLogs=b.nbLogs||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
 }
 function buildToc(){
   const t=$("toc");t.textContent="";
@@ -1326,7 +1341,7 @@ stage.addEventListener("touchend",e=>{if(tx0==null||FEED.on)return;const dx=e.ch
 // after a mouse or touch click, hand the keyboard back to the page so Space and the arrow keys control reading
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&e.detail>0)b.blur()});
 addEventListener("keydown",e=>{
-  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden||!$("nbBox").hidden||!$("nbAssignBox").hidden)return;
+  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden||!$("nbBox").hidden||!$("nbAssignBox").hidden||!$("nbLogBox").hidden)return;
   const tag=(e.target||{}).tagName||"";
   if($("reader").hidden||/INPUT|SELECT|TEXTAREA/.test(tag)||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key===" "&&tag==="BUTTON")return;                 // space on a focused button presses it
@@ -1895,7 +1910,7 @@ function syncNote(){
 }
 // What of a book travels: not the chapter text itself, unless the book was an upload with no address to fetch it back from.
 function syncState(b){
-  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0,comp:b.comp||[],nbEntries:b.nbEntries||[],nbNotes:b.nbNotes||[]};
+  const s={pos:b.pos,notes:b.notes||[],marks:b.marks||[],words:b.words||[],wstats:b.wstats||{},wc:b.wc||[],total:b.total||0,added:b.added||0,comp:b.comp||[],nbEntries:b.nbEntries||[],nbNotes:b.nbNotes||[],nbLogs:b.nbLogs||[]};
   if(b.vstyle)s.vstyle=b.vstyle;
   if(b.art)s.art={style:b.art.style,bible:b.art.bible,bibleDone:b.art.bibleDone,cast:b.art.cast};
   if(b.plates&&b.plates.length)s.plates=b.plates.map(p=>({id:p.id,c:p.c,after:p.after,cap:p.cap||"",prompt:p.prompt||"",moment:p.moment||"",text:p.text||"",before:p.before||"",model:p.model||"",t:p.t||0}));
@@ -1903,7 +1918,7 @@ function syncState(b){
   return s;
 }
 function applySyncState(b,s){
-  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];
+  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];b.nbLogs=s.nbLogs||[];
   if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
   if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
   if(s.plates){
@@ -2037,6 +2052,13 @@ function nbEntriesOf(){return book?(book.nbEntries=book.nbEntries||[]):[]}
 function nbNotesOf(){return book?(book.nbNotes=book.nbNotes||[]):[]}
 function nbChars(){return nbEntriesOf().filter(e=>e.cat==="character")}
 function nbNotesFor(entryId){return nbNotesOf().filter(n=>n.entryId===entryId)}
+function nbLogsOf(){return book?(book.nbLogs=book.nbLogs||[]):[]}
+function currentBookPct(){           // where the student currently is, as a fraction of the whole book -- same formula updateUI() uses for the "% of book" footer
+  if(!book||!book.wc||!book.total)return 0;
+  const c=book.pos.c;let before=0;for(let i=0;i<c;i++)before+=(book.wc[i]||0);
+  const fin=FEED.on?(Math.min(FEED.idx,Math.max(0,FEED.n-1))+1)/Math.max(1,FEED.n):(pages?(page+1)/pages:1);
+  return Math.max(0,Math.min(1,(before+(book.wc[c]||0)*fin)/(book.total||1)));
+}
 const sameAnchor=(a,b)=>!!a&&!!b&&a.s0===b.s0&&a.o0===b.o0&&a.s1===b.s1&&a.o1===b.o1;
 function findNote(c,anchor){return notesOf().find(n=>n.c===c&&sameAnchor(n.a0,anchor))}
 function showBub(anchor){
@@ -2381,7 +2403,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null,view:"chars"};
+const NB={pending:null,view:"chars",editingLog:null};
 function openNbAssign(info){
   if(!info.anchor){toast("Could not save that selection");return}
   NB.pending=info;
@@ -2421,7 +2443,7 @@ $("nbAssignSave").onclick=()=>{
   putBook(book);refreshMarks();renderNb();
   toast("Saved to "+entry.name);
 };
-function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():renderNbChars()}
+function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():renderNbChars()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const idx=all.findIndex(c=>c.id===entryId);
@@ -2499,7 +2521,8 @@ function renderNbTimeline(){
   const box=$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const withNotes=chars.filter(ch=>nbNotesFor(ch.id).length);
-  if(!withNotes.length){box.append(qzEl("p","note","Once a passage is saved to a character, it shows up here as a dot placed where it falls in the book."));return}
+  const logs=nbLogsOf();
+  if(!withNotes.length&&!logs.length){box.append(qzEl("p","note","Once a passage is saved to a character, or a reading log entry is written, it shows up here placed where it falls in the book."));return}
   const wrap=document.createElement("div");wrap.className="nbTimeline";
   const bounds=chapterBoundaryPcts();
   const axisLbl=document.createElement("div");wrap.append(axisLbl);   // keeps the label column's width consistent with the lanes below
@@ -2522,6 +2545,75 @@ function renderNbTimeline(){
     });
     wrap.append(label,track);
   });
+  if(logs.length){
+    const label=document.createElement("div");label.className="nbLaneLabel";
+    const dot=document.createElement("span");dot.className="dot nbLogDotSwatch";
+    label.append(dot,document.createTextNode("Reading log"));
+    const track=document.createElement("div");track.className="nbTrack";
+    bounds.forEach(p=>{const t=document.createElement("span");t.className="nbTick";t.style.left=(p*100)+"%";track.append(t)});
+    logs.slice().sort((a,b)=>a.pct-b.pct).forEach(n=>{
+      const d=document.createElement("button");d.type="button";d.className="nbDot nbLogDot";
+      d.style.left=(n.pct*100)+"%";
+      d.title=Math.round(n.pct*100)+"% of book"+(book.chapters[n.c]?" · "+book.chapters[n.c].title:"")+" · "+timeAgo(n.t)+" — “"+(n.text.length>80?n.text.slice(0,80)+"…":n.text)+"”";
+      d.onclick=()=>openNbLog(n);
+      track.append(d);
+    });
+    wrap.append(label,track);
+  }
+  box.append(wrap);
+}
+/* reading log: freeform end-of-session reflections, each stamped with where the student was in the book when written; editable afterward (unlike comprehension-check history) */
+function openNbLog(entry){
+  NB.editingLog=entry?entry.id:null;
+  const pct=entry?entry.pct:currentBookPct();
+  const c=entry?entry.c:(book?book.pos.c:0);
+  const where=(entry?"Saved at ":"This entry will be placed at ")+Math.round(pct*100)+"% of the book"+(book&&book.chapters[c]?" ("+book.chapters[c].title+")":"")+".";
+  $("nbLogWhere").textContent=where;
+  $("nbLogText").value=entry?entry.text:"";
+  closeAll();bubClose(false);
+  $("nbLogBox").hidden=false;
+  $("nbLogText").focus();
+}
+function nbLogClose(){$("nbLogBox").hidden=true;NB.editingLog=null}
+$("nbLogX").onclick=nbLogClose;
+$("nbLogBox").addEventListener("mousedown",e=>{if(e.target===$("nbLogBox"))nbLogClose()});
+$("nbLogBox").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();nbLogClose()}});
+$("nbLogSave").onclick=()=>{
+  const text=$("nbLogText").value.trim();
+  if(!text){toast("Write something first");$("nbLogText").focus();return}
+  if(NB.editingLog){
+    const e=nbLogsOf().find(x=>x.id===NB.editingLog);
+    if(e)e.text=text.slice(0,2000);
+  }else{
+    nbLogsOf().push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),c:book.pos.c,pct:currentBookPct(),text:text.slice(0,2000),t:Date.now()});
+  }
+  putBook(book);nbLogClose();renderNb();
+  toast("Saved to your reading log");
+};
+function renderNbLog(){
+  const box=$("nbBody");box.textContent="";
+  const wrap=document.createElement("div");wrap.className="nbLogWrap";
+  const add=document.createElement("button");add.type="button";add.className="btn primary";add.textContent="+ New entry";
+  add.onclick=()=>openNbLog(null);
+  wrap.append(add);
+  const logs=nbLogsOf().slice().sort((a,b)=>b.t-a.t);
+  if(!logs.length){
+    wrap.append(qzEl("p","note","Write a short reflection at the end of a reading session, and it'll be saved here with where you were in the book."));
+  }else{
+    const ul=document.createElement("ul");ul.className="notes";
+    logs.forEach(n=>{
+      const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
+      const q=document.createElement("span");q.className="nq";
+      q.textContent="“"+(n.text.length>140?n.text.slice(0,140)+"…":n.text)+"”";
+      const a=document.createElement("span");a.className="na";
+      a.textContent=Math.round(n.pct*100)+"% of book"+(book.chapters[n.c]?" · "+book.chapters[n.c].title:"")+" · "+timeAgo(n.t);
+      go.append(q,a);go.onclick=()=>openNbLog(n);
+      const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this entry");d.textContent="×";
+      d.onclick=()=>{book.nbLogs=nbLogsOf().filter(x=>x.id!==n.id);putBook(book);renderNb()};
+      li.append(go,d);ul.append(li);
+    });
+    wrap.append(ul);
+  }
   box.append(wrap);
 }
 /* map: who appears alongside whom -- an edge is drawn whenever two characters each have a saved passage in the same chapter */
