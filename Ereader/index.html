@@ -48,7 +48,7 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 #srchBox .notes{padding:4px 14px 14px;overflow:auto}
 #srchBox mark{background:var(--hl);color:inherit;border-radius:2px}
 #srchBox .na{font-style:italic}
-#nbBody{padding:14px;overflow:auto;display:grid;gap:12px}
+#nbBody{padding:14px;overflow:auto;display:grid;gap:12px;flex:1;min-height:0;align-content:start}
 #nbBody>.note{border:0;padding:0}
 .nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
 .nbCharHead{display:flex;align-items:center;gap:8px}
@@ -77,7 +77,7 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbAxis span:first-child{transform:none}
 .nbAxis span:last-child{transform:translateX(-100%)}
 .nbMap{display:flex;justify-content:center;padding:6px 0}
-.nbMapSvg{width:100%;max-width:380px;height:auto}
+.nbMapSvg{width:100%;max-width:min(560px,70vh);height:auto}
 .nbEdge{stroke:color-mix(in srgb,var(--fg) 35%,transparent)}
 .nbMapNode{cursor:pointer}
 .nbMapNode circle{stroke:var(--bg);stroke-width:2;transition:stroke-width .15s}
@@ -587,7 +587,7 @@ html.reading{overflow:hidden}
   <div class="lbs" id="srchStatus" role="status"></div>
   <ul class="notes" id="srchResults"></ul>
 </div></div>
-<div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:min(640px,100%)">
+<div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:80vw;height:80vh;max-height:80vh">
   <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
   <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button></div>
   <div id="nbBody"></div>
