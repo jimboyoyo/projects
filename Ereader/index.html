@@ -2475,7 +2475,7 @@ function nbSetView(v){
 }
 function renderNbChars(){
   const box=$("nbBody");box.textContent="";
-  const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const chars=nbChars().slice().sort((a,b)=>nbNotesFor(b.id).length-nbNotesFor(a.id).length||a.name.localeCompare(b.name));
   if(!chars.length){box.append(qzEl("p","note","Select a passage in the book and choose “Character” to save it here, to an existing character or a new one."));return}
   const grid=document.createElement("div");grid.className="nbCharsGrid";
   chars.forEach(ch=>{
