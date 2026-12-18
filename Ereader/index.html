@@ -54,9 +54,13 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 @media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
 .nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;min-width:0}
-.nbCharHead{display:flex;align-items:center;gap:8px}
+.nbCharHead{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:6px}
+.nbCharHead:focus-visible{outline:2px solid var(--acc,#8a5fd1);outline-offset:2px}
 .nbCharHead b{flex:1;font-size:.95rem}
 .nbCharHead .cnt{font-size:.78rem;color:var(--muted)}
+.nbCaret{font-size:.7rem;color:var(--muted);transition:transform .15s;display:inline-block}
+.nbChar.collapsed .nbCaret{transform:rotate(-90deg)}
+.nbChar.collapsed .notes{display:none}
 .nbChar.flash{outline:2px solid #8a5fd1;outline-offset:2px;transition:outline-color .6s}
 #nbAssignBody{padding:14px;display:grid;gap:12px}
 #nbAssignQuote{font-style:italic;font-size:.9rem;color:var(--muted);margin:0;border-left:3px solid var(--accent);padding-left:10px}
@@ -2406,7 +2410,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null,view:"chars",editingLog:null};
+const NB={pending:null,view:"chars",editingLog:null,collapsed:new Set()};
 function openNbAssign(info){
   if(!info.anchor){toast("Could not save that selection");return}
   NB.pending=info;
@@ -2453,9 +2457,15 @@ function nbColorFor(entryId){        // stable per-character color, shared by th
   return TABCOL[(idx<0?0:idx)%TABCOL.length];
 }
 function nbFlashChar(entryId){
+  NB.collapsed.delete(entryId);
   requestAnimationFrame(()=>{
     const card=$("nbBody").querySelector('.nbChar[data-id="'+entryId+'"]');
-    if(card){card.scrollIntoView({block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200)}
+    if(card){
+      card.classList.remove("collapsed");
+      const head=card.querySelector(".nbCharHead");
+      if(head){head.setAttribute("aria-expanded","true");head.setAttribute("aria-label","Collapse "+(card.querySelector(".nbCharHead b")?.textContent||"")+"'s passages")}
+      card.scrollIntoView({block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200);
+    }
   });
 }
 function nbSetView(v){
@@ -2470,18 +2480,31 @@ function renderNbChars(){
   const grid=document.createElement("div");grid.className="nbCharsGrid";
   chars.forEach(ch=>{
     const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
-    const card=document.createElement("div");card.className="nbChar";card.dataset.id=ch.id;
-    const head=document.createElement("div");head.className="nbCharHead";
+    const collapsed=NB.collapsed.has(ch.id);
+    const card=document.createElement("div");card.className="nbChar"+(collapsed?" collapsed":"");card.dataset.id=ch.id;
+    const head=document.createElement("div");head.className="nbCharHead";head.tabIndex=0;head.setAttribute("role","button");
+    head.setAttribute("aria-expanded",String(!collapsed));
+    head.setAttribute("aria-label",(collapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
+    const car=document.createElement("span");car.className="nbCaret";car.setAttribute("aria-hidden","true");car.textContent="▾";
     const nm=document.createElement("b");nm.textContent=ch.name;
     const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
     const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name+" and all of its passages");del.textContent="×";
-    del.onclick=()=>{
+    del.onclick=(e)=>{
+      e.stopPropagation();
       if(!confirm("Delete "+ch.name+" and all "+notes.length+" saved passage(s)?"))return;
       book.nbNotes=nbNotesOf().filter(n=>n.entryId!==ch.id);
       book.nbEntries=nbEntriesOf().filter(e=>e.id!==ch.id);
       putBook(book);refreshMarks();renderNb();
     };
-    head.append(nm,cnt,del);
+    const toggle=()=>{
+      const isCollapsed=card.classList.toggle("collapsed");
+      if(isCollapsed)NB.collapsed.add(ch.id);else NB.collapsed.delete(ch.id);
+      head.setAttribute("aria-expanded",String(!isCollapsed));
+      head.setAttribute("aria-label",(isCollapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
+    };
+    head.onclick=toggle;
+    head.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}};
+    head.append(car,nm,cnt,del);
     const ul=document.createElement("ul");ul.className="notes";
     notes.forEach(n=>{
       const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
