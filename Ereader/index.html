@@ -2410,7 +2410,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null,view:"chars",editingLog:null,collapsed:new Set()};
+const NB={pending:null,view:"chars",editingLog:null,expanded:new Set()};
 function openNbAssign(info){
   if(!info.anchor){toast("Could not save that selection");return}
   NB.pending=info;
@@ -2457,7 +2457,7 @@ function nbColorFor(entryId){        // stable per-character color, shared by th
   return TABCOL[(idx<0?0:idx)%TABCOL.length];
 }
 function nbFlashChar(entryId){
-  NB.collapsed.delete(entryId);
+  NB.expanded.add(entryId);
   requestAnimationFrame(()=>{
     const card=$("nbBody").querySelector('.nbChar[data-id="'+entryId+'"]');
     if(card){
@@ -2480,7 +2480,7 @@ function renderNbChars(){
   const grid=document.createElement("div");grid.className="nbCharsGrid";
   chars.forEach(ch=>{
     const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
-    const collapsed=NB.collapsed.has(ch.id);
+    const collapsed=!NB.expanded.has(ch.id);
     const card=document.createElement("div");card.className="nbChar"+(collapsed?" collapsed":"");card.dataset.id=ch.id;
     const head=document.createElement("div");head.className="nbCharHead";head.tabIndex=0;head.setAttribute("role","button");
     head.setAttribute("aria-expanded",String(!collapsed));
@@ -2498,7 +2498,7 @@ function renderNbChars(){
     };
     const toggle=()=>{
       const isCollapsed=card.classList.toggle("collapsed");
-      if(isCollapsed)NB.collapsed.add(ch.id);else NB.collapsed.delete(ch.id);
+      if(isCollapsed)NB.expanded.delete(ch.id);else NB.expanded.add(ch.id);
       head.setAttribute("aria-expanded",String(!isCollapsed));
       head.setAttribute("aria-label",(isCollapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
     };
