@@ -50,7 +50,10 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 #srchBox .na{font-style:italic}
 #nbBody{padding:14px;overflow:auto;display:grid;gap:12px;flex:1;min-height:0;align-content:start}
 #nbBody>.note{border:0;padding:0}
-.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.nbCharsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
+.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;min-width:0}
 .nbCharHead{display:flex;align-items:center;gap:8px}
 .nbCharHead b{flex:1;font-size:.95rem}
 .nbCharHead .cnt{font-size:.78rem;color:var(--muted)}
@@ -2464,6 +2467,7 @@ function renderNbChars(){
   const box=$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   if(!chars.length){box.append(qzEl("p","note","Select a passage in the book and choose “Character” to save it here, to an existing character or a new one."));return}
+  const grid=document.createElement("div");grid.className="nbCharsGrid";
   chars.forEach(ch=>{
     const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
     const card=document.createElement("div");card.className="nbChar";card.dataset.id=ch.id;
@@ -2491,8 +2495,9 @@ function renderNbChars(){
       d.onclick=()=>{book.nbNotes=nbNotesOf().filter(x=>x.id!==n.id);putBook(book);refreshMarks();renderNb()};
       li.append(go,d);ul.append(li);
     });
-    card.append(head,ul);box.append(card);
+    card.append(head,ul);grid.append(card);
   });
+  box.append(grid);
 }
 /* timeline: one lane per character, dots placed by how far into the book (by word count) each saved passage falls */
 let NBPCT={id:null,counts:null};
