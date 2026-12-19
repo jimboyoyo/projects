@@ -75,6 +75,14 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbRelRow .del{position:static;flex:none;background:none;border:0;cursor:pointer;color:var(--muted);font-size:1rem;padding:0 2px}
 .nbRelAdd{display:flex;align-items:center;gap:6px}
 .nbRelAdd select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit;font-size:.82rem;color:var(--fg)}
+.nbBmWrap{display:grid;gap:12px}
+.nbTagRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nbTagChip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font-size:.78rem;display:inline-flex;align-items:center;gap:3px;color:var(--fg)}
+.nbTagChip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;line-height:1;padding:2px 5px}
+.nbTagAdd{border:1px dashed var(--line);border-radius:999px;background:none;font:inherit;font-size:.78rem;color:var(--fg);padding:3px 10px;width:7rem;box-sizing:border-box}
+.nbTagAdd::placeholder{color:var(--muted)}
+.nbTagFilterBtn{cursor:pointer;padding:3px 10px}
+.nbTagFilterBtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .nbChar.flash{outline:2px solid #8a5fd1;outline-offset:2px;transition:outline-color .6s}
 #nbAssignBody{padding:14px;display:grid;gap:12px}
 #nbAssignQuote{font-style:italic;font-size:.9rem;color:var(--muted);margin:0;border-left:3px solid var(--accent);padding-left:10px}
@@ -610,7 +618,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:80vw;height:80vh;max-height:80vh">
   <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
-  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button></div>
+  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button><button type="button" data-v="bookmarks" aria-selected="false">Bookmarks</button></div>
   <div id="nbBody"></div>
 </div></div>
 <div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
@@ -2435,7 +2443,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null,view:"chars",editingLog:null,expanded:new Set()};
+const NB={pending:null,view:"chars",editingLog:null,expanded:new Set(),bmFilter:null};
 function openNbAssign(info){
   if(!info.anchor){toast("Could not save that selection");return}
   NB.pending=info;
@@ -2475,7 +2483,7 @@ $("nbAssignSave").onclick=()=>{
   putBook(book);refreshMarks();renderNb();
   toast("Saved to "+entry.name);
 };
-function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():renderNbChars()}
+function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():renderNbChars()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const idx=all.findIndex(c=>c.id===entryId);
@@ -2723,6 +2731,82 @@ function renderNbLog(){
     });
     wrap.append(ul);
   }
+  box.append(wrap);
+}
+/* bookmarks in the auto-notebook: every page/passage bookmark, each taggable with one or more hashtags and filterable by them */
+function bmDefaults(b){b.tags=b.tags||[];return b}
+function allBmTags(){
+  const s=new Set();
+  marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>s.add(t))});
+  return [...s].sort();
+}
+function tagEditor(tags,onChange){
+  const wrap=document.createElement("div");wrap.className="nbTagRow";
+  const input=document.createElement("input");input.type="text";input.className="nbTagAdd";input.maxLength=24;input.autocomplete="off";
+  const renderChips=()=>{
+    wrap.querySelectorAll(".nbTagChip").forEach(c=>c.remove());
+    input.placeholder=tags.length?"+ tag":"+ tag (optional)";
+    tags.forEach(t=>{
+      const chip=document.createElement("span");chip.className="nbTagChip";
+      chip.append(document.createTextNode("#"+t));
+      const rm=document.createElement("button");rm.type="button";rm.setAttribute("aria-label","Remove tag #"+t);rm.textContent="×";
+      rm.onclick=()=>{tags=tags.filter(x=>x!==t);onChange(tags);renderChips()};
+      chip.append(rm);wrap.insertBefore(chip,input);
+    });
+  };
+  const addTag=()=>{
+    let v=input.value.trim().toLowerCase().replace(/^#+/,"").replace(/[^a-z0-9_-]+/g,"");
+    input.value="";
+    if(!v)return;
+    v=v.slice(0,24);
+    if(tags.length>=8){toast("Up to 8 tags per bookmark");return}
+    if(!tags.includes(v)){tags=tags.concat([v]);onChange(tags)}
+    renderChips();
+  };
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag()}});
+  input.onblur=addTag;
+  wrap.append(input);
+  renderChips();
+  return wrap;
+}
+function renderNbBookmarks(){
+  const box=$("nbBody");box.textContent="";
+  const all=marksOf();
+  if(!all.length){box.append(qzEl("p","note","Bookmark a page (the ribbon icon, or “B”) or a selected passage (choose “Bookmark”), and it shows up here, taggable with hashtags."));return}
+  const wrap=document.createElement("div");wrap.className="nbBmWrap";
+  const tags=allBmTags();
+  if(NB.bmFilter&&!tags.includes(NB.bmFilter))NB.bmFilter=null;
+  if(tags.length){
+    const filterRow=document.createElement("div");filterRow.className="nbTagRow nbTagFilter";
+    const allChip=document.createElement("button");allChip.type="button";allChip.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter?"":" active");allChip.textContent="All";
+    allChip.onclick=()=>{NB.bmFilter=null;renderNb()};
+    filterRow.append(allChip);
+    tags.forEach(t=>{
+      const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter===t?" active":"");c.textContent="#"+t;
+      c.onclick=()=>{NB.bmFilter=(NB.bmFilter===t?null:t);renderNb()};
+      filterRow.append(c);
+    });
+    wrap.append(filterRow);
+  }
+  const key=b=>b.type==="page"?b.s:(b.a0?b.a0.s0:0);
+  const list=all.filter(b=>{bmDefaults(b);return !NB.bmFilter||b.tags.includes(NB.bmFilter)}).slice().sort((x,y)=>x.c-y.c||key(x)-key(y));
+  if(!list.length){
+    wrap.append(qzEl("p","note","No bookmarks tagged #"+NB.bmFilter+"."));box.append(wrap);return;
+  }
+  const ul=document.createElement("ul");ul.className="notes";
+  list.forEach(b=>{
+    const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
+    const q=document.createElement("span");q.className="nq";
+    const tg=document.createElement("span");tg.className="tag";tg.textContent=b.type==="page"?"Page":"Passage";
+    q.append(tg,document.createTextNode("“"+(b.q.length>70?b.q.slice(0,70)+"…":b.q)+"”"));
+    const a=document.createElement("span");a.className="na";a.textContent=book.chapters[b.c]?book.chapters[b.c].title:"";
+    go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
+    const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete bookmark");d.textContent="×";
+    d.onclick=()=>{removeBookmark(b);renderNb()};
+    li.append(go,d,tagEditor(b.tags,ts=>{b.tags=ts;putBook(book);renderNb()}));
+    ul.append(li);
+  });
+  wrap.append(ul);
   box.append(wrap);
 }
 /* map: who appears alongside whom -- an edge is drawn whenever two characters each have a saved passage in the same chapter */
