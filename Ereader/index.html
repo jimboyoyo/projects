@@ -54,10 +54,13 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 @media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
 .nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;min-width:0}
-.nbCharHead{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:6px}
+.nbCharHead{display:grid;gap:4px;cursor:pointer;border-radius:6px}
 .nbCharHead:focus-visible{outline:2px solid var(--acc,#8a5fd1);outline-offset:2px}
+.nbCharHeadRow{display:flex;align-items:center;gap:8px}
 .nbCharHead b{flex:1;font-size:.95rem}
 .nbCharHead .cnt{font-size:.78rem;color:var(--muted)}
+.nbQuickFacts{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbChar:not(.collapsed) .nbQuickFacts{display:none}
 .nbCaret{font-size:.7rem;color:var(--muted);transition:transform .15s;display:inline-block}
 .nbChar.collapsed .nbCaret{transform:rotate(-90deg)}
 .nbChar.collapsed .nbCharBody{display:none}
@@ -2527,9 +2530,22 @@ function renderNbChars(){
     };
     head.onclick=toggle;
     head.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}};
-    head.append(car,nm,cnt,del);
+    const topRow=document.createElement("div");topRow.className="nbCharHeadRow";
+    topRow.append(car,nm,cnt,del);
+    head.append(topRow);
 
     nbCharDefaults(ch);
+    const facts=[];
+    if(ch.looks)facts.push(ch.looks.length>50?ch.looks.slice(0,50)+"…":ch.looks);
+    if(ch.persona)facts.push(ch.persona.length>50?ch.persona.slice(0,50)+"…":ch.persona);
+    const relNames=ch.relations.map(r=>{const t=nbEntriesOf().find(e=>e.id===r.id);return t?t.name:null}).filter(Boolean);
+    if(relNames.length)facts.push("→ "+relNames.join(", "));
+    if(facts.length){
+      const qf=document.createElement("div");qf.className="nbQuickFacts";
+      qf.textContent=facts.join(" · ");
+      head.append(qf);
+    }
+
     const body=document.createElement("div");body.className="nbCharBody";
 
     body.append(
