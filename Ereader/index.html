@@ -2740,9 +2740,13 @@ function allBmTags(){
   marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>s.add(t))});
   return [...s].sort();
 }
-function tagEditor(tags,onChange){
+let tagEditorSeq=0;
+function tagEditor(tags,onChange,suggestions){
   const wrap=document.createElement("div");wrap.className="nbTagRow";
-  const input=document.createElement("input");input.type="text";input.className="nbTagAdd";input.maxLength=24;input.autocomplete="off";
+  const dlId="nbTagDl"+(++tagEditorSeq);
+  const dl=document.createElement("datalist");dl.id=dlId;
+  (suggestions||[]).filter(t=>!tags.includes(t)).forEach(t=>{const o=document.createElement("option");o.value=t;dl.append(o)});
+  const input=document.createElement("input");input.type="text";input.className="nbTagAdd";input.maxLength=24;input.autocomplete="off";input.setAttribute("list",dlId);
   const renderChips=()=>{
     wrap.querySelectorAll(".nbTagChip").forEach(c=>c.remove());
     input.placeholder=tags.length?"+ tag":"+ tag (optional)";
@@ -2765,7 +2769,7 @@ function tagEditor(tags,onChange){
   };
   input.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag()}});
   input.onblur=addTag;
-  wrap.append(input);
+  wrap.append(input,dl);
   renderChips();
   return wrap;
 }
@@ -2803,7 +2807,7 @@ function renderNbBookmarks(){
     go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete bookmark");d.textContent="×";
     d.onclick=()=>{removeBookmark(b);renderNb()};
-    li.append(go,d,tagEditor(b.tags,ts=>{b.tags=ts;putBook(book);renderNb()}));
+    li.append(go,d,tagEditor(b.tags,ts=>{b.tags=ts;putBook(book);renderNb()},tags));
     ul.append(li);
   });
   wrap.append(ul);
