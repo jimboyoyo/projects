@@ -53,11 +53,14 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbCharsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
 @media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
-.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;min-width:0}
-.nbCharHead{display:grid;gap:4px;cursor:pointer;border-radius:6px}
+.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.nbCharHead{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;cursor:pointer;border-radius:6px}
 .nbCharHead:focus-visible{outline:2px solid var(--acc,#8a5fd1);outline-offset:2px}
 .nbCharHeadRow{display:flex;align-items:center;gap:8px}
-.nbCharHead b{flex:1;font-size:.95rem}
+.nbCharHead b{flex:1;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbEditBtn{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;padding:2px 5px;line-height:1;flex:none}
+.nbEditBtn:hover{color:var(--fg)}
+.nbNameEdit{flex:1;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font:inherit;font-weight:600;font-size:.95rem;color:var(--fg)}
 .nbCharHead .cnt{font-size:.78rem;color:var(--muted)}
 .nbQuickFacts{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nbChar:not(.collapsed) .nbQuickFacts{display:none}
@@ -2520,6 +2523,34 @@ function renderNbChars(){
     head.setAttribute("aria-label",(collapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
     const car=document.createElement("span");car.className="nbCaret";car.setAttribute("aria-hidden","true");car.textContent="▾";
     const nm=document.createElement("b");nm.textContent=ch.name;
+    const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="nbEditBtn";editBtn.setAttribute("aria-label","Rename "+ch.name);editBtn.textContent="✎";
+    editBtn.onclick=(e)=>{
+      e.stopPropagation();
+      const nameInput=document.createElement("input");nameInput.type="text";nameInput.className="nbNameEdit";nameInput.maxLength=60;nameInput.autocomplete="off";nameInput.value=ch.name;
+      let done=false;
+      const finish=(commit)=>{
+        if(done)return;        // re-rendering below detaches the input, which fires its own native blur -- ignore that echo
+        done=true;
+        if(commit){
+          const v=nameInput.value.trim().slice(0,60);
+          if(v&&v.toLowerCase()!==ch.name.toLowerCase()){
+            const clash=nbChars().find(c=>c.id!==ch.id&&c.name.toLowerCase()===v.toLowerCase());
+            if(clash){toast("Already a character named "+clash.name);renderNb();return}
+            ch.name=v;putBook(book);
+          }
+        }
+        renderNb();
+      };
+      nameInput.addEventListener("keydown",ev=>{
+        ev.stopPropagation();
+        if(ev.key==="Enter"){ev.preventDefault();finish(true)}
+        else if(ev.key==="Escape"){ev.preventDefault();finish(false)}
+      });
+      nameInput.onblur=()=>finish(true);
+      nm.replaceWith(nameInput);
+      editBtn.hidden=true;cnt.hidden=true;del.hidden=true;   // give the name field the row's room while editing
+      nameInput.focus();nameInput.select();
+    };
     const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
     const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name+" and all of its passages");del.textContent="×";
     del.onclick=(e)=>{
@@ -2539,7 +2570,7 @@ function renderNbChars(){
     head.onclick=toggle;
     head.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}};
     const topRow=document.createElement("div");topRow.className="nbCharHeadRow";
-    topRow.append(car,nm,cnt,del);
+    topRow.append(car,nm,editBtn,cnt,del);
     head.append(topRow);
 
     nbCharDefaults(ch);
