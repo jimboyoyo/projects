@@ -80,6 +80,8 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbRelAdd select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit;font-size:.82rem;color:var(--fg)}
 .nbBmWrap{display:grid;gap:12px}
 .nbTagRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nbTagCloud{align-items:baseline;row-gap:8px}
+.nbTagCloud .nbTagChip{line-height:1.2}
 .nbTagChip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font-size:.78rem;display:inline-flex;align-items:center;gap:3px;color:var(--fg)}
 .nbTagChip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;line-height:1;padding:2px 5px}
 .nbTagAdd{border:1px dashed var(--line);border-radius:999px;background:none;font:inherit;font-size:.78rem;color:var(--fg);padding:3px 10px;width:7rem;box-sizing:border-box}
@@ -2781,6 +2783,11 @@ function allBmTags(){
   marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>s.add(t))});
   return [...s].sort();
 }
+function bmTagCounts(){      // how many bookmarks use each tag, for sizing the tag cloud
+  const m=new Map();
+  marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>m.set(t,(m.get(t)||0)+1))});
+  return m;
+}
 let tagEditorSeq=0;
 function tagEditor(tags,onChange,suggestions){
   const wrap=document.createElement("div");wrap.className="nbTagRow";
@@ -2819,15 +2826,20 @@ function renderNbBookmarks(){
   const all=marksOf();
   if(!all.length){box.append(qzEl("p","note","Bookmark a page (the ribbon icon, or “B”) or a selected passage (choose “Bookmark”), and it shows up here, taggable with hashtags."));return}
   const wrap=document.createElement("div");wrap.className="nbBmWrap";
-  const tags=allBmTags();
+  const counts=bmTagCounts();
+  const tags=[...counts.keys()].sort();
   if(NB.bmFilter&&!tags.includes(NB.bmFilter))NB.bmFilter=null;
-  if(tags.length){
-    const filterRow=document.createElement("div");filterRow.className="nbTagRow nbTagFilter";
+  if(tags.length){      // a tag cloud doubles as the filter row -- size shows how often each tag is used
+    const nums=tags.map(t=>counts.get(t)),maxN=Math.max(...nums),minN=Math.min(...nums);
+    const filterRow=document.createElement("div");filterRow.className="nbTagRow nbTagFilter nbTagCloud";
     const allChip=document.createElement("button");allChip.type="button";allChip.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter?"":" active");allChip.textContent="All";
     allChip.onclick=()=>{NB.bmFilter=null;renderNb()};
     filterRow.append(allChip);
     tags.forEach(t=>{
-      const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter===t?" active":"");c.textContent="#"+t;
+      const n=counts.get(t),scale=maxN===minN?1:(n-minN)/(maxN-minN);
+      const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter===t?" active":"");
+      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"rem";
+      c.title=n+(n===1?" bookmark":" bookmarks")+" tagged #"+t;
       c.onclick=()=>{NB.bmFilter=(NB.bmFilter===t?null:t);renderNb()};
       filterRow.append(c);
     });
