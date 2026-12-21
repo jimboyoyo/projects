@@ -83,7 +83,7 @@ The magnifying-glass button in the header searches the whole book, not just the 
 
 The "?" button in the header (needs AI access — your own key, or the class relay) writes one short multiple-choice question about the page currently on screen, with three options and a one-line explanation of the right answer once you pick one.
 
-Every one made is saved to the book — right alongside the page it was about — so it can be reviewed later: the auto-notebook's **Checks** tab lists each one with its question, which chapter it's from, and its result (Correct, Incorrect with the right answer shown, or Unanswered if the dialog was closed before picking). Clicking one jumps back to that page (and closes the notebook); the × removes it. This history travels with the rest of a book's state when syncing across devices is on.
+Every one made is saved to the book — right alongside the page it was about — so it can be reviewed later: the auto-notebook's **Checks** tab lists each one with its question, which chapter it's from, its result (Correct, Incorrect, or Unanswered if the dialog was closed before picking), and the right answer. Clicking one jumps back to that page (and closes the notebook); the × removes it. This history travels with the rest of a book's state when syncing across devices is on.
 
 Pressing the button again on the same page always writes a brand new question — earlier attempts for that page are kept, not replaced, so a student (or a teacher looking over their shoulder) can see every attempt, not just the latest.
 

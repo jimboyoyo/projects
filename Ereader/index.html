@@ -3677,7 +3677,7 @@ function renderNbComp(){      // every comprehension check made for this book, m
     q.append(document.createTextNode(r.q));
     const a=document.createElement("span");a.className="na";
     const ch=book.chapters[r.c];
-    a.textContent=(ch?ch.title:"Chapter "+(r.c+1))+" · "+compDifficultyLabel(r.diff)+" · "+timeAgo(r.t)+(r.picked!=null&&!r.ok?" · right answer: "+r.opts[r.right]:"");
+    a.textContent=(ch?ch.title:"Chapter "+(r.c+1))+" · "+compDifficultyLabel(r.diff)+" · "+timeAgo(r.t)+" · right answer: "+r.opts[r.right];
     go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;closeAll();if(book.pos.c!==r.c)showChapter(r.c,0);const rr=V.sents[r.s];if(rr)goPage(pageOf(rr.el),true)};
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this comprehension check");d.textContent="×";
     d.onclick=()=>{compOf().splice(compOf().indexOf(r),1);putBook(book);renderNbComp()};
