@@ -255,6 +255,7 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .bub.below .tail{top:-8px;border-width:1px 0 0 1px}
 .bub .bq{color:var(--muted);font-size:.8rem;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
 .bub .ba{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.bub #bTags{margin-top:8px}
 .bub .ba.wait,.bub .ba.err{color:var(--muted)}
 .bub .bf{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .bub .bf button{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:.8rem;cursor:pointer}
@@ -653,7 +654,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div id="wlTip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove bookmark</button><button id="bPin" type="button">Pin to margin</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
+<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove bookmark</button><button id="bPin" type="button">Pin to margin</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <script>
@@ -2073,6 +2074,12 @@ function setBub(o){
   $("bModes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(!!LK.cur&&b.dataset.m===LK.cur.mode)));
   $("bPin").hidden=$("bCopy").hidden=!o.canPin||!!o.bookmark;
   $("bBm").hidden=!o.bookmark;$("bBm").textContent=o.bmLabel||"Remove bookmark";
+  const bt=$("bTags");bt.textContent="";
+  if(o.bookmarkObj){
+    bmDefaults(o.bookmarkObj);
+    bt.hidden=false;
+    bt.append(tagEditor(o.bookmarkObj.tags,ts=>{o.bookmarkObj.tags=ts;putBook(book)},allBmTags()));
+  }else bt.hidden=true;
   const ex=LK.cur&&LK.cur.anchor&&!o.bookmark?findNote(LK.cur.c,LK.cur.anchor):null;
   $("bPin").textContent=!ex?"Pin to margin":(ex.mode===LK.cur.mode&&ex.a===LK.cur.a?"Remove pin":"Replace pin");
   placeBub();
@@ -2366,7 +2373,7 @@ function openMark(mk){
   }else{
     const b=marksOf().find(x=>x.id===id);if(!b)return;
     LK.cur={c:b.c,bmId:id,q:b.q,mode:"explain"};
-    setBub({q:short(b.q),a:"Bookmarked passage.",bookmark:true});
+    setBub({q:short(b.q),a:"Bookmarked passage.",bookmark:true,bookmarkObj:b});
   }
 }
 
@@ -2418,9 +2425,12 @@ function addPassageBookmark(info){
   if(!info.anchor){toast("Could not bookmark that selection");return}
   const c=book.pos.c;
   if(marksOf().some(b=>b.type==="passage"&&b.c===c&&sameAnchor(b.a0,info.anchor))){toast("Already bookmarked");return}
-  marksOf().push({id:Date.now(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
-  try{getSelection().removeAllRanges()}catch(e){}
-  pill.hidden=true;putBook(book);refreshMarks();renderBookmarks();toast("Passage bookmarked");
+  const b=bmDefaults({id:Date.now(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
+  marksOf().push(b);
+  pill.hidden=true;putBook(book);refreshMarks();renderBookmarks();
+  bubClose(false);showBub({first:info.rects[0],last:info.rects[info.rects.length-1]});
+  LK.info=null;LK.cur={c,bmId:b.id,q:b.q,mode:"explain"};
+  setBub({q:short(b.q),a:"Bookmarked passage.",bookmark:true,bookmarkObj:b});
 }
 function removeBookmark(b){marksOf().splice(marksOf().indexOf(b),1);putBook(book);refreshMarks();renderBookmarks()}
 function jumpToBookmark(b){
