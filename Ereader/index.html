@@ -517,7 +517,7 @@ html.reading{overflow:hidden}
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
-<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="cqH" style="margin-top:18px" hidden>Comprehension checks</h3><ul class="notes" id="cqs"></ul><h3 id="bmH" style="margin-top:18px" hidden>Bookmarks</h3><ul class="notes" id="bms"></ul><h3 id="notesH" style="margin-top:18px" hidden>Margin notes</h3><ul class="notes" id="notes"></ul></nav>
+<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="bmH" style="margin-top:18px" hidden>Bookmarks</h3><ul class="notes" id="bms"></ul><h3 id="notesH" style="margin-top:18px" hidden>Margin notes</h3><ul class="notes" id="notes"></ul></nav>
 <aside class="sheet" id="sheet" hidden aria-label="Reading settings">
   <section class="aa">
   <h3>Reading</h3>
@@ -621,7 +621,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:80vw;height:80vh;max-height:80vh">
   <div class="lbh"><strong style="flex:1">Auto-notebook</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
-  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button><button type="button" data-v="bookmarks" aria-selected="false">Bookmarks</button><button type="button" data-v="wordlist" aria-selected="false">Wordlist</button></div>
+  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button><button type="button" data-v="bookmarks" aria-selected="false">Bookmarks</button><button type="button" data-v="wordlist" aria-selected="false">Wordlist</button><button type="button" data-v="comp" aria-selected="false">Checks</button></div>
   <div id="nbBody"></div>
 </div></div>
 <div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
@@ -2486,7 +2486,7 @@ $("nbAssignSave").onclick=()=>{
   putBook(book);refreshMarks();renderNb();
   toast("Saved to "+entry.name);
 };
-function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():renderNbChars()}
+function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():NB.view==="comp"?renderNbComp():renderNbChars()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const idx=all.findIndex(c=>c.id===entryId);
@@ -3659,10 +3659,13 @@ function compParse(t){
 const CQ={busy:false,ctl:null,cur:null,rec:null,answered:false};
 function compUI(){const b=$("compBtn");if(b)b.hidden=!(book&&!$("reader").hidden&&hasAI())}
 function compOf(){return book.comp||(book.comp=[])}
-function renderComp(){      // every comprehension check made for this book, most recent first, with its result
-  const ul=$("cqs");ul.textContent="";
+function renderComp(){if(NB.view==="comp")renderNbComp()}   // the comprehension-check history lives in the auto-notebook; only rebuild it while that tab is showing
+function renderNbComp(){      // every comprehension check made for this book, most recent first, with its result
+  const box=$("nbBody");box.textContent="";
   const all=(book&&book.comp||[]).slice().sort((a,b)=>b.t-a.t);
-  $("cqH").hidden=!all.length;$("cqH").textContent="Comprehension checks ("+all.length+")";
+  if(!all.length){box.append(qzEl("p","note","Press the question-mark button while reading to check your understanding of the page, and it shows up here with your result."));return}
+  const wrap=document.createElement("div");wrap.className="nbBmWrap";
+  const ul=document.createElement("ul");ul.className="notes";
   all.forEach(r=>{
     const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
     const q=document.createElement("span");q.className="nq";
@@ -3675,11 +3678,12 @@ function renderComp(){      // every comprehension check made for this book, mos
     const a=document.createElement("span");a.className="na";
     const ch=book.chapters[r.c];
     a.textContent=(ch?ch.title:"Chapter "+(r.c+1))+" · "+compDifficultyLabel(r.diff)+" · "+timeAgo(r.t)+(r.picked!=null&&!r.ok?" · right answer: "+r.opts[r.right]:"");
-    go.append(q,a);go.onclick=()=>{closeAll();if(book.pos.c!==r.c)showChapter(r.c,0);const rr=V.sents[r.s];if(rr)goPage(pageOf(rr.el),true)};
+    go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;closeAll();if(book.pos.c!==r.c)showChapter(r.c,0);const rr=V.sents[r.s];if(rr)goPage(pageOf(rr.el),true)};
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this comprehension check");d.textContent="×";
-    d.onclick=()=>{compOf().splice(compOf().indexOf(r),1);putBook(book);renderComp()};
+    d.onclick=()=>{compOf().splice(compOf().indexOf(r),1);putBook(book);renderNbComp()};
     li.append(go,d);ul.append(li);
   });
+  wrap.append(ul);box.append(wrap);
 }
 function compNote(title,text){
   const b=$("compBody");b.textContent="";
