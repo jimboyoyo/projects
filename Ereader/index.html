@@ -2855,7 +2855,7 @@ function renderNbBookmarks(){
     const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
     const q=document.createElement("span");q.className="nq";
     const tg=document.createElement("span");tg.className="tag";tg.textContent=b.type==="page"?"Page":"Passage";
-    q.append(tg,document.createTextNode("“"+(b.q.length>70?b.q.slice(0,70)+"…":b.q)+"”"));
+    q.append(tg,document.createTextNode("“"+b.q+"”"));
     const a=document.createElement("span");a.className="na";a.textContent=book.chapters[b.c]?book.chapters[b.c].title:"";
     go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete bookmark");d.textContent="×";
