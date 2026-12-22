@@ -111,7 +111,7 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbAxis span:first-child{transform:none}
 .nbAxis span:last-child{transform:translateX(-100%)}
 .nbMap{display:flex;justify-content:center;padding:6px 0}
-.nbMapSvg{width:100%;max-width:min(560px,70vh);height:auto}
+.nbMapSvg{width:100%;max-width:820px;max-height:68vh;height:auto}
 .nbEdge{stroke:color-mix(in srgb,var(--fg) 35%,transparent)}
 .nbMapNode{cursor:pointer}
 .nbMapNode circle{stroke:var(--bg);stroke-width:2;transition:stroke-width .15s}
@@ -2894,6 +2894,69 @@ function nbEdgeData(){
   }
   return {chars,edges};
 }
+/* group characters into connected clusters (by shared-chapter edges) first, lay the clusters themselves out so they don't overlap, then run a small force simulation inside each cluster -- so characters who never appear together drift apart into their own group instead of being forced onto one crowded ring */
+function nbComponents(chars,edges){
+  const adj=new Map(chars.map(c=>[c.id,[]]));
+  edges.forEach(e=>{adj.get(e.a.id).push(e.b.id);adj.get(e.b.id).push(e.a.id)});
+  const seen=new Set(),comps=[];
+  chars.forEach(c=>{
+    if(seen.has(c.id))return;
+    const stack=[c.id],comp=[];seen.add(c.id);
+    while(stack.length){
+      const id=stack.pop();comp.push(id);
+      (adj.get(id)||[]).forEach(nb=>{if(!seen.has(nb)){seen.add(nb);stack.push(nb)}});
+    }
+    comps.push(comp);
+  });
+  return comps.sort((a,b)=>b.length-a.length);   // biggest cluster first, so it anchors near the centre
+}
+function nbForceLayout(chars,edges){
+  const comps=nbComponents(chars,edges),pos={};
+  const clusterRadius=n=>40+32*Math.sqrt(n);
+  const placed=[];
+  comps.forEach((comp,i)=>{
+    const rad=clusterRadius(comp.length);
+    if(i===0){placed.push({x:0,y:0,r:rad});return}
+    let ang=0,r=rad+70,x=0,y=0,tries=0;
+    while(tries<600){
+      x=r*Math.cos(ang);y=r*Math.sin(ang);
+      if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+rad+40))break;
+      ang+=0.35;if(ang>Math.PI*2){ang=0;r+=34}
+      tries++;
+    }
+    placed.push({x,y,r:rad});
+  });
+  comps.forEach((comp,i)=>{
+    const anchor=placed[i],compSet=new Set(comp);
+    const compEdges=edges.filter(e=>compSet.has(e.a.id)&&compSet.has(e.b.id));
+    comp.forEach((id,k)=>{const a=2*Math.PI*k/comp.length;pos[id]={x:anchor.x+Math.cos(a)*22,y:anchor.y+Math.sin(a)*22}});
+    if(comp.length<2)return;   // a lone character just sits at its own cluster anchor
+    const idealLen=74;let temp=1;
+    for(let iter=0;iter<260;iter++){
+      const disp={};comp.forEach(id=>disp[id]={x:0,y:0});
+      for(let a=0;a<comp.length;a++)for(let b=a+1;b<comp.length;b++){
+        const A=comp[a],B=comp[b];
+        let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y,d2=dx*dx+dy*dy;if(d2<0.02)d2=0.02;
+        const d=Math.sqrt(d2),f=(idealLen*idealLen)/d2,ux=dx/d,uy=dy/d;
+        disp[A].x+=ux*f;disp[A].y+=uy*f;disp[B].x-=ux*f;disp[B].y-=uy*f;
+      }
+      compEdges.forEach(e=>{
+        const A=e.a.id,B=e.b.id;
+        let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y;
+        const d=Math.max(0.1,Math.hypot(dx,dy)),f=(d*d)/idealLen*0.06*Math.min(3,e.chapters.length),ux=dx/d,uy=dy/d;
+        disp[A].x-=ux*f;disp[A].y-=uy*f;disp[B].x+=ux*f;disp[B].y+=uy*f;
+      });
+      comp.forEach(id=>{disp[id].x+=(anchor.x-pos[id].x)*0.01;disp[id].y+=(anchor.y-pos[id].y)*0.01});
+      const step=temp*8;
+      comp.forEach(id=>{
+        const dlen=Math.max(0.01,Math.hypot(disp[id].x,disp[id].y)),lim=Math.min(dlen,step);
+        pos[id].x+=disp[id].x/dlen*lim;pos[id].y+=disp[id].y/dlen*lim;
+      });
+      temp*=0.97;
+    }
+  });
+  return pos;
+}
 function renderNbMap(){
   const box=$("nbBody");box.textContent="";
   const {chars,edges}=nbEdgeData();
@@ -2901,10 +2964,14 @@ function renderNbMap(){
     box.append(qzEl("p","note",chars.length?"Save a passage for at least one more character to see how they connect.":"Once passages are saved for at least two characters, this shows how often they appear together."));
     return;
   }
-  const ordered=chars.slice().sort((a,b)=>Math.min(...nbNotesFor(a.id).map(nbNotePct))-Math.min(...nbNotesFor(b.id).map(nbNotePct)));
-  const n=ordered.length,R=130,cx=180,cy=180,pos={};
-  ordered.forEach((ch,i)=>{const a=(2*Math.PI*i/n)-Math.PI/2;pos[ch.id]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
-  const svg=svgEl("svg",{viewBox:"0 0 360 360",class:"nbMapSvg"});
+  const pos=nbForceLayout(chars,edges);
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  chars.forEach(ch=>{
+    const p=pos[ch.id],count=nbNotesFor(ch.id).length,r=12+Math.min(10,count*1.5);
+    minX=Math.min(minX,p.x-r-48);maxX=Math.max(maxX,p.x+r+48);
+    minY=Math.min(minY,p.y-r-22);maxY=Math.max(maxY,p.y+r+30);
+  });
+  const svg=svgEl("svg",{viewBox:minX+" "+minY+" "+(maxX-minX)+" "+(maxY-minY),class:"nbMapSvg"});
   edges.forEach(e=>{
     const p1=pos[e.a.id],p2=pos[e.b.id],w=Math.min(6,1.5+e.chapters.length*1.2);
     const line=svgEl("line",{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,"stroke-width":w,class:"nbEdge"});
@@ -2912,7 +2979,7 @@ function renderNbMap(){
     const title=svgEl("title",{});title.textContent=e.a.name+" & "+e.b.name+" appear together in "+e.chapters.length+(e.chapters.length===1?" chapter":" chapters")+": "+chapNames.join(", ");
     line.append(title);svg.append(line);
   });
-  ordered.forEach(ch=>{
+  chars.forEach(ch=>{
     const p=pos[ch.id],color=nbColorFor(ch.id),count=nbNotesFor(ch.id).length,r=12+Math.min(10,count*1.5);
     const node=svgEl("g",{class:"nbMapNode",tabindex:"0",role:"button","aria-label":ch.name+", "+count+(count===1?" passage":" passages")});
     const circle=svgEl("circle",{cx:p.x,cy:p.y,r,fill:color});
