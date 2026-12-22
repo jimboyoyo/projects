@@ -257,6 +257,8 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .bub.below .tail{top:-8px;border-width:1px 0 0 1px}
 .bub .bq{color:var(--muted);font-size:.8rem;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
 .bub .ba{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.bub #bChars{margin-top:8px}
+.bub #bNote{width:100%;margin-top:8px;font:inherit;font-size:.85rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;resize:vertical;box-sizing:border-box}
 .bub #bTags{margin-top:8px}
 .bub .ba.wait,.bub .ba.err{color:var(--muted)}
 .bub .bf{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
@@ -599,7 +601,7 @@ html.reading{overflow:hidden}
   </section>
 </aside>
 
-<div class="pill" id="askPill" role="toolbar" aria-label="Selected text" hidden><button type="button" data-m="ask" title="Ask your own question about this">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify" title="Rewrite this in simpler words">Simplify</button><button type="button" data-m="analysis">Analyse</button><button type="button" data-m="images" title="Look up pictures of this" hidden>Images</button><span class="sep"></span><button type="button" data-m="bookmark" title="Make a note of this passage">Make a note</button><button type="button" data-m="charnote" title="Save this passage to a character in your auto-notebook">Character</button><button type="button" data-m="word" title="Add this word to the wordlist with a footnote" hidden>Add to wordlist</button></div>
+<div class="pill" id="askPill" role="toolbar" aria-label="Selected text" hidden><button type="button" data-m="ask" title="Ask your own question about this">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify" title="Rewrite this in simpler words">Simplify</button><button type="button" data-m="analysis">Analyse</button><button type="button" data-m="images" title="Look up pictures of this" hidden>Images</button><span class="sep"></span><button type="button" data-m="bookmark" title="Make a note of this passage — add characters, tags or a note afterward">Make a note</button><button type="button" data-m="word" title="Add this word to the wordlist with a footnote" hidden>Add to wordlist</button></div>
 <div class="lb" id="prBox" hidden role="dialog" aria-modal="true" aria-label="Print"><div class="lbc" style="width:min(430px,100%)">
   <div class="lbh"><strong style="flex:1">Print</strong><button class="btn" id="prX" type="button" aria-label="Close">×</button></div>
   <div class="prbody">
@@ -627,16 +629,6 @@ html.reading{overflow:hidden}
   <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button><button type="button" data-v="bookmarks" aria-selected="false">Notes</button><button type="button" data-v="wordlist" aria-selected="false">Wordlist</button><button type="button" data-v="comp" aria-selected="false">Checks</button></div>
   <div id="nbBody"></div>
 </div></div>
-<div class="lb" id="nbAssignBox" hidden role="dialog" aria-modal="true" aria-label="Save to notebook"><div class="lbc" style="width:min(430px,100%)">
-  <div class="lbh"><strong style="flex:1">Save to notebook</strong><button class="btn" id="nbAssignX" type="button" aria-label="Close">×</button></div>
-  <div id="nbAssignBody">
-    <p id="nbAssignQuote"></p>
-    <div class="ctl"><label for="nbAssignSel">Character</label><select id="nbAssignSel"></select></div>
-    <div class="ctl" id="nbNewRow" hidden><label for="nbNewName">New character's name</label><input id="nbNewName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Atticus Finch"></div>
-    <div class="ctl"><label for="nbNoteText">Note (optional)</label><textarea id="nbNoteText" rows="2" maxlength="300" placeholder="Why does this passage matter?"></textarea></div>
-    <button class="btn primary go" id="nbAssignSave" type="button">Save</button>
-  </div>
-</div></div>
 <div class="lb" id="nbLogBox" hidden role="dialog" aria-modal="true" aria-label="Reading log entry"><div class="lbc" style="width:min(430px,100%)">
   <div class="lbh"><strong style="flex:1">Reading log entry</strong><button class="btn" id="nbLogX" type="button" aria-label="Close">×</button></div>
   <div id="nbLogBody">
@@ -656,7 +648,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div id="wlTip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bPin" type="button">Pin to margin</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
+<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bPin" type="button">Pin to margin</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <script>
@@ -1046,7 +1038,7 @@ async function openBook(b){
   $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("nbBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
   $("tline").textContent=b.title+(b.author?" — "+b.author:"");
   {const sl=$("srcLink");let ok=false;try{ok=!!b.source&&/^https?:$/.test(new URL(b.source).protocol)}catch(e){}sl.hidden=!ok;if(ok)sl.href=b.source}
-  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];b.nbLogs=b.nbLogs||[];buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
+  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];b.nbLogs=b.nbLogs||[];migratePassages(b);buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
 }
 function buildToc(){
   const t=$("toc");t.textContent="";
@@ -1366,7 +1358,7 @@ stage.addEventListener("click",e=>{
   const sp=e.target.closest&&e.target.closest(".s");
   if(LF.on){lfClick(e);if(V.open&&sp)voiceJump(Number(sp.dataset.i));return}   // in line focus a click locks the line instead of turning the page
   if(V.open){if(sp){voiceJump(Number(sp.dataset.i));return}}
-  else{const mk=e.target.closest&&e.target.closest("mark.pin,mark.bm,mark.wl,mark.nb");if(mk){mk.classList.contains("nb")?openNbMark(mk):openMark(mk);return}}
+  else{const mk=e.target.closest&&e.target.closest("mark.pin,mark.bm,mark.wl,mark.nb");if(mk){openMark(mk);return}}
   if(FEED.on)return;
   if(x<0.3||x>0.7){turnT=setTimeout(()=>{if(!hasSel())x<0.3?prev():next()},V.open?0:230)}   // short wait so a double-click can select a word instead
 });
@@ -1376,7 +1368,7 @@ stage.addEventListener("touchend",e=>{if(tx0==null||FEED.on)return;const dx=e.ch
 // after a mouse or touch click, hand the keyboard back to the page so Space and the arrow keys control reading
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&e.detail>0)b.blur()});
 addEventListener("keydown",e=>{
-  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden||!$("nbBox").hidden||!$("nbAssignBox").hidden||!$("nbLogBox").hidden)return;
+  if(!$("imgBox").hidden||!$("prBox").hidden||!$("qzBox").hidden||!$("compBox").hidden||!$("srchBox").hidden||!$("nbBox").hidden||!$("nbLogBox").hidden)return;
   const tag=(e.target||{}).tagName||"";
   if($("reader").hidden||/INPUT|SELECT|TEXTAREA/.test(tag)||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key===" "&&tag==="BUTTON")return;                 // space on a focused button presses it
@@ -1953,7 +1945,7 @@ function syncState(b){
   return s;
 }
 function applySyncState(b,s){
-  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];b.nbLogs=s.nbLogs||[];
+  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];b.nbLogs=s.nbLogs||[];migratePassages(b);
   if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
   if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
   if(s.plates){
@@ -2076,12 +2068,17 @@ function setBub(o){
   $("bModes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(!!LK.cur&&b.dataset.m===LK.cur.mode)));
   $("bPin").hidden=$("bCopy").hidden=!o.canPin||!!o.bookmark;
   $("bBm").hidden=!o.bookmark;$("bBm").textContent=o.bmLabel||"Remove note";
-  const bt=$("bTags");bt.textContent="";
+  const ct=$("bChars"),nt=$("bNote"),bt=$("bTags");ct.textContent="";bt.textContent="";
   if(o.bookmarkObj){
-    bmDefaults(o.bookmarkObj);
+    const b=o.bookmarkObj;bmDefaults(b);
+    ct.hidden=false;
+    ct.append(charPicker(b.chars,ids=>{b.chars=ids;putBook(book);refreshMarks()}));
+    nt.hidden=false;nt.value=b.note;
+    nt.oninput=debounce(()=>{b.note=nt.value.slice(0,300);putBook(book)},400);
+    nt.onblur=()=>{b.note=nt.value.slice(0,300);putBook(book)};
     bt.hidden=false;
-    bt.append(tagEditor(o.bookmarkObj.tags,ts=>{o.bookmarkObj.tags=ts;putBook(book)},allBmTags()));
-  }else bt.hidden=true;
+    bt.append(tagEditor(b.tags,ts=>{b.tags=ts;putBook(book)},allBmTags()));
+  }else{ct.hidden=true;nt.hidden=true;bt.hidden=true}
   const ex=LK.cur&&LK.cur.anchor&&!o.bookmark?findNote(LK.cur.c,LK.cur.anchor):null;
   $("bPin").textContent=!ex?"Pin to margin":(ex.mode===LK.cur.mode&&ex.a===LK.cur.a?"Remove pin":"Replace pin");
   placeBub();
@@ -2090,9 +2087,30 @@ function notesOf(){return book?(book.notes=book.notes||[]):[]}
 function wordsOf(){return book?(book.words=book.words||[]):[]}
 function marksOf(){return book?(book.marks=book.marks||[]):[]}
 function nbEntriesOf(){return book?(book.nbEntries=book.nbEntries||[]):[]}
-function nbNotesOf(){return book?(book.nbNotes=book.nbNotes||[]):[]}
+function nbNotesOf(){return book?(book.nbNotes=book.nbNotes||[]):[]}   // legacy array, kept only so migratePassages can fold in data saved before the unification
 function nbChars(){return nbEntriesOf().filter(e=>e.cat==="character")}
-function nbNotesFor(entryId){return nbNotesOf().filter(n=>n.entryId===entryId)}
+/* a passage (book.marks entry) can be linked to any number of characters at once via its optional chars[] -- nbNotesFor reads the one shared list instead of a separate per-character array */
+function nbNotesFor(entryId){return marksOf().filter(b=>{bmDefaults(b);return b.chars.includes(entryId)})}
+/* one-time, silent, backward-compatible upgrade: a passage used to live in two places (book.marks for bookmarks/notes, book.nbNotes for character-linked passages). Fold any leftover book.nbNotes entries into book.marks, matching by anchor so a passage that was both bookmarked and character-linked becomes one entry, not two. */
+function migratePassages(b){
+  // works on the book object passed in directly -- not marksOf()/bmDefaults, which only ever see the currently open book, while this also runs for other books merged in during sync
+  b.marks=b.marks||[];
+  const legacy=b.nbNotes||[];
+  if(legacy.length){
+    legacy.forEach(n=>{
+      const twin=b.marks.find(x=>x.type==="passage"&&x.c===n.c&&x.a0&&n.a0&&sameAnchor(x.a0,n.a0));
+      if(twin){
+        twin.chars=twin.chars||[];twin.note=twin.note||"";twin.tags=twin.tags||[];
+        if(n.entryId&&!twin.chars.includes(n.entryId))twin.chars.push(n.entryId);
+        if(n.note&&!twin.note)twin.note=n.note;
+      }else{
+        b.marks.push({id:n.id,type:"passage",c:n.c,a0:n.a0,q:n.q,t:n.t,chars:n.entryId?[n.entryId]:[],note:n.note||"",tags:[]});
+      }
+    });
+    b.nbNotes=[];
+  }
+  b.marks.forEach(m=>{m.tags=m.tags||[];m.chars=m.chars||[];m.note=m.note||""});   // every passage gets chars/note/tags even if it predates this feature
+}
 function nbCharDefaults(ch){ch.looks=ch.looks||"";ch.persona=ch.persona||"";ch.relations=ch.relations||[];return ch}
 function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),ms)}}
 function nbProfileField(labelText,placeholder,value,onSave){
@@ -2158,8 +2176,7 @@ function refreshMarks(){
   flow.querySelectorAll("mark.pin,mark.bm,mark.wl,mark.nb").forEach(m=>{parents.add(m.parentNode);m.replaceWith(...m.childNodes)});
   parents.forEach(p=>{if(p&&p.normalize)p.normalize()});
   notesOf().forEach(n=>{if(n.c!==book.pos.c)return;if(!n.a0)normNote(n);if(n.a0)wrapAnchor(n.a0,"pin",n.id)});
-  marksOf().forEach(b=>{if(b.type==="passage"&&b.c===book.pos.c&&b.a0)wrapAnchor(b.a0,"bm",b.id)});
-  nbNotesOf().forEach(n=>{if(n.c===book.pos.c&&n.a0)wrapAnchor(n.a0,"nb",n.id)});
+  marksOf().forEach(b=>{if(b.type==="passage"&&b.c===book.pos.c&&b.a0){bmDefaults(b);wrapAnchor(b.a0,b.chars.length?"nb":"bm",b.id)}});
   wordsOf().filter(x=>x.c===book.pos.c&&x.a0).sort((a,b)=>a.a0.s0-b.a0.s0||a.a0.o0-b.a0.o0).forEach((x,i)=>{
     wrapAnchor(x.a0,"wl",x.id);const m=flow.querySelector('mark.wl[data-id="'+x.id+'"]');if(m)m.dataset.n=i+1});
   bmUpdate();fnRender();feedRefresh();
@@ -2339,7 +2356,7 @@ $("bAskQ").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"
 pill.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const info=selectionInfo();if(!info)return;
-  if(b.dataset.m==="bookmark")addPassageBookmark(info);else if(b.dataset.m==="charnote")openNbAssign(info);else if(b.dataset.m==="word")addWord(info);else if(b.dataset.m==="images")openImages(info.text);else runLookup(info,b.dataset.m);
+  if(b.dataset.m==="bookmark")addPassageBookmark(info);else if(b.dataset.m==="word")addWord(info);else if(b.dataset.m==="images")openImages(info.text);else runLookup(info,b.dataset.m);
 });
 $("bModes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!LK.info)return;runLookup(LK.info,b.dataset.m)});
 function saveKey(v){v=(v||"").trim();if(!v)return false;store.set("marginalia.apikey",v);keyNote();return true}
@@ -2426,10 +2443,13 @@ function togglePageBookmark(){
 function addPassageBookmark(info){
   if(!info.anchor){toast("Could not make a note of that selection");return}
   const c=book.pos.c;
-  if(marksOf().some(b=>b.type==="passage"&&b.c===c&&sameAnchor(b.a0,info.anchor))){toast("Already noted");return}
-  const b=bmDefaults({id:Date.now(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
-  marksOf().push(b);
-  pill.hidden=true;putBook(book);refreshMarks();renderBookmarks();
+  let b=marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,info.anchor));
+  if(!b){
+    b=bmDefaults({id:Date.now(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
+    marksOf().push(b);
+    putBook(book);refreshMarks();renderBookmarks();
+  }   // already noted: re-opening just lets the student add characters, a note or tags to it
+  pill.hidden=true;
   bubClose(false);showBub({first:info.rects[0],last:info.rects[info.rects.length-1]});
   LK.info=null;LK.cur={c,bmId:b.id,q:b.q,mode:"explain"};
   setBub({q:short(b.q),a:"Noted.",bookmark:true,bookmarkObj:b});
@@ -2457,47 +2477,8 @@ function renderBookmarks(){
 }
 $("bmBtn").onclick=togglePageBookmark;
 
-/* auto-notebook: students sort selected passages into categories (so far just Character), each with its own saved quotes and optional notes */
-const NB={pending:null,view:"chars",editingLog:null,expanded:new Set(),bmFilter:null};
-function openNbAssign(info){
-  if(!info.anchor){toast("Could not save that selection");return}
-  NB.pending=info;
-  const sel=$("nbAssignSel");sel.textContent="";
-  nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(ch=>{
-    const o=document.createElement("option");o.value=String(ch.id);o.textContent=ch.name;sel.append(o);
-  });
-  const add=document.createElement("option");add.value="__new__";add.textContent="+ New character…";sel.append(add);
-  sel.value=nbChars().length?sel.options[0].value:"__new__";
-  $("nbNewRow").hidden=sel.value!=="__new__";
-  $("nbNewName").value="";$("nbNoteText").value="";
-  $("nbAssignQuote").textContent="“"+short(info.text)+"”";
-  closeAll();bubClose(false);
-  $("nbAssignBox").hidden=false;
-  (sel.value==="__new__"?$("nbNewName"):sel).focus();
-}
-function nbAssignClose(){$("nbAssignBox").hidden=true;NB.pending=null}
-$("nbAssignSel").onchange=()=>{$("nbNewRow").hidden=$("nbAssignSel").value!=="__new__";if(!$("nbNewRow").hidden)$("nbNewName").focus()};
-$("nbAssignX").onclick=nbAssignClose;
-$("nbAssignBox").addEventListener("mousedown",e=>{if(e.target===$("nbAssignBox"))nbAssignClose()});
-$("nbAssignBox").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();nbAssignClose()}});
-$("nbAssignSave").onclick=()=>{
-  const info=NB.pending;if(!info){nbAssignClose();return}
-  let entry;const selV=$("nbAssignSel").value;
-  if(selV==="__new__"){
-    const name=$("nbNewName").value.trim();
-    if(!name){toast("Type the character's name");$("nbNewName").focus();return}
-    entry=nbChars().find(c=>c.name.toLowerCase()===name.toLowerCase());
-    if(!entry){entry={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),cat:"character",name,t:Date.now()};nbEntriesOf().push(entry)}
-  }else{
-    entry=nbEntriesOf().find(e=>String(e.id)===selV);
-    if(!entry){toast("Could not find that character");return}
-  }
-  nbNotesOf().push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),entryId:entry.id,cat:"character",c:book.pos.c,a0:info.anchor,q:info.text.slice(0,300),note:$("nbNoteText").value.trim().slice(0,300),t:Date.now()});
-  try{getSelection().removeAllRanges()}catch(e){}
-  pill.hidden=true;NB.pending=null;$("nbAssignBox").hidden=true;
-  putBook(book);refreshMarks();renderNb();
-  toast("Saved to "+entry.name);
-};
+/* auto-notebook: a saved passage (book.marks) can optionally be linked to one or more characters, via the character picker in its note bub */
+const NB={view:"chars",editingLog:null,expanded:new Set(),bmFilter:null};
 function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():NB.view==="comp"?renderNbComp():renderNbChars()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -2524,7 +2505,7 @@ function nbSetView(v){
 function renderNbChars(){
   const box=$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>nbNotesFor(b.id).length-nbNotesFor(a.id).length||a.name.localeCompare(b.name));
-  if(!chars.length){box.append(qzEl("p","note","Select a passage in the book and choose “Character” to save it here, to an existing character or a new one."));return}
+  if(!chars.length){box.append(qzEl("p","note","Make a note of a passage, then add a character to it (in the note's bub, right after saving) to see them here."));return}
   const grid=document.createElement("div");grid.className="nbCharsGrid";
   chars.forEach(ch=>{
     const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
@@ -2564,11 +2545,11 @@ function renderNbChars(){
       nameInput.focus();nameInput.select();
     };
     const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
-    const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name+" and all of its passages");del.textContent="×";
+    const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name);del.textContent="×";
     del.onclick=(e)=>{
       e.stopPropagation();
-      if(!confirm("Delete "+ch.name+" and all "+notes.length+" saved passage(s)?"))return;
-      book.nbNotes=nbNotesOf().filter(n=>n.entryId!==ch.id);
+      if(!confirm("Delete "+ch.name+"? Their "+notes.length+" saved passage(s) will stay in Notes, no longer linked to a character."))return;
+      marksOf().forEach(b=>{if(b.chars)b.chars=b.chars.filter(x=>x!==ch.id)});
       book.nbEntries=nbEntriesOf().filter(e=>e.id!==ch.id);
       nbChars().forEach(other=>{nbCharDefaults(other);other.relations=other.relations.filter(r=>r.id!==ch.id)});
       putBook(book);refreshMarks();renderNb();
@@ -2645,8 +2626,8 @@ function renderNbChars(){
       a.textContent=book.chapters[n.c]?book.chapters[n.c].title:("Chapter "+(n.c+1));
       go.append(q,a);
       go.onclick=()=>{$("nbBox").hidden=true;closeAll();if(book.pos.c!==n.c)showChapter(n.c,0);const rr=V.sents[n.a0.s0];if(rr)goPage(pageOf(rr.el),true)};
-      const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete this passage");d.textContent="×";
-      d.onclick=()=>{book.nbNotes=nbNotesOf().filter(x=>x.id!==n.id);putBook(book);refreshMarks();renderNb()};
+      const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Unlink this passage from "+ch.name);d.textContent="×";
+      d.onclick=()=>{n.chars=n.chars.filter(x=>x!==ch.id);putBook(book);refreshMarks();renderNb()};
       li.append(go,d);ul.append(li);
     });
     body.append(ul);
@@ -2777,7 +2758,7 @@ function renderNbLog(){
   box.append(wrap);
 }
 /* bookmarks in the auto-notebook: every page/passage bookmark, each taggable with one or more hashtags and filterable by them */
-function bmDefaults(b){b.tags=b.tags||[];return b}
+function bmDefaults(b){b.tags=b.tags||[];b.chars=b.chars||[];b.note=b.note||"";return b}
 function allBmTags(){
   const s=new Set();
   marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>s.add(t))});
@@ -2817,6 +2798,39 @@ function tagEditor(tags,onChange,suggestions){
   };
   input.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag()}});
   input.onblur=addTag;
+  wrap.append(input,dl);
+  renderChips();
+  return wrap;
+}
+/* linking a passage to one or more characters, right from the note bub -- typing an unrecognised name creates that character on the spot */
+function charPicker(ids,onChange){
+  const wrap=document.createElement("div");wrap.className="nbTagRow nbCharRow";
+  const dlId="nbCharDl"+(++tagEditorSeq);
+  const dl=document.createElement("datalist");dl.id=dlId;
+  nbChars().filter(ch=>!ids.includes(ch.id)).forEach(ch=>{const o=document.createElement("option");o.value=ch.name;dl.append(o)});
+  const input=document.createElement("input");input.type="text";input.className="nbTagAdd";input.maxLength=60;input.autocomplete="off";input.setAttribute("list",dlId);
+  const renderChips=()=>{
+    wrap.querySelectorAll(".nbTagChip").forEach(c=>c.remove());
+    input.placeholder=ids.length?"+ character":"+ character (optional)";
+    ids.forEach(id=>{
+      const ch=nbEntriesOf().find(e=>e.id===id);if(!ch)return;
+      const chip=document.createElement("span");chip.className="nbTagChip";
+      chip.append(document.createTextNode(ch.name));
+      const rm=document.createElement("button");rm.type="button";rm.setAttribute("aria-label","Unlink "+ch.name);rm.textContent="×";
+      rm.onclick=()=>{ids=ids.filter(x=>x!==id);onChange(ids);renderChips()};
+      chip.append(rm);wrap.insertBefore(chip,input);
+    });
+  };
+  const addChar=()=>{
+    const v=input.value.trim().slice(0,60);input.value="";
+    if(!v)return;
+    let ch=nbChars().find(c=>c.name.toLowerCase()===v.toLowerCase());
+    if(!ch){ch={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),cat:"character",name:v,t:Date.now()};nbEntriesOf().push(ch);putBook(book)}
+    if(!ids.includes(ch.id)){ids=ids.concat([ch.id]);onChange(ids)}
+    renderChips();
+  };
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addChar()}});
+  input.onblur=addChar;
   wrap.append(input,dl);
   renderChips();
   return wrap;
@@ -2909,11 +2923,6 @@ function renderNbMap(){
     node.append(circle,label);svg.append(node);
   });
   const wrap=document.createElement("div");wrap.className="nbMap";wrap.append(svg);box.append(wrap);
-}
-function openNbMark(mk){
-  const id=mk.dataset.id,n=nbNotesOf().find(x=>String(x.id)===String(id));if(!n)return;
-  closeAll();nbSetView("chars");$("nbBox").hidden=false;
-  nbFlashChar(n.entryId);
 }
 $("nbBtn").onclick=()=>{closeAll();renderNb();$("nbBox").hidden=false};
 $("nbTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nbSetView(b.dataset.v)});
