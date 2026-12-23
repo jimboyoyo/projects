@@ -112,7 +112,8 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbAxis span:last-child{transform:translateX(-100%)}
 .nbMap{display:flex;justify-content:center;padding:6px 0}
 .nbMapSvg{width:100%;max-width:820px;max-height:68vh;height:auto}
-.nbEdge{stroke:color-mix(in srgb,var(--fg) 35%,transparent)}
+.nbEdge{stroke:color-mix(in srgb,var(--fg) 35%,transparent);stroke-dasharray:4 3}
+.nbEdge.nbEdgeDirect{stroke:color-mix(in srgb,var(--fg) 55%,transparent);stroke-dasharray:none}
 .nbMapNode{cursor:pointer}
 .nbMapNode circle{stroke:var(--bg);stroke-width:2;transition:stroke-width .15s}
 .nbMapNode:hover circle,.nbMapNode:focus-visible circle{stroke:var(--fg);stroke-width:2.5}
@@ -2885,12 +2886,25 @@ const SVGNS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
 function nbEdgeData(){
   const chars=nbChars().filter(ch=>nbNotesFor(ch.id).length);
+  const ids=new Set(chars.map(c=>c.id));
   const chapsFor=id=>new Set(nbNotesFor(id).map(n=>n.c));
+  // a passage can be tagged with several characters at once -- that's a much stronger, more deliberate
+  // signal that they belong together than two separate passages merely landing in the same chapter, so
+  // track it separately (by pair) and let it carry more weight below, in both the line and the layout.
+  const pairKey=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+  const together=new Map();
+  marksOf().forEach(m=>{
+    const cs=(m.chars||[]).filter(id=>ids.has(id));
+    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++)
+      together.set(pairKey(cs[i],cs[j]),(together.get(pairKey(cs[i],cs[j]))||0)+1);
+  });
   const edges=[];
   for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){
-    const a=chapsFor(chars[i].id),b=chapsFor(chars[j].id);
+    const A=chars[i],B=chars[j];
+    const a=chapsFor(A.id),b=chapsFor(B.id);
     const shared=[...a].filter(c=>b.has(c)).sort((x,y)=>x-y);
-    if(shared.length)edges.push({a:chars[i],b:chars[j],chapters:shared});
+    const sameNote=together.get(pairKey(A.id,B.id))||0;
+    if(shared.length||sameNote)edges.push({a:A,b:B,chapters:shared,sameNote});
   }
   return {chars,edges};
 }
@@ -2943,7 +2957,8 @@ function nbForceLayout(chars,edges){
       compEdges.forEach(e=>{
         const A=e.a.id,B=e.b.id;
         let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y;
-        const d=Math.max(0.1,Math.hypot(dx,dy)),f=(d*d)/idealLen*0.06*Math.min(3,e.chapters.length),ux=dx/d,uy=dy/d;
+        const strength=Math.min(3,e.chapters.length)+Math.min(3,e.sameNote)*1.5;   // tagged together on the same passage pulls harder than merely sharing a chapter
+        const d=Math.max(0.1,Math.hypot(dx,dy)),f=(d*d)/idealLen*0.06*strength,ux=dx/d,uy=dy/d;
         disp[A].x-=ux*f;disp[A].y-=uy*f;disp[B].x+=ux*f;disp[B].y+=uy*f;
       });
       comp.forEach(id=>{disp[id].x+=(anchor.x-pos[id].x)*0.01;disp[id].y+=(anchor.y-pos[id].y)*0.01});
@@ -2973,10 +2988,13 @@ function renderNbMap(){
   });
   const svg=svgEl("svg",{viewBox:minX+" "+minY+" "+(maxX-minX)+" "+(maxY-minY),class:"nbMapSvg"});
   edges.forEach(e=>{
-    const p1=pos[e.a.id],p2=pos[e.b.id],w=Math.min(6,1.5+e.chapters.length*1.2);
-    const line=svgEl("line",{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,"stroke-width":w,class:"nbEdge"});
+    const p1=pos[e.a.id],p2=pos[e.b.id],w=Math.min(7,1.5+e.chapters.length*1.2+e.sameNote*1.4);
+    const line=svgEl("line",{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,"stroke-width":w,class:"nbEdge"+(e.sameNote?" nbEdgeDirect":"")});
     const chapNames=e.chapters.map(c=>book.chapters[c]?book.chapters[c].title:("Chapter "+(c+1)));
-    const title=svgEl("title",{});title.textContent=e.a.name+" & "+e.b.name+" appear together in "+e.chapters.length+(e.chapters.length===1?" chapter":" chapters")+": "+chapNames.join(", ");
+    const bits=[];
+    if(e.sameNote)bits.push("tagged together on "+e.sameNote+(e.sameNote===1?" passage":" passages"));
+    if(e.chapters.length)bits.push("appear in "+e.chapters.length+(e.chapters.length===1?" chapter":" chapters")+" together: "+chapNames.join(", "));
+    const title=svgEl("title",{});title.textContent=e.a.name+" & "+e.b.name+" — "+bits.join("; ");
     line.append(title);svg.append(line);
   });
   chars.forEach(ch=>{
