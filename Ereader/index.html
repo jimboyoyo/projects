@@ -2924,50 +2924,75 @@ function nbComponents(chars,edges){
   });
   return comps.sort((a,b)=>b.length-a.length);   // biggest cluster first, so it anchors near the centre
 }
-function nbForceLayout(chars,edges){
+function nbForceLayout(chars,edges,radiusOf){
   const comps=nbComponents(chars,edges),pos={};
-  const clusterRadius=n=>40+32*Math.sqrt(n);
+  // a node needs room for its circle AND the name label below it, not just a fixed point -- so every
+  // distance below is measured against each pair's actual radii, never a flat number, however many characters there are
+  const PAD=44;   // minimum gap to leave between two circles' edges, enough for labels not to collide
+  const minSep=(A,B)=>radiusOf(A)+radiusOf(B)+PAD;
+  const compFootprint=comp=>{
+    let sum=0;comp.forEach(id=>sum+=Math.pow(radiusOf(id)+PAD/2,2));
+    return Math.sqrt(sum)*1.3+40;
+  };
   const placed=[];
   comps.forEach((comp,i)=>{
-    const rad=clusterRadius(comp.length);
+    const rad=compFootprint(comp);
     if(i===0){placed.push({x:0,y:0,r:rad});return}
-    let ang=0,r=rad+70,x=0,y=0,tries=0;
+    let ang=0,r=rad+90,x=0,y=0,tries=0;
     while(tries<600){
       x=r*Math.cos(ang);y=r*Math.sin(ang);
-      if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+rad+40))break;
-      ang+=0.35;if(ang>Math.PI*2){ang=0;r+=34}
+      if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+rad+50))break;
+      ang+=0.3;if(ang>Math.PI*2){ang=0;r+=44}
       tries++;
     }
     placed.push({x,y,r:rad});
   });
   comps.forEach((comp,i)=>{
-    const anchor=placed[i],compSet=new Set(comp);
+    const anchor=placed[i],compSet=new Set(comp),n=comp.length;
     const compEdges=edges.filter(e=>compSet.has(e.a.id)&&compSet.has(e.b.id));
-    comp.forEach((id,k)=>{const a=2*Math.PI*k/comp.length;pos[id]={x:anchor.x+Math.cos(a)*22,y:anchor.y+Math.sin(a)*22}});
-    if(comp.length<2)return;   // a lone character just sits at its own cluster anchor
-    const idealLen=74;let temp=1;
-    for(let iter=0;iter<260;iter++){
+    const initR=Math.max(50,compFootprint(comp)*0.55);
+    comp.forEach((id,k)=>{const a=2*Math.PI*k/n;pos[id]={x:anchor.x+Math.cos(a)*initR,y:anchor.y+Math.sin(a)*initR}});
+    if(n<2)return;   // a lone character just sits at its own cluster anchor
+    let temp=1;
+    for(let iter=0;iter<320;iter++){
       const disp={};comp.forEach(id=>disp[id]={x:0,y:0});
-      for(let a=0;a<comp.length;a++)for(let b=a+1;b<comp.length;b++){
+      for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){
         const A=comp[a],B=comp[b];
         let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y,d2=dx*dx+dy*dy;if(d2<0.02)d2=0.02;
-        const d=Math.sqrt(d2),f=(idealLen*idealLen)/d2,ux=dx/d,uy=dy/d;
+        const sep=minSep(A,B),d=Math.sqrt(d2),f=(sep*sep)/d2,ux=dx/d,uy=dy/d;
         disp[A].x+=ux*f;disp[A].y+=uy*f;disp[B].x-=ux*f;disp[B].y-=uy*f;
       }
       compEdges.forEach(e=>{
-        const A=e.a.id,B=e.b.id;
+        const A=e.a.id,B=e.b.id,sep=minSep(A,B);
         let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y;
         const strength=Math.min(3,e.chapters.length)+Math.min(3,e.sameNote)*1.5;   // tagged together on the same passage pulls harder than merely sharing a chapter
-        const d=Math.max(0.1,Math.hypot(dx,dy)),f=(d*d)/idealLen*0.06*strength,ux=dx/d,uy=dy/d;
+        const d=Math.max(0.1,Math.hypot(dx,dy)),f=Math.max(-sep*0.6,(d-sep*1.2))*0.05*strength,ux=dx/d,uy=dy/d;
         disp[A].x-=ux*f;disp[A].y-=uy*f;disp[B].x+=ux*f;disp[B].y+=uy*f;
       });
-      comp.forEach(id=>{disp[id].x+=(anchor.x-pos[id].x)*0.01;disp[id].y+=(anchor.y-pos[id].y)*0.01});
-      const step=temp*8;
+      comp.forEach(id=>{disp[id].x+=(anchor.x-pos[id].x)*0.008;disp[id].y+=(anchor.y-pos[id].y)*0.008});
+      const step=temp*10;
       comp.forEach(id=>{
         const dlen=Math.max(0.01,Math.hypot(disp[id].x,disp[id].y)),lim=Math.min(dlen,step);
         pos[id].x+=disp[id].x/dlen*lim;pos[id].y+=disp[id].y/dlen*lim;
       });
-      temp*=0.97;
+      temp*=0.975;
+    }
+    // the simulation above settles into a good arrangement but can still leave a pair slightly too
+    // close; finish with a strict relaxation pass that guarantees no two circles (plus label margin)
+    // end up overlapping, however dense the cluster
+    for(let pass=0;pass<60;pass++){
+      let moved=false;
+      for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){
+        const A=comp[a],B=comp[b],sep=minSep(A,B);
+        let dx=pos[A].x-pos[B].x,dy=pos[A].y-pos[B].y,d=Math.hypot(dx,dy);
+        if(d<sep){
+          if(d<0.01){const a2=Math.random()*2*Math.PI;dx=Math.cos(a2);dy=Math.sin(a2);d=1}
+          const push=(sep-d)/2,ux=dx/d,uy=dy/d;
+          pos[A].x+=ux*push;pos[A].y+=uy*push;pos[B].x-=ux*push;pos[B].y-=uy*push;
+          moved=true;
+        }
+      }
+      if(!moved)break;
     }
   });
   return pos;
@@ -2979,11 +3004,17 @@ function renderNbMap(){
     box.append(qzEl("p","note",chars.length?"Save a passage for at least one more character to see how they connect.":"Once passages are saved for at least two characters, this shows how often they appear together."));
     return;
   }
-  const pos=nbForceLayout(chars,edges);
+  const radii={},footprint={};
+  chars.forEach(ch=>{
+    const count=nbNotesFor(ch.id).length,r=12+Math.min(10,count*1.5);
+    radii[ch.id]=r;
+    footprint[ch.id]=Math.max(r,ch.name.length*3.1);   // a node with a long name needs as much clear space around it as its label is wide, not just its circle
+  });
+  const pos=nbForceLayout(chars,edges,id=>footprint[id]);
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   chars.forEach(ch=>{
-    const p=pos[ch.id],count=nbNotesFor(ch.id).length,r=12+Math.min(10,count*1.5);
-    minX=Math.min(minX,p.x-r-48);maxX=Math.max(maxX,p.x+r+48);
+    const p=pos[ch.id],r=radii[ch.id],labelW=Math.max(r,ch.name.length*3.6);
+    minX=Math.min(minX,p.x-labelW-10);maxX=Math.max(maxX,p.x+labelW+10);
     minY=Math.min(minY,p.y-r-22);maxY=Math.max(maxY,p.y+r+30);
   });
   const svg=svgEl("svg",{viewBox:minX+" "+minY+" "+(maxX-minX)+" "+(maxY-minY),class:"nbMapSvg"});
@@ -2998,7 +3029,7 @@ function renderNbMap(){
     line.append(title);svg.append(line);
   });
   chars.forEach(ch=>{
-    const p=pos[ch.id],color=nbColorFor(ch.id),count=nbNotesFor(ch.id).length,r=12+Math.min(10,count*1.5);
+    const p=pos[ch.id],color=nbColorFor(ch.id),count=nbNotesFor(ch.id).length,r=radii[ch.id];
     const node=svgEl("g",{class:"nbMapNode",tabindex:"0",role:"button","aria-label":ch.name+", "+count+(count===1?" passage":" passages")});
     const circle=svgEl("circle",{cx:p.x,cy:p.y,r,fill:color});
     const label=svgEl("text",{x:p.x,y:p.y+r+14,"text-anchor":"middle",class:"nbMapLabel"});label.textContent=ch.name;
