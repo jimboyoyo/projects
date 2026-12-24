@@ -523,7 +523,7 @@ html.reading{overflow:hidden}
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
-<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="bmH" style="margin-top:18px" hidden>Notes</h3><ul class="notes" id="bms"></ul><h3 id="notesH" style="margin-top:18px" hidden>Margin notes</h3><ul class="notes" id="notes"></ul></nav>
+<nav class="drawer" id="drawer" hidden aria-label="Contents"><h3>Contents</h3><a id="srcLink" target="_blank" rel="noopener noreferrer" hidden>Open the original page ↗</a><ul class="toc" id="toc"></ul><h3 id="plH" style="margin-top:18px" hidden>Pictures</h3><ul class="notes pics" id="pls"></ul><h3 id="bmH" style="margin-top:18px" hidden>Notes</h3><ul class="notes" id="bms"></ul></nav>
 <aside class="sheet" id="sheet" hidden aria-label="Reading settings">
   <section class="aa">
   <h3>Reading</h3>
@@ -649,7 +649,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div id="wlTip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bPin" type="button">Pin to margin</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
+<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <script>
@@ -1039,7 +1039,7 @@ async function openBook(b){
   $("tline").hidden=false;$("tocBtn").hidden=false;$("srchBtn").hidden=false;$("nbBtn").hidden=false;$("listenBtn").hidden=false;$("lineBtn").hidden=false;$("bmBtn").hidden=false;$("printBtn").hidden=false;fixIdTitle(b);lfSet(!!prefs.lineFocus,true);
   $("tline").textContent=b.title+(b.author?" — "+b.author:"");
   {const sl=$("srcLink");let ok=false;try{ok=!!b.source&&/^https?:$/.test(new URL(b.source).protocol)}catch(e){}sl.hidden=!ok;if(ok)sl.href=b.source}
-  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];b.nbLogs=b.nbLogs||[];migratePassages(b);buildToc();renderNotes();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
+  b.notes=b.notes||[];b.marks=b.marks||[];b.words=(b.words||[]).filter(x=>x.def);b.comp=b.comp||[];b.nbEntries=b.nbEntries||[];b.nbNotes=b.nbNotes||[];b.nbLogs=b.nbLogs||[];migratePassages(b);buildToc();renderBookmarks();renderWordlist();renderComp();scrollTo(0,0);showChapter(b.pos.c,b.pos.f);
 }
 function buildToc(){
   const t=$("toc");t.textContent="";
@@ -2067,7 +2067,7 @@ function setBub(o){
   $("bAskRow").hidden=!(LK.cur&&LK.cur.mode==="ask")||!!o.bookmark;
   $("bModes").hidden=!!o.bookmark||!!o.noModes;
   $("bModes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(!!LK.cur&&b.dataset.m===LK.cur.mode)));
-  $("bPin").hidden=$("bCopy").hidden=!o.canPin||!!o.bookmark;
+  $("bCopy").hidden=!o.hasAnswer||!!o.bookmark;
   $("bBm").hidden=!o.bookmark;$("bBm").textContent=o.bmLabel||"Remove note";
   const ct=$("bChars"),nt=$("bNote"),bt=$("bTags");ct.textContent="";bt.textContent="";
   if(o.bookmarkObj){
@@ -2080,11 +2080,8 @@ function setBub(o){
     bt.hidden=false;
     bt.append(tagEditor(b.tags,ts=>{b.tags=ts;putBook(book)},allBmTags()));
   }else{ct.hidden=true;nt.hidden=true;bt.hidden=true}
-  const ex=LK.cur&&LK.cur.anchor&&!o.bookmark?findNote(LK.cur.c,LK.cur.anchor):null;
-  $("bPin").textContent=!ex?"Pin to margin":(ex.mode===LK.cur.mode&&ex.a===LK.cur.a?"Remove pin":"Replace pin");
   placeBub();
 }
-function notesOf(){return book?(book.notes=book.notes||[]):[]}
 function wordsOf(){return book?(book.words=book.words||[]):[]}
 function marksOf(){return book?(book.marks=book.marks||[]):[]}
 function nbEntriesOf(){return book?(book.nbEntries=book.nbEntries||[]):[]}
@@ -2096,9 +2093,9 @@ function nbNotesFor(entryId){return marksOf().filter(b=>{bmDefaults(b);return b.
 function migratePassages(b){
   // works on the book object passed in directly -- not marksOf()/bmDefaults, which only ever see the currently open book, while this also runs for other books merged in during sync
   b.marks=b.marks||[];
-  const legacy=b.nbNotes||[];
-  if(legacy.length){
-    legacy.forEach(n=>{
+  const legacyChars=b.nbNotes||[];
+  if(legacyChars.length){
+    legacyChars.forEach(n=>{
       const twin=b.marks.find(x=>x.type==="passage"&&x.c===n.c&&x.a0&&n.a0&&sameAnchor(x.a0,n.a0));
       if(twin){
         twin.chars=twin.chars||[];twin.note=twin.note||"";twin.tags=twin.tags||[];
@@ -2109,6 +2106,18 @@ function migratePassages(b){
       }
     });
     b.nbNotes=[];
+  }
+  // "pin to margin" used to be its own separate list of saved AI answers (book.notes) -- fold each one
+  // into the same unified passage, same as above, carrying its answer along as the passage's .ai field
+  const legacyPins=b.notes||[];
+  if(legacyPins.length){
+    legacyPins.forEach(n=>{
+      const twin=b.marks.find(x=>x.type==="passage"&&x.c===n.c&&x.a0&&n.a0&&sameAnchor(x.a0,n.a0));
+      const ai={mode:n.mode||"explain",q:n.ask,a:n.a,t:n.t||Date.now()};
+      if(twin){twin.ai=twin.ai&&twin.ai.t>ai.t?twin.ai:ai}
+      else b.marks.push({id:n.id,type:"passage",c:n.c,a0:n.a0,s:n.a0?undefined:n.s,q:n.q,t:n.t,chars:[],note:"",tags:[],ai});
+    });
+    b.notes=[];
   }
   b.marks.forEach(m=>{m.tags=m.tags||[];m.chars=m.chars||[];m.note=m.note||""});   // every passage gets chars/note/tags even if it predates this feature
 }
@@ -2131,7 +2140,6 @@ function currentBookPct(){           // where the student currently is, as a fra
   return Math.max(0,Math.min(1,(before+(book.wc[c]||0)*fin)/(book.total||1)));
 }
 const sameAnchor=(a,b)=>!!a&&!!b&&a.s0===b.s0&&a.o0===b.o0&&a.s1===b.s1&&a.o1===b.o1;
-function findNote(c,anchor){return notesOf().find(n=>n.c===c&&sameAnchor(n.a0,anchor))}
 function showBub(anchor){
   LK.anchor=anchor;bub.hidden=false;pill.hidden=true;
 }
@@ -2166,7 +2174,7 @@ function wrapAnchor(a,cls,id){
     }
   }
 }
-function normNote(n){                      // notes saved before selections were tracked covered a whole sentence
+function normMarkAnchor(n){                 // notes saved before selections were tracked covered a whole sentence
   const rec=V.sents[n.s];if(!rec)return;
   const t=rec.el.textContent,q=(n.q||"").replace(/…$/,""),i=q?t.indexOf(q):-1;
   n.a0=i>=0?{s0:n.s,o0:i,s1:n.s,o1:i+q.length}:{s0:n.s,o0:0,s1:n.s,o1:t.length};
@@ -2176,8 +2184,11 @@ function refreshMarks(){
   const parents=new Set();
   flow.querySelectorAll("mark.pin,mark.bm,mark.wl,mark.nb").forEach(m=>{parents.add(m.parentNode);m.replaceWith(...m.childNodes)});
   parents.forEach(p=>{if(p&&p.normalize)p.normalize()});
-  notesOf().forEach(n=>{if(n.c!==book.pos.c)return;if(!n.a0)normNote(n);if(n.a0)wrapAnchor(n.a0,"pin",n.id)});
-  marksOf().forEach(b=>{if(b.type==="passage"&&b.c===book.pos.c&&b.a0){bmDefaults(b);wrapAnchor(b.a0,b.chars.length?"nb":"bm",b.id)}});
+  marksOf().forEach(b=>{
+    if(b.type!=="passage"||b.c!==book.pos.c)return;
+    if(!b.a0&&b.s!=null)normMarkAnchor(b);
+    if(b.a0){bmDefaults(b);wrapAnchor(b.a0,b.chars.length?"nb":(b.ai?"pin":"bm"),b.id)}
+  });
   wordsOf().filter(x=>x.c===book.pos.c&&x.a0).sort((a,b)=>a.a0.s0-b.a0.s0||a.a0.o0-b.a0.o0).forEach((x,i)=>{
     wrapAnchor(x.a0,"wl",x.id);const m=flow.querySelector('mark.wl[data-id="'+x.id+'"]');if(m)m.dataset.n=i+1});
   bmUpdate();fnRender();feedRefresh();
@@ -2298,10 +2309,10 @@ async function runLookup(info,mode){
   showBub({first:info.rects[0],last:info.rects[info.rects.length-1]});
   const base={q:short(sel)};
   LK.cur={c,anchor:info.anchor,q:sel,mode};
-  const note=info.anchor?findNote(c,info.anchor):null;
-  if(note&&note.mode===mode){LK.cur.a=note.a;setBub({...base,a:note.a,canPin:true});return}
+  const saved=info.anchor?marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,info.anchor)&&x.ai&&x.ai.mode===mode):null;
+  if(saved){LK.cur.a=saved.ai.a;setBub({...base,a:saved.ai.a,hasAnswer:true});return}
   const ck=lkKey(c,mode,sel),hit=cacheGet(ck);
-  if(hit){LK.cur.a=hit;setBub({...base,a:hit,canPin:!!info.anchor});return}
+  if(hit){LK.cur.a=hit;autoNoteLookup(LK.cur,info);setBub({...base,a:hit,hasAnswer:!!info.anchor});return}
   if(!hasAI()){setBub({...base,a:needMsg("Add your Anthropic API key to get explanations. Create one in the Claude Console, paste it here, and set a spending limit there."),cls:"wait",needKey:true});$("bKey").focus();return}
   setBub({...base,a:"Thinking…",cls:"wait"});
   const ctl=LK.ctl=new AbortController(),mine=LK.cur,M=MODES[mode];
@@ -2310,7 +2321,7 @@ async function runLookup(info,mode){
   try{
     const out=await streamAnswer({system:BASE+" "+M.sys+" "+langInstruction(),user,max:M.max},t=>{if(LK.cur===mine){mine.a=t;setBub({...base,a:t})}},ctl.signal);
     if(LK.cur!==mine)return;
-    mine.a=out.trim();cachePut(ck,mine.a);setBub({...base,a:mine.a,canPin:!!info.anchor});
+    mine.a=out.trim();cachePut(ck,mine.a);autoNoteLookup(mine,info);setBub({...base,a:mine.a,hasAnswer:!!info.anchor});
   }catch(err){
     if(LK.cur!==mine)return;
     const m=friendly(err);if(m===null)return;
@@ -2339,12 +2350,12 @@ async function askQuestion(question){
   const messages=[{role:"user",content:first}];
   cur.turns.slice(0,-1).forEach((t,i)=>{if(i>0)messages.push({role:"user",content:t.q});messages.push({role:"assistant",content:t.a})});
   if(cur.turns.length>1)messages.push({role:"user",content:question});
-  const base={q:short(cur.q)},show=(cls)=>{cur.a=turn.a;cur.ask=turn.q;setBub({...base,a:askText(cur.turns),cls,canPin:!!cur.anchor&&!!turn.a&&!cls});const b=$("ba");b.scrollTop=b.scrollHeight};
+  const base={q:short(cur.q)},show=(cls)=>{cur.a=turn.a;cur.ask=turn.q;setBub({...base,a:askText(cur.turns),cls,hasAnswer:!!cur.anchor&&!!turn.a&&!cls});const b=$("ba");b.scrollTop=b.scrollHeight};
   show("wait");
   try{
     const out=await streamAnswer({system:BASE+" "+MODES.ask.sys+" "+langInstruction(),messages,max:MODES.ask.max},t=>{if(LK.cur===cur){turn.a=t;show("")}},ctl.signal);
     if(LK.cur!==cur)return;
-    turn.a=out.trim();show("");$("bAskQ").focus();
+    turn.a=out.trim();show("");autoNoteLookup(cur,info);$("bAskQ").focus();
   }catch(err){
     if(LK.cur!==cur)return;
     const m=friendly(err);if(m===null)return;
@@ -2365,36 +2376,20 @@ $("bKeySave").onclick=()=>{if(saveKey($("bKey").value)){$("bKey").value="";const
 $("bKey").addEventListener("keydown",e=>{if(e.key==="Enter")$("bKeySave").click();e.stopPropagation()});
 $("bX").onclick=()=>bubClose(true);
 $("bCopy").onclick=()=>{if(LK.cur&&LK.cur.a){try{navigator.clipboard.writeText(LK.cur.a)}catch(e){}$("bCopy").textContent="Copied";setTimeout(()=>{$("bCopy").textContent="Copy"},1200)}};
-$("bPin").onclick=()=>{
-  const cur=LK.cur;if(!cur||!cur.a||!cur.anchor)return;
-  const ex=findNote(cur.c,cur.anchor),same=ex&&ex.mode===cur.mode&&ex.a===cur.a;
-  if(ex)notesOf().splice(notesOf().indexOf(ex),1);
-  if(!same)notesOf().push({id:Date.now(),c:cur.c,s:cur.anchor.s0,a0:cur.anchor,q:cur.q,a:cur.a,ask:cur.mode==="ask"?cur.ask:undefined,mode:cur.mode,t:Date.now()});
-  try{getSelection().removeAllRanges()}catch(e){}
-  putBook(book);refreshMarks();renderNotes();
-  if(LK.view)setBub(LK.view);
-};
 $("bBm").onclick=()=>{const cur=LK.cur;if(cur&&cur.wlId){removeWord(cur.w);bubClose(true);toast("Removed from wordlist");return}const b=cur&&marksOf().find(x=>x.id===cur.bmId);if(b)removeBookmark(b);bubClose(true);toast("Note removed")};
 function marksRects(id){const rs=[];flow.querySelectorAll('mark[data-id="'+id+'"]').forEach(m=>rs.push(...lineRects(rangeOf(m))));return rs}
 function openMark(mk){
-  const id=Number(mk.dataset.id),isPin=mk.classList.contains("pin"),rects=marksRects(id);if(!rects.length)return;
+  const id=Number(mk.dataset.id),rects=marksRects(id);if(!rects.length)return;
   bubClose(false);showBub({first:rects[0],last:rects[rects.length-1]});
   if(mk.classList.contains("wl")){
     const w=wordsOf().find(x=>x.id===id);if(!w)return;
     LK.info=null;LK.cur={c:w.c,q:w.w,mode:"word",wlId:id,w};
     setBub({q:w.w,a:w.def||"…",bookmark:true,bmLabel:"Remove from wordlist"});return;
   }
-  if(isPin){
-    const n=notesOf().find(x=>x.id===id);if(!n)return;
-    const rec=V.sents[n.a0.s0];
-    LK.info={text:n.q,rects,anchor:n.a0,sp:rec?rec.el:null};
-    LK.cur={c:n.c,anchor:n.a0,q:n.q,mode:n.mode||"explain",a:n.a,ask:n.ask,turns:n.ask?[{q:n.ask,a:n.a}]:undefined};LK.mode=LK.cur.mode;
-    setBub({q:short(n.q),a:n.ask?"Q: "+n.ask+"\n"+n.a:n.a,canPin:true});
-  }else{
-    const b=marksOf().find(x=>x.id===id);if(!b)return;
-    LK.cur={c:b.c,bmId:id,q:b.q,mode:"explain"};
-    setBub({q:short(b.q),a:"Noted.",bookmark:true,bookmarkObj:b});
-  }
+  const b=marksOf().find(x=>x.id===id);if(!b)return;
+  LK.cur={c:b.c,bmId:id,anchor:b.a0,q:b.q,mode:(b.ai&&b.ai.mode)||"explain",a:b.ai&&b.ai.a,ask:b.ai&&b.ai.q};LK.mode=LK.cur.mode;
+  const a=b.ai?(b.ai.mode==="ask"&&b.ai.q?"Q: "+b.ai.q+"\n"+b.ai.a:b.ai.a):"Noted.";
+  setBub({q:short(b.q),a,bookmark:true,bookmarkObj:b});
 }
 
 /* bookmarks: a whole page (kept by its first sentence) or a selected passage */
@@ -2406,8 +2401,9 @@ function tabsRender(){
   if(!book||$("reader").hidden||!V.sents.length||!GEO)return;
   const fr=flow.getBoundingClientRect(),N=LP*LC,colW=(pageW-(N-1)*gap)/N,H=24,used={L:[],R:[]};
   const list=[];
-  notesOf().forEach(n=>{
-    if(n.c!==book.pos.c)return;const r=marksRects(n.id)[0];if(!r)return;
+  marksOf().forEach(n=>{
+    if(n.type!=="passage"||n.c!==book.pos.c||!n.ai||(n.chars&&n.chars.length))return;   // only AI-answer pins (not character notes) get a margin tab
+    const r=marksRects(n.id)[0];if(!r)return;
     const k=Math.floor((r.left-fr.left+4)/(colW+gap))-page*N;if(k<0||k>=N)return;   // only pins on the page(s) now showing
     list.push({n,y:r.top-fr.top+r.height/2,side:LP===2&&Math.floor(k/LC)===0?"L":"R"});
   });
@@ -2441,6 +2437,21 @@ function togglePageBookmark(){
   }
   putBook(book);bmUpdate();renderBookmarks();
 }
+/* every Explain/Define/Simplify/Analyse/Ask answer about a selected passage is saved automatically,
+   the moment it finishes generating, as that passage's note in the auto-notebook -- no separate
+   "pin" action needed. Re-running a lookup on the same passage just refreshes its saved answer. */
+function autoNoteLookup(cur,info){
+  if(!cur||!cur.anchor||!cur.a)return;
+  const c=cur.c;
+  let b=marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,cur.anchor));
+  if(!b){
+    b=bmDefaults({id:Date.now(),type:"passage",c,a0:cur.anchor,q:((info&&info.text)||cur.q).slice(0,200),t:Date.now()});
+    marksOf().push(b);
+  }
+  b.ai={mode:cur.mode,q:cur.mode==="ask"?cur.ask:undefined,a:cur.a,t:Date.now()};
+  putBook(book);refreshMarks();renderBookmarks();
+  if(!$("nbBox").hidden)renderNb();
+}
 function addPassageBookmark(info){
   if(!info.anchor){toast("Could not make a note of that selection");return}
   const c=book.pos.c;
@@ -2467,9 +2478,10 @@ function renderBookmarks(){
   bs.slice().sort((x,y)=>x.c-y.c||key(x)-key(y)).forEach(b=>{
     const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
     const q=document.createElement("span");q.className="nq";
-    const tg=document.createElement("span");tg.className="tag";tg.textContent=b.type==="page"?"Page":"Passage";
+    const ai=aiSummary(b);
+    const tg=document.createElement("span");tg.className="tag";tg.textContent=ai?ai.tag:(b.type==="page"?"Page":"Passage");
     q.append(tg,document.createTextNode("“"+(b.q.length>70?b.q.slice(0,70)+"…":b.q)+"”"));
-    const a=document.createElement("span");a.className="na";a.textContent=book.chapters[b.c]?book.chapters[b.c].title:"";
+    const a=document.createElement("span");a.className="na";a.textContent=ai?ai.text:(book.chapters[b.c]?book.chapters[b.c].title:"");
     go.append(q,a);go.onclick=()=>jumpToBookmark(b);
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete note");d.textContent="×";
     d.onclick=()=>removeBookmark(b);
@@ -2869,9 +2881,10 @@ function renderNbBookmarks(){
   list.forEach(b=>{
     const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
     const q=document.createElement("span");q.className="nq";
-    const tg=document.createElement("span");tg.className="tag";tg.textContent=b.type==="page"?"Page":"Passage";
+    const ai=aiSummary(b);
+    const tg=document.createElement("span");tg.className="tag";tg.textContent=ai?ai.tag:(b.type==="page"?"Page":"Passage");
     q.append(tg,document.createTextNode("“"+b.q+"”"));
-    const a=document.createElement("span");a.className="na";a.textContent=book.chapters[b.c]?book.chapters[b.c].title:"";
+    const a=document.createElement("span");a.className="na";a.textContent=ai?ai.text:(book.chapters[b.c]?book.chapters[b.c].title:"");
     go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
     const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete note");d.textContent="×";
     d.onclick=()=>{removeBookmark(b);renderNb()};
@@ -3901,26 +3914,11 @@ $("compBox").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();compClose();return}
   if(/^[1-3]$/.test(e.key)&&!CQ.answered&&CQ.cur){e.preventDefault();compPick(["A","B","C"][+e.key-1])}
 });
-function renderNotes(){
-  const ul=$("notes");ul.textContent="";const ns=notesOf();$("notesH").hidden=!ns.length;
-  ns.slice().sort((a,b)=>a.c-b.c||a.s-b.s).forEach(n=>{
-    const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
-    const q=document.createElement("span");q.className="nq";
-    const tg=document.createElement("span");tg.className="tag";tg.textContent=MODE_NAME[n.mode]||"Explain";
-    q.append(tg,document.createTextNode("“"+(n.q.length>80?n.q.slice(0,80)+"…":n.q)+"”"));
-    const a=document.createElement("span");a.className="na";a.textContent=(n.ask?"Q: "+n.ask+" \u2014 ":"")+n.a;
-    go.append(q,a);
-    go.onclick=()=>{
-      closeAll();if(book.pos.c!==n.c)showChapter(n.c,0);
-      const rec=V.sents[n.a0?n.a0.s0:n.s];
-      if(rec){goPage(pageOf(rec.el),true);setTimeout(()=>{const mk=flow.querySelector('mark.pin[data-id="'+n.id+'"]');if(mk)openMark(mk)},80)}
-    };
-    const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete note");d.textContent="×";
-    d.onclick=()=>{notesOf().splice(notesOf().indexOf(n),1);putBook(book);refreshMarks();renderNotes()};
-    li.append(go,d);ul.append(li);
-  });
-}
 const MODE_NAME={ask:"Ask",define:"Define",explain:"Explain",simplify:"Simplify",analysis:"Analysis"};
+function aiSummary(b){                      // short label+text for a passage's saved AI answer, if any
+  if(!b.ai)return null;
+  return{tag:MODE_NAME[b.ai.mode]||"Explain",text:(b.ai.mode==="ask"&&b.ai.q?"Q: "+b.ai.q+" \u2014 ":"")+b.ai.a};
+}
 function keyNote(){
   const row=$("sCodeRow");if(row)row.hidden=!((RA.enabled&&RA.needsCode)||(SP.gemini&&SP.needsCode)||(SY.enabled&&SY.needsCode));
   $("keyNote").textContent=getKey()?"A key is saved in this browser. It is used instead of the relay's.":(RA.enabled?"Your relay provides Claude, so you do not need a key"+(RA.needsCode?(classCode()?" (class code saved).":". Type the class code above."):"."):"No key saved yet.");

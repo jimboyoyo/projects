@@ -61,17 +61,17 @@ Select a word or passage and press "Ask Claude" to get a short explanation in a 
 - **Model:** `claude-haiku-5-5` by default (cheap and fast). Change the name in the Model field, for example to `claude-sonnet-5-5` for fuller answers.
 - **Language:** Aa, Lookup, Claude language. "Same as the book" (default) answers in the language of the text, so a Swedish book gets Swedish answers. You can also force Svenska or English, or choose Other and type any language. The buttons and messages in the reader stay in English.
 - **What is sent:** the selected text, the sentences around it, the book title and author, and the chapter title. The prompt tells Claude not to give away plot beyond that text.
-- **Pin to margin** keeps an answer with the book. Pinned passages get a dotted underline, tapping one reopens its note, and all notes are listed under Contents. Notes live in this browser with the book.
+- **Answers save themselves.** The moment an answer finishes, it's saved as that passage's note in the Auto-notebook — no separate pinning step. The passage gets a dotted underline (or a solid note underline once you also tag a character), tapping it reopens the saved answer, and it's listed under Contents and in the Auto-notebook's Notes tab. Running a lookup again on the same passage just refreshes the saved answer. Notes live in this browser with the book.
 - Answers are cached in this browser, so asking about the same selection again costs nothing.
 - Text selection does not turn pages or restart reading, even while the voice player is open.
 
-## Lookup modes, pins and notes
+## Lookup modes and notes
 
-Select text and a small bar offers **Define**, **Explain**, **Simplify** (rewrites the selected passage in easier words and shorter sentences, same meaning and order, for students reading above their level) and **Analyse** (a short literary analysis), plus **Make a note**. The answer bubble also has mode chips, so you can switch without reselecting. Claude is told the book title and author (never the Gutenberg number).
+Select text and a small bar offers **Define**, **Explain**, **Simplify** (rewrites the selected passage in easier words and shorter sentences, same meaning and order, for students reading above their level), **Analyse** (a short literary analysis) and **Ask** (free-form question), plus **Make a note**. The answer bubble also has mode chips, so you can switch without reselecting. Claude is told the book title and author (never the Gutenberg number).
 
-**Pin to margin** keeps the answer and underlines only the words you selected. Click the underlined words to reopen the note. Pinning the same words in another mode offers *Replace pin*.
+Every answer from Define/Explain/Simplify/Analyse/Ask is saved automatically to that passage as a note the moment it finishes generating — no pinning step. Click the underlined words to reopen the saved answer; running a lookup again on the same words just refreshes it.
 
-**Notes:** press **B** or the ribbon button in the header to make a note of the current page; select text and choose **Make a note** for a passage. A ribbon shows on noted pages and the Contents drawer lists all notes and margin notes with jump and delete. Everything is stored in the browser.
+**Notes:** press **B** or the ribbon button in the header to make a note of the current page; select text and choose **Make a note** for a passage, or just run a lookup. A ribbon shows on noted pages and the Contents drawer lists all notes with jump and delete. Everything is stored in the browser.
 
 Answers are written for teenage students: simple words, short sentences, and any technical term explained on the spot. The wording lives in `BASE` and `MODES` in `index.html` if you want to tune it.
 
