@@ -654,7 +654,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div id="wlTip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div id="bTagSug" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
+<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div id="bTagSug" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bSaveNote" type="button" hidden>Save as note</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <script>
@@ -2075,6 +2075,7 @@ function setBub(o){
   $("bModes").hidden=!!o.bookmark||!!o.noModes;
   $("bModes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(!!LK.cur&&b.dataset.m===LK.cur.mode)));
   $("bCopy").hidden=!o.hasAnswer||!!o.bookmark;
+  $("bSaveNote").hidden=!o.hasAnswer||!!o.bookmark;
   $("bBm").hidden=!o.bookmark;$("bBm").textContent=o.bmLabel||"Remove note";
   const ct=$("bChars"),nt=$("bNote"),bt=$("bTags"),ts=$("bTagSug");ct.textContent="";bt.textContent="";ts.textContent="";ts.hidden=true;
   TAGSUG.ctl&&TAGSUG.ctl.abort&&TAGSUG.ctl.abort();TAGSUG.ctl=null;
@@ -2321,9 +2322,12 @@ async function runLookup(info,mode){
   const base={q:short(sel)};
   LK.cur={c,anchor:info.anchor,q:sel,mode};
   const saved=info.anchor?marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,info.anchor)&&x.ai&&x.ai.mode===mode):null;
-  if(saved){LK.cur.a=saved.ai.a;setBub({...base,a:saved.ai.a,hasAnswer:true});return}
+  if(saved){           // already saved as a note in this mode -- reopen it as a note, rather than spend another AI call
+    LK.cur={c:saved.c,bmId:saved.id,anchor:saved.a0,q:saved.q,mode:saved.ai.mode,a:saved.ai.a,ask:saved.ai.q};LK.mode=LK.cur.mode;
+    setBub(markBubView(saved));return;
+  }
   const ck=lkKey(c,mode,sel),hit=cacheGet(ck);
-  if(hit){LK.cur.a=hit;autoNoteLookup(LK.cur,info);setBub({...base,a:hit,hasAnswer:!!info.anchor});return}
+  if(hit){LK.cur.a=hit;setBub({...base,a:hit,hasAnswer:!!info.anchor});return}
   if(!hasAI()){setBub({...base,a:needMsg("Add your Anthropic API key to get explanations. Create one in the Claude Console, paste it here, and set a spending limit there."),cls:"wait",needKey:true});$("bKey").focus();return}
   setBub({...base,a:"Thinking…",cls:"wait"});
   const ctl=LK.ctl=new AbortController(),mine=LK.cur,M=MODES[mode];
@@ -2332,7 +2336,7 @@ async function runLookup(info,mode){
   try{
     const out=await streamAnswer({system:BASE+" "+M.sys+" "+langInstruction(),user,max:M.max},t=>{if(LK.cur===mine){mine.a=t;setBub({...base,a:t})}},ctl.signal);
     if(LK.cur!==mine)return;
-    mine.a=out.trim();cachePut(ck,mine.a);autoNoteLookup(mine,info);setBub({...base,a:mine.a,hasAnswer:!!info.anchor});
+    mine.a=out.trim();cachePut(ck,mine.a);setBub({...base,a:mine.a,hasAnswer:!!info.anchor});
   }catch(err){
     if(LK.cur!==mine)return;
     const m=friendly(err);if(m===null)return;
@@ -2366,7 +2370,7 @@ async function askQuestion(question){
   try{
     const out=await streamAnswer({system:BASE+" "+MODES.ask.sys+" "+langInstruction(),messages,max:MODES.ask.max},t=>{if(LK.cur===cur){turn.a=t;show("")}},ctl.signal);
     if(LK.cur!==cur)return;
-    turn.a=out.trim();show("");autoNoteLookup(cur,info);$("bAskQ").focus();
+    turn.a=out.trim();show("");$("bAskQ").focus();
   }catch(err){
     if(LK.cur!==cur)return;
     const m=friendly(err);if(m===null)return;
@@ -2388,7 +2392,24 @@ $("bKey").addEventListener("keydown",e=>{if(e.key==="Enter")$("bKeySave").click(
 $("bX").onclick=()=>bubClose(true);
 $("bCopy").onclick=()=>{if(LK.cur&&LK.cur.a){try{navigator.clipboard.writeText(LK.cur.a)}catch(e){}$("bCopy").textContent="Copied";setTimeout(()=>{$("bCopy").textContent="Copy"},1200)}};
 $("bBm").onclick=()=>{const cur=LK.cur;if(cur&&cur.wlId){removeWord(cur.w);bubClose(true);toast("Removed from wordlist");return}const b=cur&&marksOf().find(x=>x.id===cur.bmId);if(b)removeBookmark(b);bubClose(true);toast("Note removed")};
+$("bSaveNote").onclick=()=>{
+  const cur=LK.cur;if(!cur||!cur.a||!cur.anchor)return;
+  autoNoteLookup(cur,LK.info);
+  const b=marksOf().find(x=>x.type==="passage"&&x.c===cur.c&&sameAnchor(x.a0,cur.anchor));
+  if(b){
+    LK.cur={c:b.c,bmId:b.id,anchor:b.a0,q:b.q,mode:(b.ai&&b.ai.mode)||cur.mode,a:b.ai&&b.ai.a,ask:b.ai&&b.ai.q};LK.mode=LK.cur.mode;
+    setBub(markBubView(b));
+  }
+  toast("Saved to notes");
+};
 function marksRects(id){const rs=[];flow.querySelectorAll('mark[data-id="'+id+'"]').forEach(m=>rs.push(...lineRects(rangeOf(m))));return rs}
+/* the bub view for an already-saved passage mark: its AI answer (if any) or just "Noted.", plus the
+   chars/note/tags editors -- shared by reopening an existing mark and by "Save as note" just after saving one */
+function markBubView(b){
+  bmDefaults(b);
+  const a=b.ai?(b.ai.mode==="ask"&&b.ai.q?"Q: "+b.ai.q+"\n"+b.ai.a:b.ai.a):"Noted.";
+  return{q:short(b.q),a,bookmark:true,bookmarkObj:b};
+}
 function openMark(mk){
   const id=Number(mk.dataset.id),rects=marksRects(id);if(!rects.length)return;
   bubClose(false);showBub({first:rects[0],last:rects[rects.length-1]});
@@ -2399,8 +2420,7 @@ function openMark(mk){
   }
   const b=marksOf().find(x=>x.id===id);if(!b)return;
   LK.cur={c:b.c,bmId:id,anchor:b.a0,q:b.q,mode:(b.ai&&b.ai.mode)||"explain",a:b.ai&&b.ai.a,ask:b.ai&&b.ai.q};LK.mode=LK.cur.mode;
-  const a=b.ai?(b.ai.mode==="ask"&&b.ai.q?"Q: "+b.ai.q+"\n"+b.ai.a:b.ai.a):"Noted.";
-  setBub({q:short(b.q),a,bookmark:true,bookmarkObj:b});
+  setBub(markBubView(b));
 }
 
 /* bookmarks: a whole page (kept by its first sentence) or a selected passage */
