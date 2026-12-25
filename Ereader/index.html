@@ -261,6 +261,11 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .bub #bChars{margin-top:8px}
 .bub #bNote{width:100%;margin-top:8px;font:inherit;font-size:.85rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;resize:vertical;box-sizing:border-box}
 .bub #bTags{margin-top:8px}
+.bub #bTagSug{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bub #bTagSug .btn{font-size:.78rem;padding:3px 9px}
+.bub #bTagSug .nbTagRow{display:inline-flex;flex-wrap:wrap;gap:6px}
+.bub #bTagSug .nbTagChip{cursor:pointer}
+.bub #bTagSug .note{color:var(--muted);font-size:.78rem}
 .bub .ba.wait,.bub .ba.err{color:var(--muted)}
 .bub .bf{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .bub .bf button{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:.8rem;cursor:pointer}
@@ -649,7 +654,7 @@ html.reading{overflow:hidden}
 </div></div>
 <div id="wlTip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
+<div class="bub above" id="bub" role="dialog" aria-label="Explanation" hidden><span class="tail"></span><div class="bq" id="bq"></div><div class="bmodes" id="bModes"><button type="button" data-m="ask">Ask</button><button type="button" data-m="define">Define</button><button type="button" data-m="explain">Explain</button><button type="button" data-m="simplify">Simplify</button><button type="button" data-m="analysis">Literary analysis</button></div><div class="ba" id="ba"></div><div id="bChars" hidden></div><textarea id="bNote" hidden rows="2" maxlength="300" placeholder="Note (optional) — why does this passage matter?"></textarea><div id="bTags" hidden></div><div id="bTagSug" hidden></div><div class="askrow" id="bAskRow" hidden><input id="bAskQ" type="text" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Your question about the selected text"><button id="bAskGo" type="button">Ask</button></div><div class="keyrow" id="bKeyRow" hidden><input id="bKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-&hellip;"><button id="bKeySave" type="button">Save</button></div><div class="bf" id="bf"><button id="bBm" type="button" hidden>Remove note</button><button id="bCopy" type="button">Copy</button><button id="bX" type="button" aria-label="Close">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <script>
@@ -2038,9 +2043,11 @@ async function hydratePlates(b){
 }
 const bub=$("bub"),pill=$("askPill");
 const LK={ctl:null,anchor:null,cur:null,info:null,mode:"explain",view:null};
+const TAGSUG={ctl:null};
 const bubShown=()=>!bub.hidden;
 function bubClose(clearSel){
   if(LK.ctl){try{LK.ctl.abort()}catch(e){}LK.ctl=null}
+  if(TAGSUG.ctl){try{TAGSUG.ctl.abort()}catch(e){}TAGSUG.ctl=null}
   if(!bub.hidden||clearSel){bub.hidden=true;LK.cur=null}
   if(clearSel){try{getSelection().removeAllRanges()}catch(e){}}
   pill.hidden=true;
@@ -2069,7 +2076,8 @@ function setBub(o){
   $("bModes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(!!LK.cur&&b.dataset.m===LK.cur.mode)));
   $("bCopy").hidden=!o.hasAnswer||!!o.bookmark;
   $("bBm").hidden=!o.bookmark;$("bBm").textContent=o.bmLabel||"Remove note";
-  const ct=$("bChars"),nt=$("bNote"),bt=$("bTags");ct.textContent="";bt.textContent="";
+  const ct=$("bChars"),nt=$("bNote"),bt=$("bTags"),ts=$("bTagSug");ct.textContent="";bt.textContent="";ts.textContent="";ts.hidden=true;
+  TAGSUG.ctl&&TAGSUG.ctl.abort&&TAGSUG.ctl.abort();TAGSUG.ctl=null;
   if(o.bookmarkObj){
     const b=o.bookmarkObj;bmDefaults(b);
     ct.hidden=false;
@@ -2078,7 +2086,10 @@ function setBub(o){
     nt.oninput=debounce(()=>{b.note=nt.value.slice(0,300);putBook(book)},400);
     nt.onblur=()=>{b.note=nt.value.slice(0,300);putBook(book)};
     bt.hidden=false;
-    bt.append(tagEditor(b.tags,ts=>{b.tags=ts;putBook(book)},allBmTags()));
+    const editor=tagEditor(b.tags,tg=>{b.tags=tg;putBook(book)},allBmTags());
+    bt.append(editor);
+    ts.hidden=false;
+    renderTagSuggest(b,editor);
   }else{ct.hidden=true;nt.hidden=true;bt.hidden=true}
   placeBub();
 }
@@ -2782,6 +2793,58 @@ function bmTagCounts(){      // how many bookmarks use each tag, for sizing the 
   marksOf().forEach(b=>{bmDefaults(b);b.tags.forEach(t=>m.set(t,(m.get(t)||0)+1))});
   return m;
 }
+/* tag suggestions for a passage's note, offered as clickable chips next to the tag editor -- two sources,
+   shown together: tags already used elsewhere in this notebook that plainly fit this passage (no AI call,
+   instant), and, if AI access is set up, a short Claude-generated list that leans on the same vocabulary. */
+function localTagSuggestions(b){
+  const text=((b.q||"")+" "+(b.note||"")).toLowerCase();
+  const fromText=allBmTags().filter(t=>text.includes(t)||text.includes(t.replace(/-/g," ")));
+  const fromChars=new Set();
+  if(b.chars&&b.chars.length)marksOf().forEach(m=>{
+    if(m===b||!m.chars||!m.chars.some(id=>b.chars.includes(id)))return;
+    bmDefaults(m).tags.forEach(t=>fromChars.add(t));
+  });
+  return [...new Set([...fromText,...fromChars])].filter(t=>!b.tags.includes(t)).slice(0,6);
+}
+const TAG_SYS="Suggest short tags for a student's reading note, so notes can be grouped by topic, theme or character later. Each tag is one or two lowercase words (use a hyphen between two words), under 20 characters, with no punctuation, numbers or hashtag symbol. Suggest 3 to 6 tags. Reuse one of the reader's existing tags whenever it genuinely fits this passage -- only invent a new tag when none of the existing ones fit. Reply with ONLY the tags, separated by commas, in plain text -- no numbering, no headings, no explanation, no markdown.";
+function sanitizeTag(v){return v.trim().toLowerCase().replace(/^#+/,"").replace(/[^a-z0-9_-]+/g,"").slice(0,24)}
+async function aiTagSuggestions(b,signal){
+  const vocab=allBmTags();
+  const user=bookLine()+"Chapter: "+((book.chapters[b.c]||{}).title||"")+"\n\n"+
+    (vocab.length?"Existing tags already used in this reader's notes: "+vocab.join(", ")+".":"No tags have been used yet.")+
+    "\n\nThe passage:\n<<<\n"+b.q+"\n>>>"+(b.note?"\n\nThe student's own note on it:\n<<<\n"+b.note+"\n>>>":"");
+  const out=await streamAnswer({system:TAG_SYS,user,max:60},()=>{},signal);
+  return [...new Set(out.split(",").map(sanitizeTag).filter(Boolean))].slice(0,6);
+}
+function renderTagSuggest(b,editor){
+  const box=$("bTagSug");box.textContent="";
+  const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="Suggest tags";
+  const chips=document.createElement("div");chips.className="nbTagRow nbTagCloud";
+  const showChips=(list,busy)=>{
+    chips.textContent="";
+    list.filter(t=>!b.tags.includes(t)).forEach(t=>{
+      const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn";c.textContent="#"+t;
+      c.title="Add tag #"+t;
+      c.onclick=()=>{editor.addTag(t);showChips(list,busy)};
+      chips.append(c);
+    });
+    if(busy)chips.append(qzEl("span","note","Thinking…"));
+  };
+  btn.onclick=async()=>{
+    btn.disabled=true;
+    const local=localTagSuggestions(b);
+    showChips(local,hasAI());
+    if(!hasAI()){btn.disabled=false;return}
+    if(TAGSUG.ctl)try{TAGSUG.ctl.abort()}catch(e){}
+    const ctl=TAGSUG.ctl=new AbortController();
+    try{
+      const ai=await aiTagSuggestions(b,ctl.signal);
+      if(TAGSUG.ctl===ctl)showChips([...new Set([...local,...ai])],false);
+    }catch(e){if(TAGSUG.ctl===ctl)showChips(local,false)}
+    if(TAGSUG.ctl===ctl){TAGSUG.ctl=null;btn.disabled=false}
+  };
+  box.append(btn,chips);
+}
 let tagEditorSeq=0;
 function tagEditor(tags,onChange,suggestions){
   const wrap=document.createElement("div");wrap.className="nbTagRow";
@@ -2800,9 +2863,9 @@ function tagEditor(tags,onChange,suggestions){
       chip.append(rm);wrap.insertBefore(chip,input);
     });
   };
-  const addTag=()=>{
-    let v=input.value.trim().toLowerCase().replace(/^#+/,"").replace(/[^a-z0-9_-]+/g,"");
-    input.value="";
+  const addTag=(val)=>{
+    let v=(val!=null?val:input.value).trim().toLowerCase().replace(/^#+/,"").replace(/[^a-z0-9_-]+/g,"");
+    if(val==null)input.value="";
     if(!v)return;
     v=v.slice(0,24);
     if(tags.length>=8){toast("Up to 8 tags per note");return}
@@ -2810,9 +2873,10 @@ function tagEditor(tags,onChange,suggestions){
     renderChips();
   };
   input.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag()}});
-  input.onblur=addTag;
+  input.onblur=()=>addTag();
   wrap.append(input,dl);
   renderChips();
+  wrap.addTag=v=>addTag(v);          // lets callers outside this closure (e.g. tag-suggestion chips) add a tag the same way the input does
   return wrap;
 }
 /* linking a passage to one or more characters, right from the note bub -- typing an unrecognised name creates that character on the spot */
