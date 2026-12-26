@@ -116,6 +116,8 @@ The underline under a saved passage marks it in the text (purple-dotted where it
 
 Saved passages and their characters, tags and notes, the reading log, the wordlist, and comprehension-check history all travel with the rest of a book's state when syncing across devices is on. A book saved under the older, separate bookmark/character shape from before this was unified upgrades automatically and silently the next time it's opened — nothing to do, nothing lost.
 
+The Auto-notebook's own text size follows the book's text-size setting from the **Aa** panel, staying a bit smaller than the book's own text so the two are easy to tell apart, while still scaling up together if a student sets the book's text larger for readability.
+
 ## Wordlist
 
 Select a single word and choose **Add to wordlist**. Claude gives a 1 to 10 word definition (same API key and language setting), the word gets a small number in the text, and a footnote appears at the bottom of that page. The auto-notebook's **Wordlist** tab compiles every saved word with its definition in alphabetical order, with a **Copy list** button and a **Practice** button for the word-practice game. Hover a numbered word to see its definition (useful when a page has more footnotes than fit); click it to remove it. Once a book has a wordlist, a strip at the bottom of each page is reserved for footnotes (up to three per page, the rest are listed in the notebook).

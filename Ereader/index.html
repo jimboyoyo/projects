@@ -57,8 +57,8 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbOvBarLbl{font-size:.82rem;color:var(--muted)}
 .nbOvStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
 .nbOvStat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
-.nbOvStatN{font-size:1.5rem;font-weight:700;line-height:1.1}
-.nbOvStatL{font-size:.76rem;color:var(--muted);margin-top:2px}
+.nbOvStatN{font-size:1.5em;font-weight:700;line-height:1.1}
+.nbOvStatL{font-size:.76em;color:var(--muted);margin-top:2px}
 .nbOvActivity{display:flex;flex-direction:column;gap:6px}
 .nbOvActRow{display:grid;grid-template-columns:min(28%,110px) 1fr auto;align-items:center;gap:8px;background:none;border:0;padding:3px 4px;cursor:pointer;color:inherit;font:inherit;border-radius:6px;text-align:left}
 .nbOvActRow:hover{background:var(--line)}
@@ -98,8 +98,8 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbTagRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .nbTagCloud{align-items:baseline;row-gap:8px}
 .nbTagCloud .nbTagChip{line-height:1.2}
-.nbTagChip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font-size:.78rem;display:inline-flex;align-items:center;gap:3px;color:var(--fg)}
-.nbTagChip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;line-height:1;padding:2px 5px}
+.nbTagChip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font-size:.78em;display:inline-flex;align-items:center;gap:3px;color:var(--fg)}
+.nbTagChip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85em;line-height:1;padding:2px 5px}
 .nbTagAdd{border:1px dashed var(--line);border-radius:999px;background:none;font:inherit;font-size:.78rem;color:var(--fg);padding:3px 10px;width:7rem;box-sizing:border-box}
 .nbTagAdd::placeholder{color:var(--muted)}
 .nbTagFilterBtn{cursor:pointer;padding:3px 10px}
@@ -221,6 +221,7 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .qzflag button[aria-pressed="true"]{color:#b25f00;text-decoration:none;font-weight:600}
 .qzl{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}.qzl b{font-weight:600}
 .lbc{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:var(--font-ui)}
+#nbBox .lbc{font-size:clamp(14px,calc(var(--size) * .8),26px)}
 .lbh{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
 .lbh form{display:flex;gap:6px;flex:1;min-width:0}
 .lbh input[type=search]{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
@@ -229,10 +230,11 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .lbt button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .nbMain{display:flex;flex:1;min-height:0;overflow:hidden}
 .nbTabsV{display:flex;flex-direction:column;gap:4px;width:150px;flex:0 0 150px;padding:12px;border-left:1px solid var(--line);overflow:auto}
-.nbTabsV button{background:none;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-align:left}
+.nbTabsV button{background:none;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:.85em;cursor:pointer;text-align:left}
 .nbTabsV button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
 .nbTabsV button:hover:not([aria-selected="true"]){background:var(--line)}
 #nbBody .nbSubTabs{padding:0 0 4px;margin-top:-4px}
+#nbBox .lbt button{font-size:.82em}
 .lbg img.contain{object-fit:contain;background:#fff}
 .lbbig img.contain{background:#fff;padding:8px}
 .lbs{padding:8px 14px;font-size:.85rem;color:var(--muted);min-height:1.2em}
@@ -446,7 +448,7 @@ html.reading{overflow:hidden}
 .drawer{left:0;border-width:0 1px 0 0;padding-left:max(16px,env(safe-area-inset-left,0px))}
 .sheet{right:0;border-width:0 0 0 1px;padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;align-content:start}
 .drawer h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#nbBody h3.nbSubH{margin:4px 0 -2px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#nbBody h3.nbSubH{margin:4px 0 -2px;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .nbOvSection h3.nbSubH{margin:0}
 .sheet{background:var(--bg)}
 .sheet .aa{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px}
@@ -2657,7 +2659,7 @@ function renderNbOverview(){
     tags.forEach(t=>{
       const n=counts.get(t),scale=maxN===minN?1:(n-minN)/(maxN-minN);
       const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn";
-      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"rem";
+      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"em";
       c.title=n+(n===1?" note":" notes")+" tagged #"+t+" — open in Notes";
       c.onclick=()=>{NB.bmFilter=t;nbSetView("bookmarks")};
       cloud.append(c);
@@ -3087,7 +3089,7 @@ function renderNbBookmarks(){
     tags.forEach(t=>{
       const n=counts.get(t),scale=maxN===minN?1:(n-minN)/(maxN-minN);
       const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn"+(NB.bmFilter===t?" active":"");
-      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"rem";
+      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"em";
       c.title=n+(n===1?" note":" notes")+" tagged #"+t;
       c.onclick=()=>{NB.bmFilter=(NB.bmFilter===t?null:t);renderNb()};
       filterRow.append(c);
