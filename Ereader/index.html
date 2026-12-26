@@ -50,6 +50,22 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 #srchBox .na{font-style:italic}
 #nbBody{padding:14px;overflow:auto;display:grid;gap:12px;flex:1;min-height:0;align-content:start}
 #nbBody>.note{border:0;padding:0}
+.nbOverview{display:flex;flex-direction:column;gap:18px}
+.nbOvSection{display:flex;flex-direction:column;gap:8px}
+.nbOvBar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.nbOvBarFill{height:100%;background:var(--accent);border-radius:999px}
+.nbOvBarLbl{font-size:.82rem;color:var(--muted)}
+.nbOvStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
+.nbOvStat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.nbOvStatN{font-size:1.5rem;font-weight:700;line-height:1.1}
+.nbOvStatL{font-size:.76rem;color:var(--muted);margin-top:2px}
+.nbOvActivity{display:flex;flex-direction:column;gap:6px}
+.nbOvActRow{display:grid;grid-template-columns:min(28%,110px) 1fr auto;align-items:center;gap:8px;background:none;border:0;padding:3px 4px;cursor:pointer;color:inherit;font:inherit;border-radius:6px;text-align:left}
+.nbOvActRow:hover{background:var(--line)}
+.nbOvActLbl{font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbOvActBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
+.nbOvActBar span{display:block;height:100%;border-radius:999px}
+.nbOvActN{font-size:.78rem;color:var(--muted);min-width:1.4em;text-align:right}
 .nbCharsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
 @media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
@@ -211,6 +227,12 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .lbt{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
 .lbt button{background:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font:inherit;font-size:.82rem;cursor:pointer}
 .lbt button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.nbMain{display:flex;flex:1;min-height:0;overflow:hidden}
+.nbTabsV{display:flex;flex-direction:column;gap:4px;width:150px;flex:0 0 150px;padding:12px;border-left:1px solid var(--line);overflow:auto}
+.nbTabsV button{background:none;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-align:left}
+.nbTabsV button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+.nbTabsV button:hover:not([aria-selected="true"]){background:var(--line)}
+#nbBody .nbSubTabs{padding:0 0 4px;margin-top:-4px}
 .lbg img.contain{object-fit:contain;background:#fff}
 .lbbig img.contain{background:#fff;padding:8px}
 .lbs{padding:8px 14px;font-size:.85rem;color:var(--muted);min-height:1.2em}
@@ -424,7 +446,8 @@ html.reading{overflow:hidden}
 .drawer{left:0;border-width:0 1px 0 0;padding-left:max(16px,env(safe-area-inset-left,0px))}
 .sheet{right:0;border-width:0 0 0 1px;padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;align-content:start}
 .drawer h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.nbBmWrap h3.nbSubH{margin:4px 0 -2px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#nbBody h3.nbSubH{margin:4px 0 -2px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nbOvSection h3.nbSubH{margin:0}
 .sheet{background:var(--bg)}
 .sheet .aa{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px}
 .sheet .aa h3{margin:0 0 2px;padding-bottom:9px;border-bottom:2px solid var(--accent);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:700}
@@ -632,8 +655,10 @@ html.reading{overflow:hidden}
 </div></div>
 <div class="lb" id="nbBox" hidden role="dialog" aria-modal="true" aria-label="Auto-notebook"><div class="lbc" style="width:80vw;height:80vh;max-height:80vh">
   <div class="lbh"><strong style="flex:1;font-size:1.3rem" aria-label="Auto-notebook">#</strong><button class="btn" id="nbX" type="button" aria-label="Close">×</button></div>
-  <div class="lbt" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="chars" aria-selected="true">Characters</button><button type="button" data-v="timeline" aria-selected="false">Timeline</button><button type="button" data-v="map" aria-selected="false">Map</button><button type="button" data-v="log" aria-selected="false">Log</button><button type="button" data-v="bookmarks" aria-selected="false">Notes</button><button type="button" data-v="wordlist" aria-selected="false">Wordlist</button><button type="button" data-v="comp" aria-selected="false">Checks</button></div>
-  <div id="nbBody"></div>
+  <div class="nbMain">
+    <div id="nbBody"></div>
+    <div class="nbTabsV" id="nbTabs" role="tablist" aria-label="Auto-notebook view"><button type="button" data-v="overview" aria-selected="true">Overview</button><button type="button" data-v="chars" aria-selected="false">Characters</button><button type="button" data-v="bookmarks" aria-selected="false">Notes</button><button type="button" data-v="wordlist" aria-selected="false">Wordlist</button><button type="button" data-v="log" aria-selected="false">Logs</button><button type="button" data-v="comp" aria-selected="false">Checks</button></div>
+  </div>
 </div></div>
 <div class="lb" id="nbLogBox" hidden role="dialog" aria-modal="true" aria-label="Reading log entry"><div class="lbc" style="width:min(430px,100%)">
   <div class="lbh"><strong style="flex:1">Reading log entry</strong><button class="btn" id="nbLogX" type="button" aria-label="Close">×</button></div>
@@ -2539,8 +2564,8 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: a saved passage (book.marks) can optionally be linked to one or more characters, via the character picker in its note bub */
-const NB={view:"chars",editingLog:null,expanded:new Set(),bmFilter:null};
-function renderNb(){NB.view==="timeline"?renderNbTimeline():NB.view==="map"?renderNbMap():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():NB.view==="comp"?renderNbComp():renderNbChars()}
+const NB={view:"overview",charsSub:"list",editingLog:null,expanded:new Set(),bmFilter:null};
+function renderNb(){NB.view==="chars"?renderNbChars():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():NB.view==="comp"?renderNbComp():renderNbOverview()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const idx=all.findIndex(c=>c.id===entryId);
@@ -2563,8 +2588,104 @@ function nbSetView(v){
   $("nbTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
   renderNb();
 }
+/* Overview: the notebook's own landing page, opened by default -- a quick summary of what's been
+   gathered so far (reading progress, basic counts, which characters are most active, which tags are
+   most used), in small graphs rather than another list to read through. */
+function renderNbOverview(){
+  const box=$("nbBody");box.textContent="";
+  const wrap=document.createElement("div");wrap.className="nbOverview";
+
+  if(book&&book.wc&&book.total){
+    const c=book.pos.c;let before=0;for(let i=0;i<c;i++)before+=book.wc[i];
+    const fin=FEED.on?(Math.min(FEED.idx,Math.max(0,FEED.n-1))+1)/Math.max(1,FEED.n):(page+1)/pages;
+    const pct=Math.max(0,Math.min(1,(before+(book.wc[c]||0)*fin)/book.total));
+    const sec=document.createElement("div");sec.className="nbOvSection";
+    sec.append(qzEl("h3","nbSubH","Reading progress"));
+    const bar=document.createElement("div");bar.className="nbOvBar";
+    const fill=document.createElement("div");fill.className="nbOvBarFill";fill.style.width=(pct*100).toFixed(1)+"%";
+    bar.append(fill);
+    sec.append(bar,qzEl("div","nbOvBarLbl",Math.round(pct*100)+"% through — chapter "+(c+1)+" of "+book.chapters.length));
+    wrap.append(sec);
+  }
+
+  const chars=nbChars().filter(ch=>nbNotesFor(ch.id).length);
+  const marks=marksOf();
+  const stats=[
+    ["Characters",chars.length],
+    ["Notes",marks.filter(b=>!b.ai).length],
+    ["Assisted notes",marks.filter(b=>b.ai).length],
+    ["Wordlist",wordsOf().length],
+    ["Log entries",nbLogsOf().length],
+    ["Tags",bmTagCounts().size]
+  ];
+  const sec2=document.createElement("div");sec2.className="nbOvSection";
+  sec2.append(qzEl("h3","nbSubH","At a glance"));
+  const grid=document.createElement("div");grid.className="nbOvStats";
+  stats.forEach(([label,n])=>{
+    const tile=document.createElement("div");tile.className="nbOvStat";
+    tile.append(qzEl("div","nbOvStatN",String(n)),qzEl("div","nbOvStatL",label));
+    grid.append(tile);
+  });
+  sec2.append(grid);wrap.append(sec2);
+
+  if(chars.length){
+    const sec3=document.createElement("div");sec3.className="nbOvSection";
+    sec3.append(qzEl("h3","nbSubH","Most active characters"));
+    const top=chars.slice().sort((a,b)=>nbNotesFor(b.id).length-nbNotesFor(a.id).length).slice(0,6);
+    const maxN=Math.max(...top.map(ch=>nbNotesFor(ch.id).length));
+    const barsWrap=document.createElement("div");barsWrap.className="nbOvActivity";
+    top.forEach(ch=>{
+      const n=nbNotesFor(ch.id).length;
+      const row=document.createElement("button");row.type="button";row.className="nbOvActRow";row.title="Go to "+ch.name;
+      row.onclick=()=>{NB.charsSub="list";nbSetView("chars");nbFlashChar(ch.id)};
+      const bar=document.createElement("span");bar.className="nbOvActBar";
+      const fill=document.createElement("span");fill.style.width=(n/maxN*100).toFixed(0)+"%";fill.style.background=nbColorFor(ch.id);
+      bar.append(fill);
+      row.append(qzEl("span","nbOvActLbl",ch.name),bar,qzEl("span","nbOvActN",String(n)));
+      barsWrap.append(row);
+    });
+    sec3.append(barsWrap);wrap.append(sec3);
+  }
+
+  const counts=bmTagCounts();
+  if(counts.size){
+    const sec4=document.createElement("div");sec4.className="nbOvSection";
+    sec4.append(qzEl("h3","nbSubH","Tags"));
+    const tags=[...counts.keys()].sort();
+    const nums=tags.map(t=>counts.get(t)),maxN=Math.max(...nums),minN=Math.min(...nums);
+    const cloud=document.createElement("div");cloud.className="nbTagRow nbTagCloud";
+    tags.forEach(t=>{
+      const n=counts.get(t),scale=maxN===minN?1:(n-minN)/(maxN-minN);
+      const c=document.createElement("button");c.type="button";c.className="nbTagChip nbTagFilterBtn";
+      c.textContent="#"+t;c.style.fontSize=(0.78+scale*0.7).toFixed(2)+"rem";
+      c.title=n+(n===1?" note":" notes")+" tagged #"+t+" — open in Notes";
+      c.onclick=()=>{NB.bmFilter=t;nbSetView("bookmarks")};
+      cloud.append(c);
+    });
+    sec4.append(cloud);wrap.append(sec4);
+  }
+
+  if(!wrap.childElementCount)wrap.append(qzEl("p","note","Save a passage, link a character, or tag a note, and a quick summary shows up here."));
+  box.append(wrap);
+}
+/* the Characters tab has its own small sub-tab row (Characters/Timeline/Map) rather than those being
+   separate top-level tabs -- all three only ever matter once characters are involved */
 function renderNbChars(){
   const box=$("nbBody");box.textContent="";
+  const sub=document.createElement("div");sub.className="lbt nbSubTabs";sub.setAttribute("role","tablist");sub.setAttribute("aria-label","Characters view");
+  [["list","Characters"],["timeline","Timeline"],["map","Map"]].forEach(([v,label])=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.v=v;b.setAttribute("aria-selected",String(NB.charsSub===v));
+    b.onclick=()=>{NB.charsSub=v;renderNb()};
+    sub.append(b);
+  });
+  box.append(sub);
+  const target=document.createElement("div");target.className="nbCharsSubBody";box.append(target);
+  if(NB.charsSub==="timeline")renderNbTimeline(target);
+  else if(NB.charsSub==="map")renderNbMap(target);
+  else renderNbCharsList(target);
+}
+function renderNbCharsList(target){
+  const box=target||$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>nbNotesFor(b.id).length-nbNotesFor(a.id).length||a.name.localeCompare(b.name));
   if(!chars.length){box.append(qzEl("p","note","Make a note of a passage, then add a character to it (in the note's bub, right after saving) to see them here."));return}
   const grid=document.createElement("div");grid.className="nbCharsGrid";
@@ -2719,8 +2840,8 @@ function chapterBoundaryPcts(){
   return pcts;
 }
 function nbJumpTo(n){$("nbBox").hidden=true;closeAll();if(book.pos.c!==n.c)showChapter(n.c,0);const rr=V.sents[n.a0.s0];if(rr)goPage(pageOf(rr.el),true)}
-function renderNbTimeline(){
-  const box=$("nbBody");box.textContent="";
+function renderNbTimeline(target){
+  const box=target||$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
   const withNotes=chars.filter(ch=>nbNotesFor(ch.id).length);
   const logs=nbLogsOf();
@@ -3118,8 +3239,8 @@ function nbForceLayout(chars,edges,radiusOf){
   });
   return pos;
 }
-function renderNbMap(){
-  const box=$("nbBody");box.textContent="";
+function renderNbMap(target){
+  const box=target||$("nbBody");box.textContent="";
   const {chars,edges}=nbEdgeData();
   if(chars.length<2){
     box.append(qzEl("p","note",chars.length?"Save a passage for at least one more character to see how they connect.":"Once passages are saved for at least two characters, this shows how often they appear together."));
@@ -3154,7 +3275,7 @@ function renderNbMap(){
     const node=svgEl("g",{class:"nbMapNode",tabindex:"0",role:"button","aria-label":ch.name+", "+count+(count===1?" passage":" passages")});
     const circle=svgEl("circle",{cx:p.x,cy:p.y,r,fill:color});
     const label=svgEl("text",{x:p.x,y:p.y+r+14,"text-anchor":"middle",class:"nbMapLabel"});label.textContent=ch.name;
-    const act=()=>{nbSetView("chars");nbFlashChar(ch.id)};
+    const act=()=>{NB.charsSub="list";nbSetView("chars");nbFlashChar(ch.id)};
     node.addEventListener("click",act);
     node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}});
     node.append(circle,label);svg.append(node);
