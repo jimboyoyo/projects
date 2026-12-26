@@ -424,6 +424,7 @@ html.reading{overflow:hidden}
 .drawer{left:0;border-width:0 1px 0 0;padding-left:max(16px,env(safe-area-inset-left,0px))}
 .sheet{right:0;border-width:0 0 0 1px;padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;align-content:start}
 .drawer h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nbBmWrap h3.nbSubH{margin:4px 0 -2px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sheet{background:var(--bg)}
 .sheet .aa{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px}
 .sheet .aa h3{margin:0 0 2px;padding-bottom:9px;border-bottom:2px solid var(--accent);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:700}
@@ -2977,21 +2978,28 @@ function renderNbBookmarks(){
   if(!list.length){
     wrap.append(qzEl("p","note","No notes tagged #"+NB.bmFilter+"."));box.append(wrap);return;
   }
-  const ul=document.createElement("ul");ul.className="notes";
-  list.forEach(b=>{
-    const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
-    const q=document.createElement("span");q.className="nq";
-    const ai=aiSummary(b);
-    const tg=document.createElement("span");tg.className="tag";tg.textContent=ai?ai.tag:(b.type==="page"?"Page":"Passage");
-    q.append(tg,document.createTextNode("“"+b.q+"”"));
-    const a=document.createElement("span");a.className="na";a.textContent=ai?ai.text:(book.chapters[b.c]?book.chapters[b.c].title:"");
-    go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
-    const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete note");d.textContent="×";
-    d.onclick=()=>{removeBookmark(b);renderNb()};
-    li.append(go,d,tagEditor(b.tags,ts=>{b.tags=ts;putBook(book);renderNb()},tags));
-    ul.append(li);
-  });
-  wrap.append(ul);
+  const buildList=items=>{
+    const ul=document.createElement("ul");ul.className="notes";
+    items.forEach(b=>{
+      const li=document.createElement("li"),go=document.createElement("button");go.type="button";go.className="go";
+      const q=document.createElement("span");q.className="nq";
+      const ai=aiSummary(b);
+      const tg=document.createElement("span");tg.className="tag";tg.textContent=ai?ai.tag:(b.type==="page"?"Page":"Passage");
+      q.append(tg,document.createTextNode("“"+b.q+"”"));
+      const a=document.createElement("span");a.className="na";a.textContent=ai?ai.text:(book.chapters[b.c]?book.chapters[b.c].title:"");
+      go.append(q,a);go.onclick=()=>{$("nbBox").hidden=true;jumpToBookmark(b)};
+      const d=document.createElement("button");d.type="button";d.className="del";d.setAttribute("aria-label","Delete note");d.textContent="×";
+      d.onclick=()=>{removeBookmark(b);renderNb()};
+      li.append(go,d,tagEditor(b.tags,ts=>{b.tags=ts;putBook(book);renderNb()},tags));
+      ul.append(li);
+    });
+    return ul;
+  };
+  // notes that carry a saved AI answer (Explain/Define/Simplify/Analyse/Ask, saved via "Save as note")
+  // get their own "Assisted Notes" section, kept apart from notes the student wrote or tagged by hand
+  const manual=list.filter(b=>!b.ai),assisted=list.filter(b=>b.ai);
+  if(manual.length)wrap.append(buildList(manual));
+  if(assisted.length){wrap.append(qzEl("h3","nbSubH","Assisted Notes"));wrap.append(buildList(assisted))}
   box.append(wrap);
 }
 /* map: who appears alongside whom -- an edge is drawn whenever two characters each have a saved passage in the same chapter */
