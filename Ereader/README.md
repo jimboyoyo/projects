@@ -116,7 +116,6 @@ The underline under a saved passage marks it in the text (purple-dotted where it
 
 Saved passages and their characters, tags and notes, the reading log, the wordlist, and comprehension-check history all travel with the rest of a book's state when syncing across devices is on. A book saved under the older, separate bookmark/character shape from before this was unified upgrades automatically and silently the next time it's opened — nothing to do, nothing lost.
 
-The Auto-notebook's own text size follows the book's text-size setting from the **Aa** panel, staying a bit smaller than the book's own text so the two are easy to tell apart, while still scaling up together if a student sets the book's text larger for readability.
 
 ## Wordlist
 
