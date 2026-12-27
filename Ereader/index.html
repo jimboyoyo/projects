@@ -66,23 +66,29 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbOvActBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
 .nbOvActBar span{display:block;height:100%;border-radius:999px}
 .nbOvActN{font-size:.78rem;color:var(--muted);min-width:1.4em;text-align:right}
-.nbCharsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
-@media (max-width:860px){.nbCharsGrid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){.nbCharsGrid{grid-template-columns:1fr}}
-.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-.nbCharHead{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;cursor:pointer;border-radius:6px}
-.nbCharHead:focus-visible{outline:2px solid var(--acc,#8a5fd1);outline-offset:2px}
+.nbCharsSplit{display:flex;gap:14px;height:100%;min-height:0}
+.nbCharsList{flex:0 0 25%;max-width:25%;min-width:168px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.nbCharDetail{flex:1;min-width:0;overflow:auto}
+.nbCharDetailEmpty{color:var(--muted)}
+@media (max-width:700px){
+  .nbCharsSplit{flex-direction:column;height:auto}
+  .nbCharsList{flex:0 0 auto;max-width:100%;max-height:220px}
+  .nbCharDetail{flex:1 1 auto}
+}
+.nbChar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;cursor:pointer}
+.nbChar:focus-visible{outline:2px solid var(--acc,#8a5fd1);outline-offset:2px}
+.nbChar.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .nbCharHeadRow{display:flex;align-items:center;gap:8px}
-.nbCharHead b{flex:1;font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbChar .nbCharHeadRow{flex-direction:column;align-items:flex-start;gap:1px}
+.nbCharHead b{font-size:1.05rem;min-width:0;overflow-wrap:anywhere}
 .nbEditBtn{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;padding:2px 5px;line-height:1;flex:none}
 .nbEditBtn:hover{color:var(--fg)}
 .nbNameEdit{flex:1;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font:inherit;font-weight:600;font-size:.95rem;color:var(--fg)}
 .nbCharHead .cnt{font-size:.82rem;color:var(--muted)}
-.nbQuickFacts{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nbChar:not(.collapsed) .nbQuickFacts{display:none}
-.nbCaret{font-size:.7rem;color:var(--muted);transition:transform .15s;display:inline-block}
-.nbChar.collapsed .nbCaret{transform:rotate(-90deg)}
-.nbChar.collapsed .nbCharBody{display:none}
+.nbQuickFacts{font-size:.82rem;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nbCharDetailHead{margin-bottom:4px}
+.nbCharDetailHead .nbCharHeadRow{flex-direction:row;align-items:center}
+.nbCharDetailHead b{font-size:1.2rem;flex:1;min-width:0;overflow-wrap:anywhere}
 .nbCharBody{display:grid;gap:10px}
 .nbField{display:grid;gap:4px}
 .nbField label{font-size:.84rem;color:var(--muted)}
@@ -2566,7 +2572,7 @@ function renderBookmarks(){
 $("bmBtn").onclick=togglePageBookmark;
 
 /* auto-notebook: a saved passage (book.marks) can optionally be linked to one or more characters, via the character picker in its note bub */
-const NB={view:"overview",charsSub:"list",editingLog:null,expanded:new Set(),bmFilter:null};
+const NB={view:"overview",charsSub:"list",editingLog:null,selectedChar:null,bmFilter:null};
 function renderNb(){NB.view==="chars"?renderNbChars():NB.view==="log"?renderNbLog():NB.view==="bookmarks"?renderNbBookmarks():NB.view==="wordlist"?renderNbWordlist():NB.view==="comp"?renderNbComp():renderNbOverview()}
 function nbColorFor(entryId){        // stable per-character color, shared by the Timeline and Map tabs regardless of how each one orders or filters characters
   const all=nbChars().slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -2574,13 +2580,11 @@ function nbColorFor(entryId){        // stable per-character color, shared by th
   return TABCOL[(idx<0?0:idx)%TABCOL.length];
 }
 function nbFlashChar(entryId){
-  NB.expanded.add(entryId);
+  NB.selectedChar=entryId;
+  renderNb();
   requestAnimationFrame(()=>{
     const card=$("nbBody").querySelector('.nbChar[data-id="'+entryId+'"]');
     if(card){
-      card.classList.remove("collapsed");
-      const head=card.querySelector(".nbCharHead");
-      if(head){head.setAttribute("aria-expanded","true");head.setAttribute("aria-label","Collapse "+(card.querySelector(".nbCharHead b")?.textContent||"")+"'s passages")}
       card.scrollIntoView({block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200);
     }
   });
@@ -2689,16 +2693,50 @@ function renderNbChars(){
 function renderNbCharsList(target){
   const box=target||$("nbBody");box.textContent="";
   const chars=nbChars().slice().sort((a,b)=>nbNotesFor(b.id).length-nbNotesFor(a.id).length||a.name.localeCompare(b.name));
-  if(!chars.length){box.append(qzEl("p","note","Make a note of a passage, then add a character to it (in the note's bub, right after saving) to see them here."));return}
-  const grid=document.createElement("div");grid.className="nbCharsGrid";
+  if(!chars.length){box.append(qzEl("p","note","Make a note of a passage, then add a character to it (in the note's bub, right after saving) to see them here."));NB.selectedChar=null;return}
+  if(!NB.selectedChar||!chars.some(c=>c.id===NB.selectedChar))NB.selectedChar=chars[0].id;
+
+  const split=document.createElement("div");split.className="nbCharsSplit";
+  const list=document.createElement("div");list.className="nbCharsList";list.setAttribute("role","listbox");list.setAttribute("aria-label","Characters");
+  const detail=document.createElement("div");detail.className="nbCharDetail";
+
   chars.forEach(ch=>{
     const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
-    const collapsed=!NB.expanded.has(ch.id);
-    const card=document.createElement("div");card.className="nbChar"+(collapsed?" collapsed":"");card.dataset.id=ch.id;
-    const head=document.createElement("div");head.className="nbCharHead";head.tabIndex=0;head.setAttribute("role","button");
-    head.setAttribute("aria-expanded",String(!collapsed));
-    head.setAttribute("aria-label",(collapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
-    const car=document.createElement("span");car.className="nbCaret";car.setAttribute("aria-hidden","true");car.textContent="▾";
+    const selected=ch.id===NB.selectedChar;
+    const card=document.createElement("div");card.className="nbChar"+(selected?" selected":"");card.dataset.id=ch.id;
+    card.tabIndex=0;card.setAttribute("role","option");card.setAttribute("aria-selected",String(selected));
+    card.setAttribute("aria-label","Show "+ch.name+"'s profile and passages");
+    const head=document.createElement("div");head.className="nbCharHead";
+    const topRow=document.createElement("div");topRow.className="nbCharHeadRow";
+    const nm=document.createElement("b");nm.textContent=ch.name;
+    const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
+    topRow.append(nm,cnt);
+    head.append(topRow);
+    const select=()=>{if(NB.selectedChar!==ch.id){NB.selectedChar=ch.id;renderNb()}};
+    card.onclick=select;
+    card.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}};
+
+    nbCharDefaults(ch);
+    const facts=[];
+    if(ch.looks)facts.push(ch.looks.length>50?ch.looks.slice(0,50)+"…":ch.looks);
+    if(ch.persona)facts.push(ch.persona.length>50?ch.persona.slice(0,50)+"…":ch.persona);
+    const relNames=ch.relations.map(r=>{const t=nbEntriesOf().find(e=>e.id===r.id);return t?t.name:null}).filter(Boolean);
+    if(relNames.length)facts.push("→ "+relNames.join(", "));
+    if(facts.length&&!selected){
+      const qf=document.createElement("div");qf.className="nbQuickFacts";
+      qf.textContent=facts.join(" · ");
+      head.append(qf);
+    }
+    card.append(head);
+    list.append(card);
+  });
+
+  const ch=chars.find(c=>c.id===NB.selectedChar);
+  if(ch){
+    const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
+    const body=document.createElement("div");body.className="nbCharBody";
+    const dHead=document.createElement("div");dHead.className="nbCharDetailHead";
+    const dRow=document.createElement("div");dRow.className="nbCharHeadRow";
     const nm=document.createElement("b");nm.textContent=ch.name;
     const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="nbEditBtn";editBtn.setAttribute("aria-label","Rename "+ch.name);editBtn.textContent="✎";
     editBtn.onclick=(e)=>{
@@ -2725,10 +2763,9 @@ function renderNbCharsList(target){
       });
       nameInput.onblur=()=>finish(true);
       nm.replaceWith(nameInput);
-      editBtn.hidden=true;cnt.hidden=true;del.hidden=true;   // give the name field the row's room while editing
+      editBtn.hidden=true;del.hidden=true;   // give the name field the row's room while editing
       nameInput.focus();nameInput.select();
     };
-    const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
     const del=document.createElement("button");del.type="button";del.className="del";del.style.position="static";del.setAttribute("aria-label","Delete "+ch.name);del.textContent="×";
     del.onclick=(e)=>{
       e.stopPropagation();
@@ -2736,33 +2773,12 @@ function renderNbCharsList(target){
       marksOf().forEach(b=>{if(b.chars)b.chars=b.chars.filter(x=>x!==ch.id)});
       book.nbEntries=nbEntriesOf().filter(e=>e.id!==ch.id);
       nbChars().forEach(other=>{nbCharDefaults(other);other.relations=other.relations.filter(r=>r.id!==ch.id)});
+      NB.selectedChar=null;
       putBook(book);refreshMarks();renderNb();
     };
-    const toggle=()=>{
-      const isCollapsed=card.classList.toggle("collapsed");
-      if(isCollapsed)NB.expanded.delete(ch.id);else NB.expanded.add(ch.id);
-      head.setAttribute("aria-expanded",String(!isCollapsed));
-      head.setAttribute("aria-label",(isCollapsed?"Expand ":"Collapse ")+ch.name+"'s passages");
-    };
-    head.onclick=toggle;
-    head.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}};
-    const topRow=document.createElement("div");topRow.className="nbCharHeadRow";
-    topRow.append(car,nm,editBtn,cnt,del);
-    head.append(topRow);
-
-    nbCharDefaults(ch);
-    const facts=[];
-    if(ch.looks)facts.push(ch.looks.length>50?ch.looks.slice(0,50)+"…":ch.looks);
-    if(ch.persona)facts.push(ch.persona.length>50?ch.persona.slice(0,50)+"…":ch.persona);
-    const relNames=ch.relations.map(r=>{const t=nbEntriesOf().find(e=>e.id===r.id);return t?t.name:null}).filter(Boolean);
-    if(relNames.length)facts.push("→ "+relNames.join(", "));
-    if(facts.length){
-      const qf=document.createElement("div");qf.className="nbQuickFacts";
-      qf.textContent=facts.join(" · ");
-      head.append(qf);
-    }
-
-    const body=document.createElement("div");body.className="nbCharBody";
+    dRow.append(nm,editBtn,del);
+    dHead.append(dRow);
+    body.append(dHead);
 
     body.append(
       nbProfileField("Looks","What do they look like?",ch.looks,v=>{ch.looks=v;putBook(book)}),
@@ -2774,16 +2790,16 @@ function renderNbCharsList(target){
     relWrap.append(relLabel);
     const relList=document.createElement("div");relList.className="nbRelList";
     ch.relations.forEach(rel=>{
-      const target=nbEntriesOf().find(e=>e.id===rel.id);
-      if(!target)return;             // stale reference to a deleted character; cleaned up when that character was removed
+      const relTarget=nbEntriesOf().find(e=>e.id===rel.id);
+      if(!relTarget)return;             // stale reference to a deleted character; cleaned up when that character was removed
       const row=document.createElement("div");row.className="nbRelRow";
-      const nmSpan=document.createElement("span");nmSpan.className="nbRelName";nmSpan.textContent="→ "+target.name;
+      const nmSpan=document.createElement("span");nmSpan.className="nbRelName";nmSpan.textContent="→ "+relTarget.name;
       const labelInput=document.createElement("input");labelInput.type="text";labelInput.maxLength=60;labelInput.autocomplete="off";
       labelInput.placeholder="e.g. sister, rival, mentor";labelInput.value=rel.label||"";
       const saveRelLabel=()=>{rel.label=labelInput.value.slice(0,60);putBook(book)};
       labelInput.oninput=debounce(saveRelLabel,400);
       labelInput.onblur=saveRelLabel;
-      const rdel=document.createElement("button");rdel.type="button";rdel.className="del";rdel.setAttribute("aria-label","Remove relation to "+target.name);rdel.textContent="×";
+      const rdel=document.createElement("button");rdel.type="button";rdel.className="del";rdel.setAttribute("aria-label","Remove relation to "+relTarget.name);rdel.textContent="×";
       rdel.onclick=()=>{ch.relations=ch.relations.filter(r=>r!==rel);putBook(book);renderNb()};
       row.append(nmSpan,labelInput,rdel);relList.append(row);
     });
@@ -2815,9 +2831,13 @@ function renderNbCharsList(target){
       li.append(go,d);ul.append(li);
     });
     body.append(ul);
-    card.append(head,body);grid.append(card);
-  });
-  box.append(grid);
+    detail.append(body);
+  }else{
+    detail.append(qzEl("p","note nbCharDetailEmpty","Select a character on the left to see their profile and saved passages."));
+  }
+
+  split.append(list,detail);
+  box.append(split);
 }
 /* timeline: one lane per character, dots placed by how far into the book (by word count) each saved passage falls */
 let NBPCT={id:null,counts:null};
