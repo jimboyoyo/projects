@@ -1983,34 +1983,98 @@ function syncState(b){
   if(b.gid==null&&!(b.web&&b.source))s.chapters=b.chapters;
   return s;
 }
-function applySyncState(b,s){
-  b.pos=s.pos||b.pos||{c:0,f:0};b.notes=s.notes||[];b.marks=s.marks||[];b.words=s.words||[];b.wstats=s.wstats||{};b.comp=s.comp||[];b.nbEntries=s.nbEntries||[];b.nbNotes=s.nbNotes||[];b.nbLogs=s.nbLogs||[];migratePassages(b);
-  if(s.wc)b.wc=s.wc;if(s.total!=null)b.total=s.total;if(s.added)b.added=s.added;
-  if(s.vstyle)b.vstyle=s.vstyle;if(s.art)b.art=s.art;
+/* Merging, not overwriting: two devices can each add notes/words/etc. to the same book between
+   syncs, so folding in a pulled state must never just replace a device's collections with
+   whatever the server sent -- that's how one device's edits silently erased another's. Every
+   list below is unioned by item id instead, so nothing either device already has is dropped. */
+function mergeArrById(a,b){
+  const map=new Map();
+  (a||[]).forEach(x=>{if(x&&x.id!=null)map.set(x.id,x)});
+  (b||[]).forEach(x=>{
+    if(!x||x.id==null)return;
+    const cur=map.get(x.id);
+    map.set(x.id,cur?mergeItemPair(cur,x):x);
+  });
+  return[...map.values()];
+}
+function mergeItemPair(local,incoming){   // same id on both sides: pick the one touched more recently when we can tell, otherwise favor the incoming side so a remote edit isn't silently dropped
+  const lt=local.upd||local.t||0,it=incoming.upd||incoming.t||0;
+  let base=it>=lt?incoming:local;
+  if(local.relations||incoming.relations)base={...base,relations:mergeArrById(local.relations,incoming.relations)};
+  return base;
+}
+function mergeWstats(a,b){   // word-practice counters, keyed by word; keep whichever side has done more practice on that word
+  const out={...(a||{})};
+  for(const k in(b||{})){
+    const x=b[k],y=out[k];
+    out[k]=(!y||(x.n||0)>(y.n||0)||((x.n||0)===(y.n||0)&&(x.ok||0)>(y.ok||0)))?x:y;
+  }
+  return out;
+}
+function applySyncState(b,s,remoteUpdatedAt){
+  const newer=b.needsText||(remoteUpdatedAt||0)>(b.updated||0);   // only used for fields that can't sensibly be merged item-by-item
+  if(newer)b.pos=s.pos||b.pos||{c:0,f:0};
+  b.notes=mergeArrById(b.notes,s.notes);
+  b.marks=mergeArrById(b.marks,s.marks);
+  b.words=mergeArrById(b.words,s.words);
+  b.wstats=mergeWstats(b.wstats,s.wstats);
+  b.comp=mergeArrById(b.comp,s.comp);
+  b.nbEntries=mergeArrById(b.nbEntries,s.nbEntries);
+  b.nbNotes=mergeArrById(b.nbNotes,s.nbNotes);
+  b.nbLogs=mergeArrById(b.nbLogs,s.nbLogs);
+  migratePassages(b);
+  if(s.wc&&newer)b.wc=s.wc;
+  if(s.total!=null)b.total=Math.max(b.total||0,s.total);
+  if(s.added)b.added=b.added||s.added;
+  if(s.vstyle&&newer)b.vstyle=s.vstyle;
+  if(s.art&&newer)b.art=s.art;
   if(s.plates){
     const have=new Map((b.plates||[]).map(p=>[p.id,p]));
-    b.plates=s.plates.map(p=>({...p,blob:have.has(p.id)?have.get(p.id).blob:undefined}));   // keep this device's own picture bytes where it already has them
+    b.plates=mergeArrById(b.plates,s.plates).map(p=>({...p,blob:have.has(p.id)?have.get(p.id).blob:p.blob}));   // keep this device's own picture bytes where it already has them
   }
-  if(s.chapters)b.chapters=s.chapters;
+  if(s.chapters&&newer)b.chapters=s.chapters;
 }
 let syncT=null,syncBusy=false,syncAgain=false;
 function syncMark(){if(syncReady()){clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),4000)}}
+async function syncReq(books){
+  const h={"Content-Type":"application/json","X-Student-Name":syncName()},code=classCode();if(code)h["X-Class-Code"]=code;
+  const r=await fetch(relayAddr()+"/sync",{method:"POST",headers:h,body:JSON.stringify({since:prefs.lastSync||0,books})});
+  if(!r.ok){let m="";try{m=(await r.json()).error||""}catch(e){}throw new Error(m||("HTTP "+r.status))}
+  const j=await r.json();
+  await syncMerge(j.books||[]);
+  prefs.lastSync=j.now||prefs.lastSync;store.set("marginalia.prefs",prefs);
+  return j;
+}
 async function syncNow(manual){
   if(!syncReady()){if(manual)syncNote();return}
   if(syncBusy){syncAgain=true;return}
   syncBusy=true;clearTimeout(syncT);
   try{
-    const all=await allBooks();
-    const dirty=all.filter(b=>!b.needsText&&(b.updated||0)>(b.syncedAt||0));
+    let all=await allBooks();
+    let dirty=all.filter(b=>!b.needsText&&(b.updated||0)>(b.syncedAt||0));
+    if(dirty.length){
+      // Pull and merge in whatever's changed elsewhere BEFORE building the push: otherwise a
+      // device that's been sitting open pushes a snapshot that never saw another device's
+      // newer edits, and a plain overwrite on the server would erase them.
+      await syncReq([]);
+      all=await allBooks();
+      dirty=all.filter(b=>!b.needsText&&(b.updated||0)>(b.syncedAt||0));
+    }
     const books=dirty.map(b=>({key:bookKey(b),title:b.title||"",author:b.author||"",updated_at:b.updated,state:syncState(b)}));
-    const h={"Content-Type":"application/json","X-Student-Name":syncName()},code=classCode();if(code)h["X-Class-Code"]=code;
-    const r=await fetch(relayAddr()+"/sync",{method:"POST",headers:h,body:JSON.stringify({since:prefs.lastSync||0,books})});
-    if(!r.ok){let m="";try{m=(await r.json()).error||""}catch(e){}SY.lastError="Sync failed: "+(m||("HTTP "+r.status));return}
-    const j=await r.json();
+    const j=await syncReq(books);
     const skippedKeys=new Set((j.skipped||[]).map(x=>x.key));
-    for(const b of dirty)if(!skippedKeys.has(bookKey(b))){b.syncedAt=b.updated;await putBookQuiet(b)}
-    await syncMerge(j.books||[]);
-    prefs.lastSync=j.now||prefs.lastSync;store.set("marginalia.prefs",prefs);
+    if(dirty.length){
+      // Mark what we just pushed as synced -- but against a FRESH copy of each book, since
+      // syncMerge (called inside syncReq, from the server's own response) may have just folded
+      // in more content for the same book; re-fetching avoids stomping that with the older
+      // in-memory snapshot this function started with.
+      const freshAll=await allBooks();
+      for(const d of dirty){
+        if(skippedKeys.has(bookKey(d)))continue;
+        const cur=freshAll.find(x=>x.id===d.id);if(!cur)continue;
+        if((cur.syncedAt||0)<d.updated){cur.syncedAt=d.updated;await putBookQuiet(cur)}
+      }
+    }
     SY.last=Date.now();SY.lastError=j.skipped&&j.skipped.length?(j.skipped.length+" book"+(j.skipped.length>1?"s":"")+" could not sync (too large): "+j.skipped.map(x=>x.title).join(", ")):"";
     if((j.books||[]).length&&$("lib")&&!$("lib").hidden)renderShelf();
   }catch(e){SY.lastError="Could not reach the relay to sync."}
@@ -2026,17 +2090,17 @@ async function syncMerge(rows){
   for(const row of rows){
     const match=all.find(x=>bookKey(x)===row.key);
     if(match){
-      if(match.needsText||(row.updated_at||0)>(match.updated||0)){
-        applySyncState(match,row.state);match.title=row.title||match.title;match.author=row.author||match.author;
-        match.updated=match.syncedAt=row.updated_at;await putBookQuiet(match);
-      }
+      applySyncState(match,row.state,row.updated_at);match.title=row.title||match.title;match.author=row.author||match.author;
+      match.updated=Math.max(match.updated||0,row.updated_at||0);
+      if((row.updated_at||0)>=(match.syncedAt||0))match.syncedAt=row.updated_at;   // what the server already has needn't be pushed back as "new"
+      await putBookQuiet(match);
       continue;
     }
     const nb={id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:row.title,author:row.author,added:row.state.added||Date.now()};
     if(row.key.startsWith("g"))nb.gid=parseInt(row.key.slice(1),10);
     else if(row.key.startsWith("w")){nb.web=true;nb.source=row.key.slice(1)}
     if(!row.state.chapters){nb.needsText=true;nb.chapters=[]}   // fetched from Gutenberg or the web link the first time this device opens it
-    applySyncState(nb,row.state);nb.updated=nb.syncedAt=row.updated_at;
+    applySyncState(nb,row.state,row.updated_at);nb.updated=nb.syncedAt=row.updated_at;
     all.push(nb);await putBookQuiet(nb);
   }
 }
@@ -2127,6 +2191,7 @@ function setBub(o){
   }else{ct.hidden=true;nt.hidden=true;bt.hidden=true}
   placeBub();
 }
+function newId(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}   // collision-safe across devices, unlike a bare timestamp
 function wordsOf(){return book?(book.words=book.words||[]):[]}
 function marksOf(){return book?(book.marks=book.marks||[]):[]}
 function nbEntriesOf(){return book?(book.nbEntries=book.nbEntries||[]):[]}
@@ -2424,7 +2489,7 @@ $("bKeySave").onclick=()=>{if(saveKey($("bKey").value)){$("bKey").value="";const
 $("bKey").addEventListener("keydown",e=>{if(e.key==="Enter")$("bKeySave").click();e.stopPropagation()});
 $("bX").onclick=()=>bubClose(true);
 $("bCopy").onclick=()=>{if(LK.cur&&LK.cur.a){try{navigator.clipboard.writeText(LK.cur.a)}catch(e){}$("bCopy").textContent="Copied";setTimeout(()=>{$("bCopy").textContent="Copy"},1200)}};
-$("bBm").onclick=()=>{const cur=LK.cur;if(cur&&cur.wlId){removeWord(cur.w);bubClose(true);toast("Removed from wordlist");return}const b=cur&&marksOf().find(x=>x.id===cur.bmId);if(b)removeBookmark(b);bubClose(true);toast("Note removed")};
+$("bBm").onclick=()=>{const cur=LK.cur;if(cur&&cur.wlId){removeWord(cur.w);bubClose(true);toast("Removed from wordlist");return}const b=cur&&marksOf().find(x=>String(x.id)===String(cur.bmId));if(b)removeBookmark(b);bubClose(true);toast("Note removed")};
 $("bSaveNote").onclick=()=>{
   const cur=LK.cur;if(!cur||!cur.a||!cur.anchor)return;
   autoNoteLookup(cur,LK.info);
@@ -2444,14 +2509,14 @@ function markBubView(b){
   return{q:short(b.q),a,bookmark:true,bookmarkObj:b};
 }
 function openMark(mk){
-  const id=Number(mk.dataset.id),rects=marksRects(id);if(!rects.length)return;
+  const id=mk.dataset.id,rects=marksRects(id);if(!rects.length)return;
   bubClose(false);showBub({first:rects[0],last:rects[rects.length-1]});
   if(mk.classList.contains("wl")){
-    const w=wordsOf().find(x=>x.id===id);if(!w)return;
+    const w=wordsOf().find(x=>String(x.id)===String(id));if(!w)return;
     LK.info=null;LK.cur={c:w.c,q:w.w,mode:"word",wlId:id,w};
     setBub({q:w.w,a:w.def||"…",bookmark:true,bmLabel:"Remove from wordlist"});return;
   }
-  const b=marksOf().find(x=>x.id===id);if(!b)return;
+  const b=marksOf().find(x=>String(x.id)===String(id));if(!b)return;
   LK.cur={c:b.c,bmId:id,anchor:b.a0,q:b.q,mode:(b.ai&&b.ai.mode)||"explain",a:b.ai&&b.ai.a,ask:b.ai&&b.ai.q};LK.mode=LK.cur.mode;
   setBub(markBubView(b));
 }
@@ -2513,7 +2578,7 @@ function togglePageBookmark(){
   if(ex){marksOf().splice(marksOf().indexOf(ex),1);toast("Note removed")}
   else{
     const i=firstOnPage(),rec=V.sents[i];
-    marksOf().push({id:Date.now(),type:"page",c:book.pos.c,s:i,q:(rec?rec.el.textContent:"").slice(0,120),t:Date.now()});
+    marksOf().push({id:newId(),type:"page",c:book.pos.c,s:i,q:(rec?rec.el.textContent:"").slice(0,120),t:Date.now()});
     toast("Page noted.");
   }
   putBook(book);bmUpdate();renderBookmarks();
@@ -2526,7 +2591,7 @@ function autoNoteLookup(cur,info){
   const c=cur.c;
   let b=marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,cur.anchor));
   if(!b){
-    b=bmDefaults({id:Date.now(),type:"passage",c,a0:cur.anchor,q:((info&&info.text)||cur.q).slice(0,200),t:Date.now()});
+    b=bmDefaults({id:newId(),type:"passage",c,a0:cur.anchor,q:((info&&info.text)||cur.q).slice(0,200),t:Date.now()});
     marksOf().push(b);
   }
   b.ai={mode:cur.mode,q:cur.mode==="ask"?cur.ask:undefined,a:cur.a,t:Date.now()};
@@ -2538,7 +2603,7 @@ function addPassageBookmark(info){
   const c=book.pos.c;
   let b=marksOf().find(x=>x.type==="passage"&&x.c===c&&sameAnchor(x.a0,info.anchor));
   if(!b){
-    b=bmDefaults({id:Date.now(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
+    b=bmDefaults({id:newId(),type:"passage",c,a0:info.anchor,q:info.text.slice(0,200),t:Date.now()});
     marksOf().push(b);
     putBook(book);refreshMarks();renderBookmarks();
   }   // already noted: re-opening just lets the student add characters, a note or tags to it
@@ -3406,7 +3471,7 @@ async function addWord(info){
   }
   bubClose(true);
   const prev=wordsOf().find(x=>x.w.toLowerCase()===w.toLowerCase()&&x.def);
-  const entry={id:Date.now(),c,a0:anchor,w,def:prev?prev.def:"",t:Date.now()};
+  const entry={id:newId(),c,a0:anchor,w,def:prev?prev.def:"",t:Date.now()};
   const had=wordsOf().length;wordsOf().push(entry);
   if(!had)relayout();
   refreshMarks();renderWordlist();
@@ -3719,7 +3784,7 @@ async function makePlate(redo){
     if(!old){
       const hit=await sharedGet(skey,ctl.signal);
       if(hit){
-        const p={id:Date.now(),c,after,cap:hit.cap||"",prompt:hit.prompt||"",text,before,model:hit.model||"",shared:true,blob:hit.blob,t:Date.now()};
+        const p={id:newId(),c,after,cap:hit.cap||"",prompt:hit.prompt||"",text,before,model:hit.model||"",shared:true,blob:hit.blob,t:Date.now()};
         (bk.plates||(bk.plates=[])).push(p);await putBook(bk);$("toast").hidden=true;feedBgSync();
         if(book===bk&&book.pos.c===c){placePlate(p);relayout()}
         toast("This picture was made earlier and is shared with your class.",4000);return;
@@ -3752,7 +3817,7 @@ async function makePlate(redo){
     if(a.cast)art.cast=a.cast.slice(0,600);
     let p;
     if(old){p=old;if(PL.urls.has(p.id)){URL.revokeObjectURL(PL.urls.get(p.id));PL.urls.delete(p.id)}p.blob=blob;p.cap=a.cap||p.cap;p.prompt=prompt;p.moment=sc.moment;p.text=text;p.before=before;p.model=model;p.t=Date.now()}
-    else{p={id:Date.now(),c,after,cap:a.cap,prompt,moment:sc.moment,text,before,model,blob,t:Date.now()};(bk.plates||(bk.plates=[])).push(p)}
+    else{p={id:newId(),c,after,cap:a.cap,prompt,moment:sc.moment,text,before,model,blob,t:Date.now()};(bk.plates||(bk.plates=[])).push(p)}
     p.shared=false;await putBook(bk);
     sharedPut(skey,p);
     $("toast").hidden=true;
@@ -3904,7 +3969,7 @@ addEventListener("beforeprint",()=>{if(!PR.built&&book&&!$("reader").hidden)buil
 addEventListener("afterprint",()=>teardownPrint());
 function wlTipHide(){$("wlTip").hidden=true}
 function wlTipShow(m){
-  const w=wordsOf().find(x=>x.id===Number(m.dataset.id));if(!w||!w.def||!bub.hidden)return;
+  const w=wordsOf().find(x=>String(x.id)===m.dataset.id);if(!w||!w.def||!bub.hidden)return;
   const tip=$("wlTip"),r=m.getClientRects()[0];if(!r)return;
   tip.textContent="";const b=document.createElement("b");b.textContent=w.w;tip.append(b,document.createTextNode(" — "+w.def));
   tip.hidden=false;const tw=tip.offsetWidth,th=tip.offsetHeight;
@@ -3925,7 +3990,7 @@ function fnLists(p){
   flow.querySelectorAll("mark.wl[data-n]").forEach(m=>{
     const r=m.getClientRects()[0];if(!r)return;
     const col=Math.floor((r.left-fr.left+4)/step);if(Math.floor(col/N)!==p)return;
-    const w=wordsOf().find(x=>x.id===Number(m.dataset.id));
+    const w=wordsOf().find(x=>String(x.id)===m.dataset.id);
     if(w)per[Math.min(LP-1,Math.floor((col%N)/LC))].push({n:Number(m.dataset.n),w});
   });
   return per;
