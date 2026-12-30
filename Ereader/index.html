@@ -93,6 +93,10 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbField{display:grid;gap:4px}
 .nbField label{font-size:.84rem;color:var(--muted)}
 .nbField textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:1rem;color:var(--fg);resize:vertical}
+.nbAssess{display:grid;gap:8px;margin-top:4px}
+.nbAssessBox{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;padding:8px 10px;display:grid;gap:4px;position:relative}
+.nbAssessBox .del{position:absolute;top:4px;right:6px}
+.nbAssessText{margin:0;font-size:.92rem;line-height:1.4;padding-right:18px}
 .nbRelList{display:grid;gap:6px}
 .nbRelRow{display:flex;align-items:center;gap:6px}
 .nbRelName{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
@@ -2387,6 +2391,34 @@ const MODES={
   simplify:{max:800,task:"Rewrite the selected text in simpler language.",sys:"Rewrite the selected text so a student who finds the original too hard can read it easily. Keep the same meaning, the same events and the same order, and keep every name. Use short sentences and everyday words, and replace old-fashioned or difficult words and long, winding sentences with plain ones. Keep dialogue as dialogue and keep who is speaking. Do not add explanations, opinions or new details, and do not leave anything out that matters to the story. The result should be about as long as the original, or a little longer if that makes it clearer. Give only the rewritten text, with no introduction and no quotation marks around it."},
   analysis:{max:900,task:"Write a short literary analysis of the selected text.",sys:"Give a short, easy-to-follow literary analysis of the selected passage, for a student who is new to analysing books. Say what the author is doing and how (for example the mood, a hidden meaning, a comparison, humour or irony, or what we learn about a character), and why it matters for the story. Point to specific words from the text. Explain any literary term in plain words the first time you use it. About 120 words at most."}
 };
+const ASSESS_SYS="A student is building a character profile from passages they personally chose and tagged as being about one character, plus whatever they already wrote under Looks and Persona. Using ONLY what is given below -- not the rest of the book, not outside knowledge about this book or its characters -- do two things, in this exact order, with nothing else before, between or after them:\n"+
+  "1) A short draft summary of the character (about 70-90 words) covering what the given passages and notes actually show about their appearance, personality and relationships. Do not invent or assume anything the material does not support; if something is unclear or unknown, say so briefly rather than guessing.\n"+
+  "2) Separated from part 1 by a line containing only five dashes, an honest, specific assessment of the notes themselves, written directly to the student like a teacher giving quick feedback -- not generic praise. Say plainly if there are too few passages to support a real character study (fewer than about 3 usually is), whether the notes mostly just quote or restate plot versus actually interpret or analyse, whether Looks/Persona is backed up by the passages or goes beyond them, and name one concrete thing to look for or add next.\n"+
+  "Plain prose only, no headings, labels, bullet points or markdown, just the two parts in order separated by that one line of dashes.";
+const NBA={busy:new Set(),err:{}};   // transient per-character state for "Assess my notes" -- never persisted
+async function nbAssessChar(ch){
+  if(NBA.busy.has(ch.id))return;
+  const notes=nbNotesFor(ch.id).slice().sort((a,b)=>a.c-b.c||a.t-b.t);
+  if(!notes.length)return;
+  if(!hasAI()){NBA.err[ch.id]=needMsg("Add your Anthropic API key to use this. Create one in the Claude Console, paste it in the Aa panel under Lookup, and set a spending limit there.");renderNb();return}
+  NBA.busy.add(ch.id);delete NBA.err[ch.id];renderNb();
+  try{
+    const parts=notes.map((n,i)=>"Passage "+(i+1)+" (Chapter: "+(book.chapters[n.c]?book.chapters[n.c].title:("#"+(n.c+1)))+"): \""+n.q.slice(0,300)+"\""+(n.note?"\nStudent's own note on this passage: "+n.note:""));
+    const user=bookLine()+"Character: "+ch.name+"\n"+
+      (ch.looks?"What the student has written under Looks: "+ch.looks+"\n":"")+
+      (ch.persona?"What the student has written under Persona: "+ch.persona+"\n":"")+
+      "\nPassages the student has tagged with "+ch.name+" ("+notes.length+" total):\n\n"+parts.join("\n\n");
+    const out=(await streamAnswer({system:BASE+" "+ASSESS_SYS+" "+langInstruction(),user,max:700},()=>{})).trim();
+    const bits=out.split(/\n-{3,}\n/);
+    ch.summary=(bits[0]||out).trim();ch.critique=(bits[1]||"").trim();
+    ch.assessedAt=Date.now();ch.upd=Date.now();
+    putBook(book);
+  }catch(err){
+    const m=friendly(err);if(m!==null)NBA.err[ch.id]=m;
+  }finally{
+    NBA.busy.delete(ch.id);renderNb();
+  }
+}
 function friendly(err){
   if(err.name==="AbortError")return null;
   if(err.relay&&err.status===401)return classCode()?"The relay did not accept the class code. Check it for typing mistakes (Aa panel, under Lookup).":"No class code was sent. Type it in the Aa panel, under Lookup.";
@@ -2900,6 +2932,34 @@ function renderNbCharsList(target){
       li.append(go,d);ul.append(li);
     });
     body.append(ul);
+
+    const assessWrap=document.createElement("div");assessWrap.className="nbAssess";
+    const busy=NBA.busy.has(ch.id);
+    if(!notes.length){
+      assessWrap.append(qzEl("p","note","Tag a passage with "+ch.name+" to assess their notes."));
+    }else{
+      const assessBtn=document.createElement("button");assessBtn.type="button";assessBtn.className="btn";
+      assessBtn.textContent=busy?"Thinking…":(ch.summary?"Reassess my notes":"Assess my notes");
+      assessBtn.disabled=busy;
+      assessBtn.onclick=()=>nbAssessChar(ch);
+      assessWrap.append(assessBtn);
+    }
+    if(NBA.err[ch.id])assessWrap.append(qzEl("p","msg err",NBA.err[ch.id]));
+    if(ch.summary){
+      const sBox=document.createElement("div");sBox.className="nbAssessBox";
+      const sDel=document.createElement("button");sDel.type="button";sDel.className="del";sDel.setAttribute("aria-label","Remove AI draft");sDel.textContent="×";
+      sDel.onclick=()=>{delete ch.summary;delete ch.critique;delete ch.assessedAt;ch.upd=Date.now();putBook(book);renderNb()};
+      sBox.append(qzEl("h3","nbSubH","AI draft summary"),sDel,qzEl("p","note","Based only on your tagged passages below, not the whole book."));
+      const sP=document.createElement("p");sP.className="nbAssessText";sP.textContent=ch.summary;sBox.append(sP);
+      assessWrap.append(sBox);
+    }
+    if(ch.critique){
+      const cBox=document.createElement("div");cBox.className="nbAssessBox";
+      cBox.append(qzEl("h3","nbSubH","How your notes look so far"));
+      const cP=document.createElement("p");cP.className="nbAssessText";cP.textContent=ch.critique;cBox.append(cP);
+      assessWrap.append(cBox);
+    }
+    body.append(assessWrap);
     detail.append(body);
   }else{
     detail.append(qzEl("p","note nbCharDetailEmpty","Select a character on the left to see their profile and saved passages."));
