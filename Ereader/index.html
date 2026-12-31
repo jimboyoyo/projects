@@ -96,7 +96,9 @@ mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;bord
 .nbAssess{display:grid;gap:8px;margin-top:4px}
 .nbAssessBox{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;padding:8px 10px;display:grid;gap:4px;position:relative}
 .nbAssessBox .del{position:absolute;top:4px;right:6px}
+.nbAssessBox .nbEditBtn{position:absolute;top:2px;right:26px}
 .nbAssessText{margin:0;font-size:.92rem;line-height:1.4;padding-right:18px}
+.nbAssessEdit{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:.92rem;line-height:1.4;color:var(--fg);resize:vertical}
 .nbRelList{display:grid;gap:6px}
 .nbRelRow{display:flex;align-items:center;gap:6px}
 .nbRelName{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
@@ -2949,8 +2951,28 @@ function renderNbCharsList(target){
       const sBox=document.createElement("div");sBox.className="nbAssessBox";
       const sDel=document.createElement("button");sDel.type="button";sDel.className="del";sDel.setAttribute("aria-label","Remove AI draft");sDel.textContent="×";
       sDel.onclick=()=>{delete ch.summary;delete ch.critique;delete ch.assessedAt;ch.upd=Date.now();putBook(book);renderNb()};
-      sBox.append(qzEl("h3","nbSubH","AI draft summary"),sDel,qzEl("p","note","Based only on your tagged passages below, not the whole book."));
-      const sP=document.createElement("p");sP.className="nbAssessText";sP.textContent=ch.summary;sBox.append(sP);
+      const sEdit=document.createElement("button");sEdit.type="button";sEdit.className="nbEditBtn";sEdit.setAttribute("aria-label","Edit the AI draft summary");sEdit.textContent="✎";
+      const sP=document.createElement("p");sP.className="nbAssessText";sP.textContent=ch.summary;
+      sEdit.onclick=()=>{
+        const ta=document.createElement("textarea");ta.className="nbAssessEdit";ta.rows=4;ta.maxLength=1000;ta.value=ch.summary;
+        let done=false;
+        const finish=(commit)=>{
+          if(done)return;   // re-rendering below detaches the textarea, which fires its own native blur -- ignore that echo
+          done=true;
+          if(commit){
+            const v=ta.value.trim();
+            if(v&&v!==ch.summary){ch.summary=v;ch.upd=Date.now();putBook(book)}
+          }
+          renderNb();
+        };
+        ta.addEventListener("keydown",ev=>{ev.stopPropagation();if(ev.key==="Escape"){ev.preventDefault();finish(false)}});
+        ta.onblur=()=>finish(true);
+        sP.replaceWith(ta);
+        sEdit.hidden=true;sDel.hidden=true;
+        ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+      };
+      sBox.append(qzEl("h3","nbSubH","AI draft summary"),sEdit,sDel,qzEl("p","note","Based only on your tagged passages below, not the whole book."));
+      sBox.append(sP);
       assessWrap.append(sBox);
     }
     if(ch.critique){
