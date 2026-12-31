@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marginalia — Teacher dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+:root{
+  --bg:#F2F4F0; --surface:#FFFFFF; --fg:#1B2230; --muted:#5E6A72; --line:#D5DAD3; --accent:#1F5F5B; --accent-fg:#FFFFFF; --mark:#E4EFEA; --bad:#B3402F;
+  --font-display:"Fraunces",Georgia,serif; --font-ui:"Instrument Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#12161C;--surface:#1A2029;--fg:#DCE0D8;--muted:#8E9AA0;--line:#2B343E;--accent:#7CBDB4;--accent-fg:#0E1A19;--mark:#1F2B2B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--font-display);margin:0}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.note{color:var(--muted);font-size:.88rem;margin:0}
+.msg.err{color:var(--bad)}
+input[type="url"],input[type="password"],input[type="text"]{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:1rem;color:var(--fg)}
+
+/* ---- login ---- */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+#login .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px;max-width:28rem;width:100%;display:grid;gap:14px}
+#login h1{font-size:1.6rem}
+#login label{display:grid;gap:4px;font-size:.9rem}
+#login .err{display:none}
+
+/* ---- dashboard shell ---- */
+#dash{display:none}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0}
+header.top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:1.4rem;margin-right:auto}
+#filter{max-width:16rem}
+main{padding:20px 0 60px}
+
+/* ---- overview table ---- */
+table.roster{width:100%;border-collapse:collapse}
+table.roster th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+table.roster td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.roster tr.bookrow{cursor:pointer}
+table.roster tr.bookrow:hover td{background:var(--mark)}
+.studentname{font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;width:120px}
+.bar > i{display:block;height:100%;background:var(--accent)}
+.progresscell{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pct{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+
+/* ---- detail modal ---- */
+#detail{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto;z-index:20}
+#detail .card{background:var(--surface);border-radius:12px;max-width:44rem;width:100%;max-height:92vh;overflow:auto;padding:0}
+#detail .dhead{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:10px}
+#detail .dhead h2{font-size:1.25rem;flex:1}
+#detail .tabs{display:flex;gap:4px;flex-wrap:wrap;padding:10px 20px 0}
+#detail .tabs button{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;color:var(--muted)}
+#detail .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#detail .body{padding:16px 20px 24px}
+.dlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ditem{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.ditem .meta{color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.ditem q{font-style:italic}
+.chip{display:inline-block;background:var(--mark);border-radius:999px;padding:2px 9px;font-size:.78rem;margin:2px 4px 0 0}
+.empty{color:var(--muted);font-style:italic}
+.statrow{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--mark);border-radius:8px;padding:8px 14px}
+.stat b{display:block;font-size:1.3rem;font-family:var(--font-display)}
+.stat span{color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="card" id="loginForm">
+    <h1>Teacher dashboard</h1>
+    <p class="note">Shows what every student in the class has synced — reading progress, notes, characters, wordlist, comprehension checks and reading-log reflections. Needs the relay's address and the teacher key set there as a secret.</p>
+    <label>Relay address
+      <input type="url" id="relay" placeholder="https://marginalia-relay.yourname.workers.dev" autocomplete="off" spellcheck="false" required>
+    </label>
+    <label>Teacher key
+      <input type="password" id="key" autocomplete="off" required>
+    </label>
+    <button class="btn primary" type="submit">Open dashboard</button>
+    <p class="note err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="dash">
+  <header class="top">
+    <div class="wrap row">
+      <h1>Teacher dashboard</h1>
+      <input type="text" id="filter" placeholder="Filter by name…">
+      <button class="btn" id="refreshBtn" type="button">Refresh</button>
+      <button class="btn" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="note" id="asOf"></p>
+    <p class="note err" id="dashErr" style="display:none"></p>
+    <div class="statrow" id="statRow"></div>
+    <table class="roster">
+      <thead><tr><th>Student</th><th>Book</th><th>Progress</th><th>Last seen</th></tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+    <p class="empty" id="emptyMsg" style="display:none">No students have synced yet under this class code.</p>
+  </main>
+</div>
+
+<div id="detail" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="dhead">
+      <h2 id="dName"></h2>
+      <button class="btn" id="detailClose" type="button" aria-label="Close">Close</button>
+    </div>
+    <div class="tabs" id="dTabs">
+      <button type="button" data-v="notes">Notes</button>
+      <button type="button" data-v="chars">Characters</button>
+      <button type="button" data-v="words">Wordlist</button>
+      <button type="button" data-v="checks">Comprehension</button>
+      <button type="button" data-v="log">Reading log</button>
+    </div>
+    <div class="body" id="dBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+// ---- storage: the relay address is not sensitive (same as the reader's own "Web links" field)
+// and is kept so it doesn't need retyping. The teacher key is only kept for this browser tab's
+// session, not saved long-term -- a shared classroom computer shouldn't be left logged in.
+const relaySaved=localStorage.getItem("marginalia.teacher.relay")||"";
+let KEY=sessionStorage.getItem("marginalia.teacher.key")||"";
+let RELAY=relaySaved;
+let DATA=null;   // the last successful /teacher response
+
+function normRelay(v){return v.trim().replace(/[?#].*$/,"").replace(/\/+$/,"")}
+
+$("relay").value=relaySaved;
+$("loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  RELAY=normRelay($("relay").value);
+  const k=$("key").value;
+  if(!/^https:\/\/\S+$/i.test(RELAY)){loginErr("Paste the full https address of the relay.");return}
+  if(!k){loginErr("Enter the teacher key.");return}
+  KEY=k;
+  localStorage.setItem("marginalia.teacher.relay",RELAY);
+  sessionStorage.setItem("marginalia.teacher.key",KEY);
+  load(true);
+});
+function loginErr(t){const e=$("loginErr");e.textContent=t;e.style.display=t?"block":"none"}
+
+$("signOutBtn").onclick=()=>{
+  sessionStorage.removeItem("marginalia.teacher.key");
+  KEY="";DATA=null;
+  $("dash").style.display="none";$("login").style.display="grid";
+  $("key").value="";$("key").focus();
+};
+$("refreshBtn").onclick=()=>load(false);
+$("filter").addEventListener("input",renderRoster);
+$("detailClose").onclick=closeDetail;
+$("detail").addEventListener("click",e=>{if(e.target.id==="detail")closeDetail()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("detail").style.display==="flex")closeDetail()});
+
+async function load(fromLogin){
+  try{
+    const r=await fetch(RELAY+"/teacher",{headers:{"X-Teacher-Key":KEY}});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){
+      const m=(j&&j.error)||("The relay answered with an error (HTTP "+r.status+").");
+      if(fromLogin)loginErr(m);else dashErr(m);
+      return;
+    }
+    DATA=j;
+    $("login").style.display="none";$("dash").style.display="block";
+    dashErr("");
+    renderAll();
+  }catch(e){
+    const m="Could not reach the relay. Check the address, that this page's own address is in the Worker's ALLOWED_ORIGINS, and your connection.";
+    if(fromLogin)loginErr(m);else dashErr(m);
+  }
+}
+function dashErr(t){const e=$("dashErr");e.textContent=t;e.style.display=t?"block":"none"}
+
+// If the key is already in this tab's session (e.g. the page was reloaded), skip straight to the dashboard.
+if(KEY&&RELAY)load(true);
+
+// ---- shared helpers, mirroring how the reader itself computes these from the same synced fields ----
+function readFrac(s){
+  const wc=s.wc||[],c=(s.pos&&s.pos.c)||0,f=(s.pos&&s.pos.f)||0,total=s.total||0;
+  if(!total)return 0;
+  let before=0;for(let i=0;i<c;i++)before+=wc[i]||0;
+  return Math.max(0,Math.min(1,(before+(wc[c]||0)*f)/total));
+}
+function chapterLabel(s){const wc=s.wc||[],c=(s.pos&&s.pos.c)||0;return wc.length?("Chapter "+(c+1)+" of "+wc.length):""}
+function compStats(comp){
+  const list=comp||[],answered=list.filter(x=>x.picked!=null),correct=answered.filter(x=>x.ok),flagged=list.filter(x=>x.flag);
+  return{total:list.length,answered:answered.length,correct:correct.length,flagged:flagged.length};
+}
+function relTime(ms){
+  if(!ms)return"never";
+  const s=Math.max(0,(Date.now()-ms)/1000);
+  if(s<60)return"just now";
+  if(s<3600)return Math.round(s/60)+" min ago";
+  if(s<86400)return Math.round(s/3600)+" h ago";
+  if(s<86400*14)return Math.round(s/86400)+" d ago";
+  return new Date(ms).toLocaleDateString();
+}
+function charPassages(marks,chId){return(marks||[]).filter(m=>Array.isArray(m.chars)&&m.chars.includes(chId))}
+
+// ---- overview ----
+function renderAll(){
+  $("asOf").textContent="As of "+new Date(DATA.now||Date.now()).toLocaleString();
+  const students=DATA.students||[];
+  const totalBooks=students.reduce((n,s)=>n+(s.books||[]).length,0);
+  const allComp=students.flatMap(s=>(s.books||[]).flatMap(b=>(b.state.comp||[])));
+  const cs=compStats(allComp);
+  $("statRow").replaceChildren(
+    stat(students.length,"students"),
+    stat(totalBooks,"books in progress"),
+    stat(cs.answered?Math.round(100*cs.correct/cs.answered)+"%":"—","comprehension score, class-wide"),
+  );
+  renderRoster();
+}
+function stat(n,label){const d=el("div","stat");d.append(el("b",null,String(n)),el("span",null,label));return d}
+
+function renderRoster(){
+  const students=DATA.students||[];
+  const q=($("filter").value||"").trim().toLowerCase();
+  const tbody=$("rosterBody");tbody.replaceChildren();
+  let shown=0;
+  for(const s of students){
+    if(q&&!s.name.toLowerCase().includes(q))continue;
+    const books=s.books&&s.books.length?s.books:[null];
+    books.forEach((b,i)=>{
+      shown++;
+      const tr=el("tr","bookrow");
+      const tdName=el("td");if(i===0)tdName.append(el("span","studentname",s.name));tr.append(tdName);
+      if(!b){tr.append(el("td","empty","No book synced yet"),el("td"),el("td",null,relTime(s.last_seen)));tbody.append(tr);return}
+      tr.append(el("td",null,b.title||b.key));
+      const frac=readFrac(b.state),cell=el("td");
+      const wrap=el("div","progresscell");
+      const bar=el("div","bar");const i2=el("i");i2.style.width=Math.round(frac*100)+"%";bar.append(i2);
+      wrap.append(bar,el("span","pct",Math.round(frac*100)+"%"));cell.append(wrap);tr.append(cell);
+      tr.append(el("td",null,relTime(s.last_seen)));
+      tr.onclick=()=>openDetail(s,b);
+      tbody.append(tr);
+    });
+  }
+  $("emptyMsg").style.display=shown?"none":"block";
+}
+
+// ---- detail modal ----
+let CUR=null;   // {student, book}
+function openDetail(s,b){
+  CUR={s,b};
+  $("dName").textContent=s.name+" — "+(b.title||b.key);
+  $("detail").style.display="flex";
+  const tabs=$("dTabs").querySelectorAll("button");
+  tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-pressed",String(x===t)));renderDetail(t.dataset.v)});
+  tabs[0].setAttribute("aria-pressed","true");tabs.forEach(t=>{if(t!==tabs[0])t.removeAttribute("aria-pressed")});
+  renderDetail("notes");
+}
+function closeDetail(){$("detail").style.display="none";CUR=null}
+
+function renderDetail(view){
+  if(!CUR)return;
+  const state=CUR.b.state||{};
+  const body=$("dBody");body.replaceChildren();
+  if(view==="notes")body.append(notesSection(state));
+  else if(view==="chars")body.append(charsSection(state));
+  else if(view==="words")body.append(wordsSection(state));
+  else if(view==="checks")body.append(checksSection(state));
+  else if(view==="log")body.append(logSection(state));
+}
+
+function section(items,emptyText,build){
+  if(!items.length)return el("p","empty",emptyText);
+  const ul=el("ul","dlist");
+  items.forEach(it=>ul.append(build(it)));
+  return ul;
+}
+
+function notesSection(state){
+  const marks=state.marks||[];
+  const manual=marks.filter(m=>!m.ai),assisted=marks.filter(m=>m.ai);
+  const wrap=el("div");
+  wrap.append(el("h3",null,"Notes ("+manual.length+")"));
+  wrap.append(section(manual,"No notes yet.",m=>{
+    const li=el("li","ditem");
+    li.append(el("div","meta",chapterOf(state,m.c)));
+    li.append(el("q",null,(m.q||"").slice(0,200)));
+    if(m.note)li.append(el("p",null,m.note));
+    (m.tags||[]).forEach(t=>li.append(el("span","chip","#"+t)));
+    return li;
+  }));
+  wrap.append(el("h3",null,"Assisted Notes ("+assisted.length+")"));
+  wrap.append(section(assisted,"No Assisted Notes yet.",m=>{
+    const li=el("li","ditem");
+    li.append(el("div","meta",chapterOf(state,m.c)+" · "+(m.ai.mode||"")));
+    li.append(el("q",null,(m.q||"").slice(0,200)));
+    if(m.ai.mode==="ask"&&m.ai.q)li.append(el("p",null,"Q: "+m.ai.q));
+    li.append(el("p",null,m.ai.a||""));
+    return li;
+  }));
+  return wrap;
+}
+function chapterOf(state,c){const wc=state.wc||[];return wc.length?("Chapter "+((c||0)+1)):""}
+
+function charsSection(state){
+  const chars=state.nbEntries||[],marks=state.marks||[];
+  return section(chars,"No characters yet.",ch=>{
+    const li=el("li","ditem");
+    const n=charPassages(marks,ch.id).length;
+    li.append(el("div","meta",n+" linked passage"+(n===1?"":"s")));
+    li.append(el("div",null,ch.name));
+    if(ch.looks)li.append(el("p",null,"Looks: "+ch.looks));
+    if(ch.persona)li.append(el("p",null,"Persona: "+ch.persona));
+    if(ch.summary)li.append(el("p",null,"AI draft summary: "+ch.summary));
+    if(ch.critique)li.append(el("p",null,"AI note-quality feedback: "+ch.critique));
+    return li;
+  });
+}
+
+function wordsSection(state){
+  const words=state.words||[];
+  return section(words,"No words looked up yet.",w=>{
+    const li=el("li","ditem");
+    li.append(el("div",null,w.w));
+    if(w.def)li.append(el("p",null,w.def));
+    return li;
+  });
+}
+
+function checksSummary(cs,total){
+  if(!cs.answered)return"No comprehension checks answered yet.";
+  let s=cs.correct+" correct out of "+cs.answered+" answered ("+total+" generated total)";
+  if(cs.flagged)s+=", "+cs.flagged+" flagged as wrong";
+  return s;
+}
+function checksSection(state){
+  const comp=state.comp||[],cs=compStats(comp);
+  const wrap=el("div");
+  wrap.append(el("p",null,checksSummary(cs,comp.length)));
+  wrap.append(section(comp,"",c=>{
+    const li=el("li","ditem");
+    const status=c.picked==null?"Not answered":(c.ok?"Correct":"Missed");
+    li.append(el("div","meta",chapterOf(state,c.c)+" · "+status+(c.flag?" · Flagged":"")));
+    li.append(el("p",null,c.q||""));
+    return li;
+  }));
+  return wrap;
+}
+
+function logSection(state){
+  const logs=(state.nbLogs||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  return section(logs,"No reading-log reflections yet.",l=>{
+    const li=el("li","ditem");
+    li.append(el("div","meta",new Date(l.t||0).toLocaleDateString()+" · "+Math.round((l.pct||0)*100)+"% through the book"));
+    li.append(el("p",null,l.text||""));
+    return li;
+  });
+}
+})();
+</script>
+</body>
+</html>

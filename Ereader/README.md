@@ -217,3 +217,19 @@ If step 1–2 are skipped, the switch stays present but the panel says syncing i
 **How it behaves:** a device pushes its changes a few seconds after you stop reading or editing, and again when the tab is hidden or closed, so nothing waits around unsaved. It also checks for anything pushed from another device once a minute, and whenever you open a book or the panel notices the name or class code changed. Before pushing any change, a device first pulls and folds in whatever another device has already synced for that book, so a tab that's been left open for a while doesn't overwrite notes, words, characters or other entries it never saw — margin notes, passage notes, the word list, character entries and auto-notebook log lines from two devices are combined rather than one replacing the other. Only a handful of whole-book fields that don't make sense to combine (reading position, the illustration style, chapter text itself) fall back to whichever device's change is more recent.
 
 **Scale:** easily enough for one class on Cloudflare's free tier (D1: 5 GB storage, 100,000 row-writes and 5 million row-reads a day). This keeps a small amount of PII (whatever name a student types) in your Cloudflare account alongside the class code, which is a step up from the fully local, anonymous-by-default behaviour elsewhere in the app — worth a moment's thought for your school's own policies before turning it on.
+
+## Teacher dashboard
+
+`teacher.html` (next to `index.html`, not part of the student-facing reader) shows everything a class has synced: reading progress, notes and auto-notebook characters, the word list, comprehension-check results, and reading-log reflections, grouped by student. It is a separate page with its own password, so it can be deployed and shared with a teacher without opening any of this up to students.
+
+**Set it up once, in addition to syncing across devices (above), which it depends on:**
+
+1. In the Cloudflare dashboard, open your Worker's **Settings → Variables and Secrets**, and add a **secret** named `TEACHER_KEY` (any password you choose). If you already set this for letting a teacher replace a shared picture, the same one is reused here.
+2. Re-deploy the Worker with the latest `relay-worker.js`.
+3. Open `teacher.html` (it's published alongside `index.html`, so the same site address works — e.g. `https://yourname.github.io/Ereader/teacher.html`). Enter the relay's address and the `TEACHER_KEY` password.
+
+**How it's protected:** the password is checked by the Worker itself, not just hidden on the page — a request without the right `TEACHER_KEY` gets no student data back, a 401 error instead. The key is kept only in the browser tab's own session (not saved long-term), so a shared classroom computer isn't left logged in. It is **one shared password, not separate teacher accounts** — anyone who knows it can see the whole class's data, so keep it to yourself and change it (just edit the secret) if it ever leaks.
+
+**What it shows, and what it leaves out:** a roster table (one row per student per book, with a progress bar and when they were last seen, filterable by name) that opens into a detail view with five tabs — Notes, Characters, Wordlist, Comprehension, Reading log. To keep responses small and avoid shipping chapter text or illustrations through the dashboard, the heavier per-book fields (the book's own chapter text, illustrations, illustration style notes) are stripped out on the Worker before they're sent; chapters show as "Chapter 2 of 5" rather than by title because of this.
+
+Without `TEACHER_KEY` set, or without syncing set up (see above), the login screen explains what's missing rather than failing silently.
