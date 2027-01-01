@@ -38,6 +38,8 @@ mark.bm{background:color-mix(in srgb,#FFB020 40%,transparent);color:inherit;bord
 mark.wl{background:none;color:inherit;border-bottom:1px solid var(--accent);cursor:pointer}
 mark.wl[data-n]::after{content:attr(data-n);font-family:var(--font-ui);font-size:.62em;line-height:0;vertical-align:super;color:var(--accent);margin-left:1px;font-weight:600}
 mark.nb{background:color-mix(in srgb,#8a5fd1 22%,transparent);color:inherit;border-bottom:2px dotted #8a5fd1;border-radius:2px;cursor:pointer}
+.nbColorDot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
+.nbCharNameRow{display:flex;align-items:center;gap:6px;min-width:0}
 #fnBand{position:absolute;pointer-events:none;z-index:2}
 #fnBand .fnp{position:absolute;top:0;bottom:0;border-top:1px solid var(--line);padding-top:.35em;font-family:var(--font-ui);color:var(--muted);line-height:1.3;overflow:hidden}
 #fnBand .fnp div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2237,7 +2239,17 @@ function migratePassages(b){
   }
   b.marks.forEach(m=>{m.tags=m.tags||[];m.chars=m.chars||[];m.note=m.note||""});   // every passage gets chars/note/tags even if it predates this feature
 }
-function nbCharDefaults(ch){ch.looks=ch.looks||"";ch.persona=ch.persona||"";ch.relations=ch.relations||[];return ch}
+const CHAR_PALETTE=["#8a5fd1","#2f8f6e","#c2562c","#1f6fb2","#b23d6b","#8a7a1f","#4a8a3d","#a6472f"];
+function charColorIdx(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return Math.abs(h)%CHAR_PALETTE.length}
+function nbCharDefaults(ch){
+  ch.looks=ch.looks||"";ch.persona=ch.persona||"";ch.relations=ch.relations||[];
+  if(!ch.color){
+    const idx=nbChars().findIndex(c=>c.id===ch.id);   // creation order -> distinct colours for the first PALETTE.length characters
+    ch.color=CHAR_PALETTE[(idx>=0?idx:charColorIdx(ch.id))%CHAR_PALETTE.length];
+  }
+  return ch;
+}
+function charColor(id){const ch=nbEntriesOf().find(e=>e.id===id);return ch?nbCharDefaults(ch).color:null}
 function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),ms)}}
 function nbProfileField(labelText,placeholder,value,onSave){
   const wrap=document.createElement("div");wrap.className="nbField";
@@ -2276,7 +2288,7 @@ function anchorOf(r){
   if(s0>s1||(s0===s1&&o1<=o0))return null;
   return {s0,o0,s1,o1};
 }
-function wrapAnchor(a,cls,id){
+function wrapAnchor(a,cls,id,color){
   for(let i=a.s0;i<=a.s1;i++){
     const rec=V.sents[i];if(!rec)continue;
     const from=i===a.s0?a.o0:0,to=i===a.s1?a.o1:1e9;
@@ -2286,7 +2298,9 @@ function wrapAnchor(a,cls,id){
       const len=n.nodeValue.length,st=Math.max(from,p)-p,en=Math.min(to,p+len)-p;
       if(en<=st)continue;
       let node=n;if(st>0)node=node.splitText(st);if(en-st<node.nodeValue.length)node.splitText(en-st);
-      const m=document.createElement("mark");m.className=cls;m.dataset.id=id;node.replaceWith(m);m.append(node);
+      const m=document.createElement("mark");m.className=cls;m.dataset.id=id;
+      if(color){m.style.background="color-mix(in srgb,"+color+" 22%, transparent)";m.style.borderBottomColor=color}
+      node.replaceWith(m);m.append(node);
     }
   }
 }
@@ -2303,7 +2317,7 @@ function refreshMarks(){
   marksOf().forEach(b=>{
     if(b.type!=="passage"||b.c!==book.pos.c)return;
     if(!b.a0&&b.s!=null)normMarkAnchor(b);
-    if(b.a0){bmDefaults(b);wrapAnchor(b.a0,b.chars.length?"nb":(b.ai?"pin":"bm"),b.id)}
+    if(b.a0){bmDefaults(b);wrapAnchor(b.a0,b.chars.length?"nb":(b.ai?"pin":"bm"),b.id,b.chars.length?charColor(b.chars[0]):null)}
   });
   wordsOf().filter(x=>x.c===book.pos.c&&x.a0).sort((a,b)=>a.a0.s0-b.a0.s0||a.a0.o0-b.a0.o0).forEach((x,i)=>{
     wrapAnchor(x.a0,"wl",x.id);const m=flow.querySelector('mark.wl[data-id="'+x.id+'"]');if(m)m.dataset.n=i+1});
@@ -2811,9 +2825,12 @@ function renderNbCharsList(target){
     card.setAttribute("aria-label","Show "+ch.name+"'s profile and passages");
     const head=document.createElement("div");head.className="nbCharHead";
     const topRow=document.createElement("div");topRow.className="nbCharHeadRow";
+    const dot=document.createElement("span");dot.className="nbColorDot";dot.style.background=nbCharDefaults(ch).color;dot.setAttribute("aria-hidden","true");
+    const nameRow=document.createElement("div");nameRow.className="nbCharNameRow";
     const nm=document.createElement("b");nm.textContent=ch.name;
+    nameRow.append(dot,nm);
     const cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=notes.length+(notes.length===1?" passage":" passages");
-    topRow.append(nm,cnt);
+    topRow.append(nameRow,cnt);
     head.append(topRow);
     const select=()=>{if(NB.selectedChar!==ch.id){NB.selectedChar=ch.id;renderNb()}};
     card.onclick=select;
@@ -2840,6 +2857,7 @@ function renderNbCharsList(target){
     const body=document.createElement("div");body.className="nbCharBody";
     const dHead=document.createElement("div");dHead.className="nbCharDetailHead";
     const dRow=document.createElement("div");dRow.className="nbCharHeadRow";
+    const dDot=document.createElement("span");dDot.className="nbColorDot";dDot.style.background=nbCharDefaults(ch).color;dDot.setAttribute("aria-hidden","true");
     const nm=document.createElement("b");nm.textContent=ch.name;
     const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="nbEditBtn";editBtn.setAttribute("aria-label","Rename "+ch.name);editBtn.textContent="✎";
     editBtn.onclick=(e)=>{
@@ -2879,7 +2897,7 @@ function renderNbCharsList(target){
       NB.selectedChar=null;
       putBook(book);refreshMarks();renderNb();
     };
-    dRow.append(nm,editBtn,del);
+    dRow.append(dDot,nm,editBtn,del);
     dHead.append(dRow);
     body.append(dHead);
 
@@ -3223,7 +3241,8 @@ function charPicker(ids,onChange){
     ids.forEach(id=>{
       const ch=nbEntriesOf().find(e=>e.id===id);if(!ch)return;
       const chip=document.createElement("span");chip.className="nbTagChip";
-      chip.append(document.createTextNode(ch.name));
+      const dot=document.createElement("span");dot.className="nbColorDot";dot.style.background=nbCharDefaults(ch).color;dot.setAttribute("aria-hidden","true");
+      chip.append(dot,document.createTextNode(ch.name));
       const rm=document.createElement("button");rm.type="button";rm.setAttribute("aria-label","Unlink "+ch.name);rm.textContent="×";
       rm.onclick=()=>{ids=ids.filter(x=>x!==id);onChange(ids);renderChips()};
       chip.append(rm);wrap.insertBefore(chip,input);
